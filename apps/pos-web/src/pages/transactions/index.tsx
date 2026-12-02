@@ -2,12 +2,10 @@ import {
   ApiTransactionRepository,
   ApiWalletRepository,
   getUrlFromCtx,
+  toSerializableProps,
   UrlTransactionListQueryRepository,
 } from '@gatherloop-pos/ui';
-import {
-  TransactionList,
-  TransactionListProps,
-} from '@gatherloop-pos/ui/pos';
+import { TransactionList, TransactionListProps } from '@gatherloop-pos/ui/pos';
 import { QueryClient } from '@tanstack/react-query';
 import { GetServerSideProps } from 'next';
 
@@ -61,7 +59,7 @@ export const getServerSideProps: GetServerSideProps<
   });
 
   return {
-    props: {
+    props: toSerializableProps({
       transactionListParams: {
         totalItem,
         transactions,
@@ -79,7 +77,7 @@ export const getServerSideProps: GetServerSideProps<
       transactionPayParams: {
         wallets,
       },
-    },
+    }),
   };
 };
 
