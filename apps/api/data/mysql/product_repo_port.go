@@ -18,7 +18,7 @@ func (repo Repository) GetProductList(ctx context.Context, query string, sortBy 
 	db := GetDbFromCtx(ctx, repo.db)
 
 	var products []Product
-	result := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Variants", "deleted_at IS NULL").Preload("Variants.Tags").Preload("Variants.Product").Where("deleted_at", nil).Order(fmt.Sprintf("%s %s", ToSortByColumn(sortBy), ToOrderColumn(order)))
+	result := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Variants", "deleted_at IS NULL").Preload("Variants.Tags").Preload("Variants.Tags.Tag").Preload("Variants.Product").Where("deleted_at", nil).Order(fmt.Sprintf("%s %s", ToSortByColumn(sortBy), ToOrderColumn(order)))
 
 	result = applyProductSearchFilter(result, query)
 
