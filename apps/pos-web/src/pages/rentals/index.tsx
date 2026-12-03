@@ -1,18 +1,16 @@
 import {
   ApiRentalRepository,
   getUrlFromCtx,
+  toSerializableProps,
   UrlRentalListQueryRepository,
 } from '@gatherloop-pos/ui';
-import {
-  RentalList,
-  RentalListProps,
-} from '@gatherloop-pos/ui/pos';
+import { RentalList, RentalListProps } from '@gatherloop-pos/ui/pos';
 import { QueryClient } from '@tanstack/react-query';
 import { GetServerSideProps } from 'next';
 
-export const getServerSideProps: GetServerSideProps<
-  RentalListProps
-> = async (ctx) => {
+export const getServerSideProps: GetServerSideProps<RentalListProps> = async (
+  ctx
+) => {
   const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
   if (!isLoggedIn) {
     return {
@@ -47,7 +45,7 @@ export const getServerSideProps: GetServerSideProps<
   );
 
   return {
-    props: {
+    props: toSerializableProps({
       rentalListParams: {
         totalItem,
         rentals,
@@ -58,7 +56,7 @@ export const getServerSideProps: GetServerSideProps<
         query,
         sortBy,
       },
-    },
+    }),
   };
 };
 

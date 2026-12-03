@@ -1,12 +1,10 @@
 import {
   ApiRentalRepository,
   getUrlFromCtx,
+  toSerializableProps,
   UrlRentalListQueryRepository,
 } from '@gatherloop-pos/ui';
-import {
-  RentalCheckout,
-  RentalCheckoutProps,
-} from '@gatherloop-pos/ui/pos';
+import { RentalCheckout, RentalCheckoutProps } from '@gatherloop-pos/ui/pos';
 import { GetServerSideProps } from 'next';
 import { QueryClient } from '@tanstack/react-query';
 
@@ -50,7 +48,7 @@ export const getServerSideProps: GetServerSideProps<
   );
 
   return {
-    props: {
+    props: toSerializableProps({
       rentalListParams: {
         totalItem,
         rentals,
@@ -61,7 +59,7 @@ export const getServerSideProps: GetServerSideProps<
         query,
         sortBy,
       },
-    },
+    }),
   };
 };
 

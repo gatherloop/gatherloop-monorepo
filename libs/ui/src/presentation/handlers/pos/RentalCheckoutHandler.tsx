@@ -58,9 +58,7 @@ export const RentalCheckoutHandler = ({
   useEffect(() => {
     if (rentalCheckout.state.type === 'submitSuccess') {
       toast.show('Checkout Rental Success');
-      router.push(
-        `/transactions/${rentalCheckout.state.transactionId}`
-      );
+      router.push(`/transactions/${rentalCheckout.state.transactionId}`);
     } else if (rentalCheckout.state.type === 'submitError') {
       toast.show('Checkout Rental Error');
     }
@@ -112,6 +110,7 @@ export const RentalCheckoutHandler = ({
             type: 'CHANGE_PARAMS',
             query: value,
             page: 1,
+            fetchDebounceDelay: 600,
           }),
         checkoutStatus: rentalList.state.checkoutStatus,
         onCheckoutStatusChange: (checkoutStatus) =>
@@ -137,8 +136,7 @@ export const RentalCheckoutHandler = ({
         },
         totalItem: rentalList.state.totalItem,
         itemPerPage: rentalList.state.itemPerPage,
-        onRetryButtonPress: () =>
-          rentalList.dispatch({ type: 'FETCH' }),
+        onRetryButtonPress: () => rentalList.dispatch({ type: 'FETCH' }),
         onItemPress: (rental) => {
           addRentalToForm(rental);
           rentalList.dispatch({ type: 'CHANGE_PARAMS', query: '' });
