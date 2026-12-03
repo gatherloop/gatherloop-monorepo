@@ -7,6 +7,7 @@ import { AuthLoginScreen } from '../../views/screens/pos/AuthLoginScreen';
 
 export type AuthLoginHandlerProps = {
   authLoginUsecase: AuthLoginUsecase;
+  redirectTo?: string;
 };
 
 export const AuthLoginHandler = (props: AuthLoginHandlerProps) => {
@@ -17,9 +18,9 @@ export const AuthLoginHandler = (props: AuthLoginHandlerProps) => {
   useEffect(() => {
     if (state.type === 'submitSuccess') {
       toast.show('Login Success');
-      router.push('/');
+      router.push(props.redirectTo ?? '/');
     }
-  }, [state.type, toast, router]);
+  }, [state.type, toast, router, props.redirectTo]);
 
   return (
     <AuthLoginScreen

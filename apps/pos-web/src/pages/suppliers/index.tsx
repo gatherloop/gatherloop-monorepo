@@ -17,7 +17,7 @@ export const getServerSideProps: GetServerSideProps<
   if (!isLoggedIn) {
     return {
       redirect: {
-        destination: '/auth/login',
+        destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`,
         permanent: false,
       },
     };

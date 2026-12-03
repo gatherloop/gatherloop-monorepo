@@ -13,7 +13,7 @@ export const getServerSideProps: GetServerSideProps<CategoryListProps> = async (
   if (!isLoggedIn) {
     return {
       redirect: {
-        destination: '/auth/login',
+        destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`,
         permanent: false,
       },
     };

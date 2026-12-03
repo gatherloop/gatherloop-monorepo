@@ -14,7 +14,7 @@ export const getServerSideProps: GetServerSideProps<RentalListProps> = async (
   const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
   if (!isLoggedIn) {
     return {
-      redirect: { destination: '/auth/login', permanent: false },
+      redirect: { destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`, permanent: false },
     };
   }
 

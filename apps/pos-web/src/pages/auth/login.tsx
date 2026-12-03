@@ -1,11 +1,18 @@
-import { AuthLogin } from '@gatherloop-pos/ui/pos';
+import { AuthLogin, AuthLoginProps } from '@gatherloop-pos/ui/pos';
 import { GetServerSideProps } from 'next';
 
-export const getServerSideProps: GetServerSideProps = async (ctx) => {
+export const getServerSideProps: GetServerSideProps<AuthLoginProps> = async (
+  ctx
+) => {
   const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
+  const redirectToQuery = ctx.query.redirect_to;
+  const redirectTo =
+    typeof redirectToQuery === 'string' && /^\/(?![/\\])/.test(redirectToQuery)
+      ? redirectToQuery
+      : '/';
   return {
-    props: {},
-    redirect: isLoggedIn ? { destination: '/' } : undefined,
+    props: { redirectTo },
+    redirect: isLoggedIn ? { destination: redirectTo } : undefined,
   };
 };
 
