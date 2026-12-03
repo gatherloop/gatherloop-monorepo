@@ -31,7 +31,6 @@ func (handler AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	cookie := http.Cookie{
-		Domain:   GetOriginDomain(r),
 		Name:     "Authorization",
 		Value:    "Bearer " + token,
 		Path:     "/",
@@ -45,7 +44,6 @@ func (handler AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 func (handler AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	cookie := http.Cookie{
-		Domain:   GetOriginDomain(r),
 		Name:     "Authorization",
 		Value:    "",
 		Path:     "/",
