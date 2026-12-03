@@ -2,8 +2,6 @@ import { defineConfig, devices } from '@playwright/test';
 import { nxE2EPreset } from '@nx/playwright/preset';
 import * as path from 'path';
 
-import { workspaceRoot } from '@nx/devkit';
-
 const STORAGE_STATE = path.join(__dirname, 'src/.auth/storageState.json');
 
 const baseURL = process.env['BASE_URL'] || 'http://127.0.0.1:3000';
@@ -21,13 +19,6 @@ export default defineConfig({
     actionTimeout: 10_000,
   },
   timeout: 30_000,
-  webServer: {
-    command: 'npx nx dev pos-web',
-    url: 'http://127.0.0.1:3000',
-    reuseExistingServer: !process.env.CI,
-    cwd: workspaceRoot,
-    timeout: 120_000,
-  },
   projects: [
     {
       name: 'setup',
