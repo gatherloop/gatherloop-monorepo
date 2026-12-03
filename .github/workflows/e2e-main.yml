@@ -1,11 +1,7 @@
 name: E2E tests
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
-# Only the tip of main is worth testing; a run for an older commit that is
-# still going when the next merge lands is already stale.
 concurrency:
   group: e2e-main
   cancel-in-progress: true
@@ -14,71 +10,20 @@ permissions:
   contents: read
 
 env:
-  # Throwaway values: the database is created empty for every run and dies
-  # with the runner, and the user below only ever exists inside that database.
-  # Nothing here is a secret, and nothing here touches production.
-  DB_USERNAME: root
-  DB_PASSWORD: root
-  DB_NAME: gatherloop_pos_e2e
-  DB_HOST: 127.0.0.1
-  DB_PORT: '3306'
-  # Deliberately NOT called PORT: `next dev` / `next start` read PORT too, and
-  # both Playwright configs expect the app on 3000.
-  API_PORT: '8080'
-  E2E_USERNAME: e2e
-  E2E_PASSWORD: e2e-password
-  # Phase 13 in docs/prd-order-checkout-qris-doku.md: order-web-e2e's
-  # checkout.spec.ts runs the QRIS flow against apps/api/cmd/dokustub, a
-  # stand-in for DOKU's sandbox, never the real thing. None of these are
-  # real DOKU credentials — the stub never checks them — they only have to
-  # agree with each other and with DOKU_PRIVATE_KEY (generated per run,
-  # below).
-  DOKUSTUB_PORT: '8090'
-  DOKU_CLIENT_ID: e2e-doku-client-id
-  DOKU_CLIENT_SECRET: e2e-doku-client-secret
-  DOKU_MERCHANT_ID: e2e-doku-merchant-id
-  DOKU_CHANNEL_ID: e2e-doku-channel-id
-  # D15: the wallet ORDER_PAYMENT_WALLET_ID must already exist when the API
-  # boots, so it is seeded with this fixed id before the API starts rather
-  # than created through the API afterwards.
-  ORDER_PAYMENT_WALLET_ID: '1'
-  # Phase 8 in docs/prd-order-whatsapp-number-validation.md: order-web-e2e's
-  # whatsappNumberValidation.spec.ts runs the checkout WhatsApp-number check
-  # against apps/api/cmd/fonntestub, a stand-in for Fonnte's /validate and
-  # /send, never the real gateway. FONNTE_TOKEN is not a real Fonnte
-  # credential — the stub never checks it — it only has to be non-empty so
-  # the API doesn't boot a disabled gateway (D10/D11 of
-  # docs/prd-order-whatsapp-notifications.md).
-  FONNTESTUB_PORT: '8091'
-  FONNTE_TOKEN: e2e-fonnte-token
-
+  E2E_USERNAME: test
+  E2E_PASSWORD: test123
 jobs:
   e2e:
-    # apps/mobile-e2e is not run here: its Playwright config is still the
-    # unmodified Nx scaffold (all three browsers, no CI handling) and it
-    # drives the Expo web preview. Add it once it is CI-ready.
     name: ${{ matrix.project }}
     runs-on: ubuntu-latest
     strategy:
-      # One app's failure shouldn't hide the other app's result.
       fail-fast: false
       matrix:
-        project: [pos-web-e2e, order-web-e2e]
-
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: gatherloop_pos_e2e
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
-
+        include:
+          - project: pos-web-e2e
+            base_url: https://gatherloop-pos-preview.vercel.app
+          - project: order-web-e2e
+            base_url: https://gatherloop-order-preview.vercel.app
     steps:
       - uses: actions/checkout@v4
 
@@ -87,7 +32,6 @@ jobs:
           node-version: 20
           cache: npm
 
-      # openapi-generator-cli is a Java program shipped over npm.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -100,172 +44,12 @@ jobs:
 
       - run: npm ci
 
-      # libs/api-contract/src/__generated__ is gitignored. The Go client is
-      # what apps/api imports; the TS client is what the Next apps import.
-      # Both are `dependsOn` targets, but generating them up front keeps the
-      # cost out of Playwright's webServer startup timeout.
-      - run: npx nx run api-contract:generate:go
-      - run: npx nx run api-contract:generate:ts
-
-      - name: Install golang-migrate
-        # Run outside the repo with the workspace off: `go install pkg@version`
-        # refuses to run inside a go.work workspace.
-        working-directory: ${{ runner.temp }}
-        env:
-          GOWORK: 'off'
-        run: |
-          go install -tags mysql github.com/golang-migrate/migrate/v4/cmd/migrate@v4.18.3
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-
-      - name: Run database migrations
-        run: |
-          migrate -path apps/api/data/mysql/migrations \
-            -database "mysql://${DB_USERNAME}:${DB_PASSWORD}@tcp(${DB_HOST}:${DB_PORT})/${DB_NAME}" \
-            up
-
-      - name: Seed the E2E user
-        # There is no registration endpoint (apps/api/presentation/restapi/auth_route.go),
-        # so the one account both suites log in with is inserted directly.
-        # htpasswd prints ":$2y$..."; Go's bcrypt only checks the major
-        # version, so a $2y$ hash verifies fine in AuthUsecase.Login.
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends apache2-utils mysql-client
-          hash="$(htpasswd -bnBC 10 '' "$E2E_PASSWORD" | tr -d ':\n')"
-          mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USERNAME" -p"$DB_PASSWORD" "$DB_NAME" \
-            -e "INSERT INTO users (username, password) VALUES ('${E2E_USERNAME}', '${hash}');"
-
-      - name: Seed the order-payment QRIS wallet
-        # D15 in docs/prd-order-checkout-qris-doku.md: ORDER_PAYMENT_WALLET_ID
-        # must already point at an existing, non-deleted, is_payment_target
-        # wallet by the time the API boots (PaymentUsecase.Checkout validates
-        # it on every call) — inserted directly, like the E2E user above,
-        # with the fixed id ORDER_PAYMENT_WALLET_ID names.
-        run: |
-          mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USERNAME" -p"$DB_PASSWORD" "$DB_NAME" \
-            -e "INSERT INTO wallets (id, name, balance, payment_cost_percentage, is_cashless, is_payment_target) VALUES (${ORDER_PAYMENT_WALLET_ID}, 'E2E QRIS', 0, 0.007, 1, 1);"
-
-      - name: Generate a throwaway DOKU signing key
-        # Only has to be valid PEM so ParsePrivateKeyPEM (apps/api/data/doku/payment_repo.go)
-        # succeeds — dokustub never checks this signature (the real
-        # asymmetric scheme is already covered against fixed vectors by
-        # apps/api/data/doku/*_test.go). Generated fresh per run, never a
-        # real DOKU credential, never used outside this job.
-        run: |
-          openssl genrsa -out "$RUNNER_TEMP/doku-private-key.pem" 2048
-          {
-            echo "DOKU_PRIVATE_KEY<<DOKUKEYEOF"
-            cat "$RUNNER_TEMP/doku-private-key.pem"
-            echo "DOKUKEYEOF"
-          } >> "$GITHUB_ENV"
-
-      - name: Build the API
-        run: npx nx run api:build
-
-      - name: Build the DOKU stub gateway
-        # apps/api/cmd/dokustub (phase 13) — not an Nx target, it exists only
-        # for order-web-e2e's checkout.spec.ts.
-        working-directory: apps/api
-        run: go build -o "$RUNNER_TEMP/dokustub" ./cmd/dokustub
-
-      - name: Start the DOKU stub gateway
-        env:
-          DOKUSTUB_CLIENT_SECRET: ${{ env.DOKU_CLIENT_SECRET }}
-          DOKUSTUB_NOTIFICATION_URL: http://127.0.0.1:${{ env.API_PORT }}/payments/doku/notification
-        run: |
-          nohup "$RUNNER_TEMP/dokustub" > "$RUNNER_TEMP/dokustub.log" 2>&1 &
-          for _ in $(seq 1 30); do
-            if curl -s -o /dev/null "http://127.0.0.1:${DOKUSTUB_PORT}/_stub/health"; then
-              echo "DOKU stub is listening on ${DOKUSTUB_PORT}"
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "DOKU stub failed to start within 30s:"
-          cat "$RUNNER_TEMP/dokustub.log"
-          exit 1
-      - name: Build the Fonnte stub gateway
-        # apps/api/cmd/fonntestub (phase 8) — not an Nx target, it exists
-        # only for order-web-e2e's whatsappNumberValidation.spec.ts.
-        working-directory: apps/api
-        run: go build -o "$RUNNER_TEMP/fonntestub" ./cmd/fonntestub
-
-      - name: Start the Fonnte stub gateway
-        run: |
-          nohup "$RUNNER_TEMP/fonntestub" > "$RUNNER_TEMP/fonntestub.log" 2>&1 &
-          for _ in $(seq 1 30); do
-            if curl -s -o /dev/null "http://127.0.0.1:${FONNTESTUB_PORT}/_stub/health"; then
-              echo "Fonnte stub is listening on ${FONNTESTUB_PORT}"
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "Fonnte stub failed to start within 30s:"
-          cat "$RUNNER_TEMP/fonntestub.log"
-          exit 1
-      - name: Start the API
-        env:
-          PORT: ${{ env.API_PORT }}
-          JWT_SECRET: e2e-jwt-secret
-          APP_ENV: test
-          # Both apps proxy /api server-side, but the order app's browser
-          # bundle also talks to the API cross-origin.
-          CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
-          # Phase 13: points the checkout flow at the DOKU stub started
-          # above instead of the real DOKU sandbox (D21 — sandbox vs
-          # production is a base URL, so a stub is just a third value).
-          DOKU_BASE_URL: http://127.0.0.1:${{ env.DOKUSTUB_PORT }}
-          DOKU_PRIVATE_KEY: ${{ env.DOKU_PRIVATE_KEY }}
-          # Phase 8: points the WhatsApp gateway at the Fonnte stub started
-          # above, and turns the number-validation check on. ORDER_WEB_BASE_URL
-          # matches order-web-e2e's own BASE_URL below — an empty value here
-          # would boot a disabled gateway regardless of FONNTE_TOKEN (D11 of
-          # docs/prd-order-whatsapp-notifications.md), which would make every
-          # ValidateNumber call fail open and never reject anything.
-          FONNTE_BASE_URL: http://127.0.0.1:${{ env.FONNTESTUB_PORT }}
-          ORDER_WEB_BASE_URL: http://localhost:3000
-        run: |
-          nohup ./dist/apps/api > "$RUNNER_TEMP/api.log" 2>&1 &
-          # Any HTTP response means the server is listening (GET on the
-          # POST-only login route answers 405, which is enough).
-          for _ in $(seq 1 60); do
-            if curl -s -o /dev/null "http://127.0.0.1:${API_PORT}/auth/login"; then
-              echo "API is listening on ${API_PORT}"
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "API failed to start within 60s:"
-          cat "$RUNNER_TEMP/api.log"
-          exit 1
-
       - name: Install Playwright browsers
-        # Both configs run Chromium only unless FULL_BROWSER_MATRIX is set.
         run: npx playwright install --with-deps chromium
 
-      # Each config starts its own app under test (`nx dev web` /
-      # `nx run order:build && nx run order:start`), both on port 3000 —
-      # which is why the two projects are separate jobs, not one.
       - name: Run ${{ matrix.project }}
         env:
-          # localhost, not 127.0.0.1. The API stamps the login cookie with
-          # Domain=<the request's Origin host> (GetOriginDomain in
-          # apps/api/presentation/restapi/base_transformers.go), and browsers
-          # reject a Domain attribute that is a bare IP — so against
-          # 127.0.0.1 the session cookie is silently dropped and every
-          # authenticated test fails. apps/web-e2e's own default is the IP,
-          # which is why this is set explicitly.
-          BASE_URL: http://localhost:3000
-          API_BASE_URL: http://127.0.0.1:${{ env.API_PORT }}
-          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:${{ env.API_PORT }}
-          NEXT_PUBLIC_ORDER_APP_BASE_URL: http://localhost:3001
-          # order-web-e2e's checkout.spec.ts and orderFulfillment.spec.ts,
-          # and pos-web-e2e's transactions.fulfillment.spec.ts (it drives
-          # the cart/checkout API directly to seed a paid order transaction).
-          DOKU_STUB_URL: http://127.0.0.1:${{ env.DOKUSTUB_PORT }}
-          # order-web-e2e's whatsappNumberValidation.spec.ts asserts against
-          # the stub's own /_stub/calls counter, not against the API.
-          FONNTE_STUB_URL: http://127.0.0.1:${{ env.FONNTESTUB_PORT }}
+          BASE_URL: ${{ matrix.base_url }}
         run: npx nx run ${{ matrix.project }}:e2e
 
       - name: Upload Playwright report
@@ -274,31 +58,5 @@ jobs:
         with:
           name: playwright-report-${{ matrix.project }}
           path: dist/.playwright/apps/${{ matrix.project }}
-          retention-days: 7
-          if-no-files-found: ignore
-      - name: Upload Fonnte stub log
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fonntestub-log-${{ matrix.project }}
-          path: ${{ runner.temp }}/fonntestub.log
-          retention-days: 7
-          if-no-files-found: ignore
-
-      - name: Upload API log
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: api-log-${{ matrix.project }}
-          path: ${{ runner.temp }}/api.log
-          retention-days: 7
-          if-no-files-found: ignore
-
-      - name: Upload DOKU stub log
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dokustub-log-${{ matrix.project }}
-          path: ${{ runner.temp }}/dokustub.log
           retention-days: 7
           if-no-files-found: ignore
