@@ -135,7 +135,6 @@ const awaitingVerificationPayment = {
   method: 'cod' as const,
   qrContent: '',
   verificationStatus: 'awaiting' as const,
-  expiredAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
 };
 
 const approvedUnpaidCodPayment = {
@@ -326,9 +325,6 @@ export const AwaitingVerification: Story = {
     variant: {
       type: 'awaitingVerification',
       payment: awaitingVerificationPayment,
-      onCountdownElapsed: () => {
-        // Storybook action stand-in
-      },
       canCancel: true,
       onCancelPress: () => {
         // Storybook action stand-in

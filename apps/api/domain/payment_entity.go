@@ -132,7 +132,7 @@ type Payment struct {
 }
 
 func (payment Payment) IsAwaitingPayment(now time.Time) bool {
-	return payment.Status == PaymentStatePending && now.Before(payment.ExpiredAt)
+	return payment.Status == PaymentStatePending && (payment.Method == PaymentMethodCod || now.Before(payment.ExpiredAt))
 }
 
 func (payment Payment) CanBeCancelledBy(sessionId string, now time.Time) bool {
@@ -143,11 +143,9 @@ func (payment Payment) RequiresGateway() bool {
 	return payment.Method == PaymentMethodQris
 }
 
-// IsExpirable is FR-5's single predicate for whether the sweeper or a guest's own status poll may
-// give up on this payment: an approved COD order is being made and must never expire, even past
-// its own expired_at.
+// COD never expires: it waits for a barista's decision or the guest's own cancel, however long that takes.
 func (payment Payment) IsExpirable() bool {
-	return payment.Status == PaymentStatePending && !payment.isVerificationApproved()
+	return payment.Status == PaymentStatePending && payment.Method != PaymentMethodCod
 }
 
 // IsAwaitingCodVerification is FR-5's guard for PayTransaction and CompleteTransaction: nothing

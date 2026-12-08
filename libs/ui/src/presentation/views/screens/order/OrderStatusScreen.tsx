@@ -50,7 +50,6 @@ export type OrderStatusScreenVariant =
   | {
       type: 'awaitingVerification';
       payment: Payment;
-      onCountdownElapsed: () => void;
       canCancel: boolean;
       onCancelPress: () => void;
       cancelConfirmation: OrderStatusCancelConfirmation;
@@ -169,7 +168,6 @@ export const OrderStatusScreen = ({
           { type: 'awaitingVerification' },
           ({
             payment,
-            onCountdownElapsed,
             canCancel,
             onCancelPress,
             cancelConfirmation,
@@ -180,8 +178,6 @@ export const OrderStatusScreen = ({
                 transactionNumber={payment.transactionNumber}
                 items={payment.items}
                 amount={payment.amount}
-                expiredAt={payment.expiredAt}
-                onCountdownElapsed={onCountdownElapsed}
               />
               {canCancel && (
                 <CancelPaymentSection

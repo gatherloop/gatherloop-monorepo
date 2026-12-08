@@ -14,6 +14,7 @@ func TestPaymentIsAwaitingPayment(t *testing.T) {
 
 	testCases := []struct {
 		name     string
+		method   domain.PaymentMethod
 		status   domain.PaymentState
 		now      time.Time
 		expected bool
@@ -54,11 +55,26 @@ func TestPaymentIsAwaitingPayment(t *testing.T) {
 			now:      expiredAt.Add(-1 * time.Second),
 			expected: false,
 		},
+		{
+			name:     "pending COD past the window",
+			method:   domain.PaymentMethodCod,
+			status:   domain.PaymentStatePending,
+			now:      expiredAt.Add(1 * time.Hour),
+			expected: true,
+		},
+		{
+			name:     "cancelled COD",
+			method:   domain.PaymentMethodCod,
+			status:   domain.PaymentStateCancelled,
+			now:      expiredAt.Add(-1 * time.Second),
+			expected: false,
+		},
 	}
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
 			payment := domain.Payment{
+				Method:    testCase.method,
 				Status:    testCase.status,
 				ExpiredAt: expiredAt,
 			}
@@ -149,25 +165,23 @@ func TestPaymentIsExpirable(t *testing.T) {
 
 	testCases := []struct {
 		name               string
+		method             domain.PaymentMethod
 		status             domain.PaymentState
 		verificationStatus *domain.PaymentVerificationStatus
 		expected           bool
 	}{
-		{name: "pending, no verification (qris/cash)", status: domain.PaymentStatePending, expected: true},
-		{name: "pending COD awaiting", status: domain.PaymentStatePending, verificationStatus: &awaiting, expected: true},
-		{
-			// FR-5: this is the single predicate the sweeper and the guest's own poll ask —
-			// an approved COD order is being made and must never expire.
-			name: "pending COD approved", status: domain.PaymentStatePending, verificationStatus: &approved, expected: false,
-		},
-		{name: "paid", status: domain.PaymentStatePaid, expected: false},
-		{name: "expired", status: domain.PaymentStateExpired, expected: false},
-		{name: "cancelled", status: domain.PaymentStateCancelled, expected: false},
+		{name: "pending qris", method: domain.PaymentMethodQris, status: domain.PaymentStatePending, expected: true},
+		{name: "pending cash", method: domain.PaymentMethodCash, status: domain.PaymentStatePending, expected: true},
+		{name: "pending COD awaiting", method: domain.PaymentMethodCod, status: domain.PaymentStatePending, verificationStatus: &awaiting, expected: false},
+		{name: "pending COD approved", method: domain.PaymentMethodCod, status: domain.PaymentStatePending, verificationStatus: &approved, expected: false},
+		{name: "paid", method: domain.PaymentMethodQris, status: domain.PaymentStatePaid, expected: false},
+		{name: "expired", method: domain.PaymentMethodCash, status: domain.PaymentStateExpired, expected: false},
+		{name: "cancelled", method: domain.PaymentMethodQris, status: domain.PaymentStateCancelled, expected: false},
 	}
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
-			payment := domain.Payment{Status: testCase.status, VerificationStatus: testCase.verificationStatus}
+			payment := domain.Payment{Method: testCase.method, Status: testCase.status, VerificationStatus: testCase.verificationStatus}
 
 			assert.Equal(t, testCase.expected, payment.IsExpirable())
 		})

@@ -114,8 +114,8 @@ func (repo Repository) GetPaymentsBySessionIdTotal(ctx context.Context, sessionI
 func (repo Repository) GetExpirablePayments(ctx context.Context, now time.Time, limit int) ([]domain.Payment, *domain.Error) {
 	db := GetDbFromCtx(ctx, repo.db)
 	query := db.Table("payments").
-		Where("status = ? AND deleted_at IS NULL AND expired_at < ? AND (verification_status IS NULL OR verification_status <> ?)",
-			string(domain.PaymentStatePending), now, string(domain.PaymentVerificationStatusApproved)).
+		Where("status = ? AND deleted_at IS NULL AND expired_at < ? AND method <> ?",
+			string(domain.PaymentStatePending), now, string(domain.PaymentMethodCod)).
 		Order("id ASC")
 
 	if limit > 0 {

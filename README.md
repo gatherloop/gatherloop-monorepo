@@ -82,9 +82,8 @@ guest in both the checkout sheet and the cash instruction screen.
 `apps/api/.env`'s `ORDER_COD_PAYMENT_ENABLED` (default `false`) is the server-side gate for the
 Cash on Delivery trial — the authoritative one, since it is what stops an old tab, a curl, or a
 cached bundle from creating a COD order (and the verification photo that comes with it) once the
-trial is off (`docs/prd-order-cod-payment.md`, D12). `COD_VERIFICATION_EXPIRY_SECONDS` (default
-`900`) is how long an unverified COD order waits for a barista before the sweeper cancels it and
-frees the guest's cart. `apps/order-web/.env.local`'s `NEXT_PUBLIC_ORDER_COD_PAYMENT_ENABLED` is
+trial is off (`docs/prd-order-cod-payment.md`, D12). A COD order never expires: it waits until a
+barista approves or rejects it, or the guest cancels it (D21). `apps/order-web/.env.local`'s `NEXT_PUBLIC_ORDER_COD_PAYMENT_ENABLED` is
 the method's own client-side kill switch, off by default and only ever an affordance — the API flag
 above is what actually matters. Migration `000044_add_payment_verification` must be applied
 (`MIGRATIONS_DIR=data/mysql/migrations make migrate-up` from `apps/api`) before the API binary that

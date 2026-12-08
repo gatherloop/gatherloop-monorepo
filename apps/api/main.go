@@ -203,7 +203,6 @@ func main() {
 		kdsNotificationService,
 		env.DokuQrisExpirySeconds,
 		env.CashPaymentExpirySeconds,
-		env.CodVerificationExpirySeconds,
 		orderPaymentWalletId,
 	)
 	paymentVerificationUsecase := domain.NewPaymentVerificationUsecase(

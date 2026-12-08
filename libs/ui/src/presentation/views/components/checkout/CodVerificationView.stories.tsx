@@ -7,10 +7,6 @@ const meta: Meta<typeof CodVerificationView> = {
   args: {
     transactionNumber: 12,
     amount: 45000,
-    expiredAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
-    onCountdownElapsed: () => {
-      // Storybook action stand-in
-    },
     items: [
       {
         name: 'Es Kopi Susu',
@@ -36,7 +32,3 @@ export default meta;
 type Story = StoryObj<typeof CodVerificationView>;
 
 export const Default: Story = {};
-
-export const AboutToExpire: Story = {
-  args: { expiredAt: new Date(Date.now() + 30 * 1000).toISOString() },
-};

@@ -141,8 +141,6 @@ export const OrderStatusHandler = ({
         ? {
             type: 'awaitingVerification',
             payment: state.payment,
-            onCountdownElapsed: () =>
-              orderStatus.dispatch({ type: 'COUNTDOWN_ELAPSED' }),
             canCancel: state.payment.canCancel,
             onCancelPress: requestCancel,
             cancelConfirmation,

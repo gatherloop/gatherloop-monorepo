@@ -65,7 +65,7 @@ func newPaymentHandlerMocks(ctrl *gomock.Controller) paymentHandlerMocks {
 func (m paymentHandlerMocks) handler() restapi.PaymentHandler {
 	availabilityService := domain.NewAvailabilityService(nil, nil, m.availabilityRepo)
 	paymentService := domain.NewPaymentService(m.transactionRepo, m.paymentRepo, m.paymentVerificationRepo, m.gatewayRepo, m.cartRepo, m.walletRepo, m.kdsNotificationRepo, availabilityService, m.kdsNotificationDispatcher, paymentHandlerOrderPaymentWalletId)
-	usecase := domain.NewPaymentUsecase(m.paymentRepo, m.gatewayRepo, m.customerRepo, m.cartRepo, m.transactionRepo, m.variantRepo, m.walletRepo, m.kdsNotificationRepo, m.paymentVerificationRepo, paymentService, availabilityService, domain.WhatsappNumberVerificationService{}, m.kdsNotificationDispatcher, 300, 600, 900, paymentHandlerOrderPaymentWalletId)
+	usecase := domain.NewPaymentUsecase(m.paymentRepo, m.gatewayRepo, m.customerRepo, m.cartRepo, m.transactionRepo, m.variantRepo, m.walletRepo, m.kdsNotificationRepo, m.paymentVerificationRepo, paymentService, availabilityService, domain.WhatsappNumberVerificationService{}, m.kdsNotificationDispatcher, 300, 600, paymentHandlerOrderPaymentWalletId)
 	return restapi.NewPaymentHandler(usecase)
 }
 

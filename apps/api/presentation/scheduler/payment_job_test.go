@@ -28,7 +28,6 @@ func newPaymentUsecase(paymentRepository domain.PaymentRepoPort, paymentVerifica
 		domain.KdsNotificationService{},
 		300,
 		600,
-		900,
 		1,
 	)
 }

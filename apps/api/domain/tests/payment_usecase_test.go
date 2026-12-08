@@ -23,7 +23,6 @@ func codPhotoBase64() string {
 
 const checkoutQrisExpirySeconds = 300
 const checkoutCashExpirySeconds = 600
-const checkoutCodVerificationExpirySeconds = 900
 const checkoutOrderPaymentWalletId = 9
 
 func withPaymentTransactionMock(r *mock.MockPaymentRepoPort) {
@@ -954,7 +953,7 @@ func TestPaymentUsecase_Checkout(t *testing.T) {
 				assert.Equal(t, domain.PaymentVerificationStatusAwaiting, *payment.VerificationStatus)
 				assert.Equal(t, "", payment.QrContent)
 				assert.Equal(t, "", payment.GatewayReferenceNo)
-				assert.WithinDuration(t, beforeCheckout.Add(checkoutCodVerificationExpirySeconds*time.Second), payment.ExpiredAt, time.Second)
+				assert.WithinDuration(t, beforeCheckout, payment.ExpiredAt, time.Second)
 				payment.Id = 300
 				return payment, nil
 			})
@@ -2624,6 +2623,30 @@ func TestPaymentUsecase_GetPaymentStatus(t *testing.T) {
 		assert.Equal(t, domain.PaymentVerificationStatusApproved, *result.VerificationStatus)
 	})
 
+	t.Run("an awaiting COD payment past expired_at survives a guest's own status poll unchanged", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		defer ctrl.Finish()
+
+		m := newPaymentUsecaseMocks(ctrl)
+		withPaymentTransactionMock(m.paymentRepo)
+
+		payment := pendingCashPaymentFixture()
+		payment.Method = domain.PaymentMethodCod
+		payment.ExpiredAt = time.Now().Add(-time.Hour)
+		awaiting := domain.PaymentVerificationStatusAwaiting
+		payment.VerificationStatus = &awaiting
+
+		m.paymentRepo.EXPECT().GetPaymentByPartnerReferenceNo(gomock.Any(), payment.PartnerReferenceNo).Return(payment, nil)
+		m.transactionRepo.EXPECT().GetTransactionById(gomock.Any(), int64(99)).Return(domain.Transaction{Id: 99}, nil)
+
+		result, _, _, err := m.usecase().GetPaymentStatus(context.Background(), payment.SessionId, payment.PartnerReferenceNo, "")
+
+		assert.Nil(t, err)
+		assert.Equal(t, domain.PaymentStatePending, result.Status)
+		require.NotNil(t, result.VerificationStatus)
+		assert.Equal(t, domain.PaymentVerificationStatusAwaiting, *result.VerificationStatus)
+	})
+
 	t.Run("an already-resolved payment is returned as-is without touching the gateway", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -2831,38 +2854,11 @@ func TestPaymentUsecase_ExpireStalePayments(t *testing.T) {
 		assert.Nil(t, err)
 	})
 
-	t.Run("FR-5: a COD payment approved since the batch read is left alone, not expired", func(t *testing.T) {
+	t.Run("a COD payment that reaches the sweeper is left alone, not expired", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 
 		m := newPaymentUsecaseMocks(ctrl)
-		payment := pendingPaymentFixture()
-		payment.Method = domain.PaymentMethodCod
-		awaiting := domain.PaymentVerificationStatusAwaiting
-		payment.VerificationStatus = &awaiting
-
-		m.paymentRepo.EXPECT().GetExpirablePayments(gomock.Any(), gomock.Any(), gomock.Any()).Return([]domain.Payment{payment}, nil)
-		withPaymentTransactionMock(m.paymentRepo)
-		// A barista approved it between the sweep's batch read and this per-payment transaction;
-		// the lock read sees that and IsExpirable() stands the sweeper down.
-		approved := domain.PaymentVerificationStatusApproved
-		locked := payment
-		locked.VerificationStatus = &approved
-		m.paymentRepo.EXPECT().GetPaymentByPartnerReferenceNoForUpdate(gomock.Any(), payment.PartnerReferenceNo).Return(locked, nil)
-		// No UpdatePaymentById, no transaction delete, no photo delete past this point.
-
-		err := m.usecase().ExpireStalePayments(context.Background())
-
-		assert.Nil(t, err)
-	})
-
-	t.Run("FR-6/D5: an awaiting COD payment expires on the clock and loses its photo", func(t *testing.T) {
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
-
-		m := newPaymentUsecaseMocks(ctrl)
-		paymentVerificationRepo := mock.NewMockPaymentVerificationRepoPort(ctrl)
-
 		payment := pendingPaymentFixture()
 		payment.Method = domain.PaymentMethodCod
 		awaiting := domain.PaymentVerificationStatusAwaiting
@@ -2871,16 +2867,9 @@ func TestPaymentUsecase_ExpireStalePayments(t *testing.T) {
 		m.paymentRepo.EXPECT().GetExpirablePayments(gomock.Any(), gomock.Any(), gomock.Any()).Return([]domain.Payment{payment}, nil)
 		withPaymentTransactionMock(m.paymentRepo)
 		m.paymentRepo.EXPECT().GetPaymentByPartnerReferenceNoForUpdate(gomock.Any(), payment.PartnerReferenceNo).Return(payment, nil)
-		m.paymentRepo.EXPECT().UpdatePaymentById(gomock.Any(), gomock.Any(), payment.Id).
-			DoAndReturn(func(_ context.Context, p domain.Payment, id int64) (domain.Payment, *domain.Error) {
-				assert.Equal(t, domain.PaymentStateExpired, p.Status)
-				return p, nil
-			})
-		paymentVerificationRepo.EXPECT().DeleteByPaymentId(gomock.Any(), payment.Id).Return(nil).Times(1)
-		m.transactionRepo.EXPECT().GetTransactionById(gomock.Any(), int64(99)).Return(domain.Transaction{Id: 99}, nil)
-		m.transactionRepo.EXPECT().DeleteTransactionById(gomock.Any(), int64(99)).Return(nil)
+		// No UpdatePaymentById, no transaction delete, no photo delete past this point.
 
-		err := m.usecaseWithPaymentVerificationRepo(paymentVerificationRepo).ExpireStalePayments(context.Background())
+		err := m.usecase().ExpireStalePayments(context.Background())
 
 		assert.Nil(t, err)
 	})
@@ -3078,5 +3067,5 @@ func TestPaymentUsecase_DeleteOrphanedVerificationPhotos(t *testing.T) {
 func (m paymentUsecaseMocks) build(dispatcher domain.KdsNotificationService, whatsappNumberVerificationService domain.WhatsappNumberVerificationService, paymentVerificationRepo domain.PaymentVerificationRepoPort) domain.PaymentUsecase {
 	availabilityService := domain.NewAvailabilityService(nil, nil, m.availabilityRepo)
 	paymentService := domain.NewPaymentService(m.transactionRepo, m.paymentRepo, paymentVerificationRepo, m.gatewayRepo, m.cartRepo, m.walletRepo, m.kdsNotificationRepo, availabilityService, dispatcher, checkoutOrderPaymentWalletId)
-	return domain.NewPaymentUsecase(m.paymentRepo, m.gatewayRepo, m.customerRepo, m.cartRepo, m.transactionRepo, m.variantRepo, m.walletRepo, m.kdsNotificationRepo, paymentVerificationRepo, paymentService, availabilityService, whatsappNumberVerificationService, dispatcher, checkoutQrisExpirySeconds, checkoutCashExpirySeconds, checkoutCodVerificationExpirySeconds, checkoutOrderPaymentWalletId)
+	return domain.NewPaymentUsecase(m.paymentRepo, m.gatewayRepo, m.customerRepo, m.cartRepo, m.transactionRepo, m.variantRepo, m.walletRepo, m.kdsNotificationRepo, paymentVerificationRepo, paymentService, availabilityService, whatsappNumberVerificationService, dispatcher, checkoutQrisExpirySeconds, checkoutCashExpirySeconds, checkoutOrderPaymentWalletId)
 }

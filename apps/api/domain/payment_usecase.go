@@ -27,10 +27,9 @@ type PaymentUsecase struct {
 	whatsappNumberVerivicationService WhatsappNumberVerificationService
 	kdsNotificationService            KdsNotificationService
 
-	qrisExpirySeconds            int
-	cashExpirySeconds            int
-	codVerificationExpirySeconds int
-	orderPaymentWalletId         int64
+	qrisExpirySeconds    int
+	cashExpirySeconds    int
+	orderPaymentWalletId int64
 }
 
 func NewPaymentUsecase(
@@ -51,7 +50,6 @@ func NewPaymentUsecase(
 
 	qrisExpirySeconds int,
 	cashExpirySeconds int,
-	codVerificationExpirySeconds int,
 	orderPaymentWalletId int64,
 ) PaymentUsecase {
 	return PaymentUsecase{
@@ -70,7 +68,6 @@ func NewPaymentUsecase(
 		kdsNotificationService:            kdsNotificationService,
 		qrisExpirySeconds:                 qrisExpirySeconds,
 		cashExpirySeconds:                 cashExpirySeconds,
-		codVerificationExpirySeconds:      codVerificationExpirySeconds,
 		orderPaymentWalletId:              orderPaymentWalletId,
 	}
 }
@@ -244,9 +241,7 @@ func (usecase PaymentUsecase) Checkout(ctx context.Context, sessionId string, cu
 		switch method {
 		case PaymentMethodCash:
 			expirySeconds = usecase.cashExpirySeconds
-		case PaymentMethodCod:
-			expirySeconds = usecase.codVerificationExpirySeconds
-		default:
+		case PaymentMethodQris:
 			expirySeconds = usecase.qrisExpirySeconds
 		}
 
