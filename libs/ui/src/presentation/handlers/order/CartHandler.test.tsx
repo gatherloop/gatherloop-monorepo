@@ -580,7 +580,7 @@ describe('CartHandler', () => {
       expect(screen.queryByLabelText('Bayar dengan Cash di Kasir')).toBeNull();
     });
 
-    it('disables submit with until a photo is captured, then checks out with method cod and the photo', async () => {
+    it('turns the primary button into the photo step until a photo is captured, then checks out with method cod and the photo', async () => {
       stubCamera();
       const user = userEvent.setup();
       const cartRepository = new MockCartRepository();
@@ -600,12 +600,8 @@ describe('CartHandler', () => {
       await user.click(screen.getByLabelText('Bayar dengan COD'));
 
       expect(
-        (
-          screen.getByRole('button', {
-            name: 'Lanjutkan Pembayaran',
-          }) as HTMLButtonElement
-        ).disabled
-      ).toBe(true);
+        screen.queryByRole('button', { name: 'Lanjutkan Pembayaran' })
+      ).toBeNull();
 
       await user.click(
         screen.getByRole('button', { name: 'Ambil foto verifikasi' })
@@ -662,6 +658,26 @@ describe('CartHandler', () => {
       expect(
         screen.getByRole('button', { name: 'Ambil foto verifikasi' })
       ).toBeTruthy();
+    });
+
+    it('opens the photo capture step when Enter is pressed with cod selected and no photo', async () => {
+      stubCamera();
+      const user = userEvent.setup();
+      const cartRepository = new MockCartRepository();
+      await addItemToCart(cartRepository);
+      renderHandler({
+        cartRepository,
+        customerName: 'Budi',
+        customerWhatsappNumber: '081234567890',
+        enabledMethods: ['qris', 'cod'],
+      });
+      await settle();
+
+      await user.click(screen.getByRole('button', { name: payButtonName }));
+      await user.click(screen.getByLabelText('Bayar dengan COD'));
+      await user.type(screen.getByPlaceholderText('Nama Anda'), '{Enter}');
+
+      expect(screen.getByText('Foto verifikasi')).toBeTruthy();
     });
   });
 

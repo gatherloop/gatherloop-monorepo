@@ -73,6 +73,7 @@ const diningOptionLabel = (diningOption: PaymentDiningOption) =>
     .exhaustive();
 
 const submitLabel = 'Lanjutkan Pembayaran';
+const takePhotoLabel = 'Ambil foto verifikasi';
 
 export const CustomerDetailsSheet = ({
   isOpen,
@@ -94,7 +95,14 @@ export const CustomerDetailsSheet = ({
   isSubmitting,
 }: CustomerDetailsSheetProps) => {
   const isCodPhotoMissing = method === 'cod' && !verificationPhoto;
-  const primaryLabel = isSubmitting ? 'Memproses…' : submitLabel;
+  const submitButtonLabel = isSubmitting ? 'Memproses…' : submitLabel;
+  const primaryLabel = isCodPhotoMissing ? takePhotoLabel : submitButtonLabel;
+  const primaryIcon = isSubmitting ? (
+    <Spinner />
+  ) : isCodPhotoMissing ? (
+    Camera
+  ) : undefined;
+  const onPrimaryPress = isCodPhotoMissing ? onOpenPhotoCapture : onSubmitPress;
 
   return (
     <Sheet
@@ -113,7 +121,7 @@ export const CustomerDetailsSheet = ({
                 value={name}
                 placeholder="Nama Anda"
                 onChangeText={onNameChange}
-                onSubmitEditing={onSubmitPress}
+                onSubmitEditing={onPrimaryPress}
                 accessibilityLabel="Nama Anda"
                 autoFocus
                 disabled={isSubmitting}
@@ -128,7 +136,7 @@ export const CustomerDetailsSheet = ({
                 value={whatsappNumber}
                 placeholder="0812 3456 7890"
                 onChangeText={onWhatsappNumberChange}
-                onSubmitEditing={onSubmitPress}
+                onSubmitEditing={onPrimaryPress}
                 accessibilityLabel="Nomor WhatsApp"
                 inputMode="tel"
                 autoComplete="tel"
@@ -234,14 +242,13 @@ export const CustomerDetailsSheet = ({
                     </Button>
                   </XStack>
                 ) : (
-                  <Button
-                    icon={Camera}
-                    theme="active"
-                    onPress={onOpenPhotoCapture}
-                    disabled={isSubmitting}
-                  >
-                    Ambil foto verifikasi
-                  </Button>
+                  <XStack gap="$2" alignItems="center">
+                    <Camera size="$1" color="$color10" />
+                    <Paragraph fontSize="$2" color="$color10" flex={1}>
+                      Pembayaran Cash memerlukan foto verifikasi. Tekan tombol
+                      di bawah untuk mengambil foto.
+                    </Paragraph>
+                  </XStack>
                 )}
               </YStack>
             ) : null}
@@ -253,9 +260,9 @@ export const CustomerDetailsSheet = ({
             theme="blue"
             size="$5"
             minHeight={44}
-            onPress={onSubmitPress}
-            disabled={isSubmitting || isCodPhotoMissing}
-            icon={isSubmitting ? <Spinner /> : undefined}
+            onPress={onPrimaryPress}
+            disabled={isSubmitting}
+            icon={primaryIcon}
           >
             {primaryLabel}
           </Button>
