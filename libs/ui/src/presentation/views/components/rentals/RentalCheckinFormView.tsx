@@ -172,7 +172,7 @@ export const RentalCheckinFormView = ({
                             />
                           </XStack>
 
-                          <ScrollView flex={1}>
+                          <ScrollView flex={1} keyboardShouldPersistTaps="handled">
                             <YStack padding="$3" flex={1}>
                               <RentalCheckinCartView
                                 form={form}

@@ -176,6 +176,34 @@ describe('RentalCheckinHandler', () => {
       expect(screen.getByText('Unregistered card')).toBeTruthy();
     });
 
+    it('should fill the ticket code when a ticket name suggestion is selected', async () => {
+      const user = userEvent.setup();
+      render(<RentalCheckinHandler {...createProps()} />);
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await addRentalItem(user);
+
+      const codeInput = screen.getByPlaceholderText('Code');
+      await user.type(codeInput, 'Ticket 02');
+      await user.click(screen.getByRole('button', { name: 'Ticket 02' }));
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(screen.queryByPlaceholderText('Code')).toBeNull();
+      expect(screen.getByText('Ticket 02')).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+
+      expect(
+        (screen.getByPlaceholderText('Code') as HTMLInputElement).value
+      ).toBe('0xB7E20D14');
+    });
+
     it('should not show a hint when the code is empty', async () => {
       render(<RentalCheckinHandler {...createProps()} />);
 
@@ -205,6 +233,54 @@ describe('RentalCheckinHandler', () => {
       expect(
         screen.getByText('String must contain at least 1 character(s)')
       ).toBeTruthy();
+    });
+
+    it('should show error message under a blank code input on submit', async () => {
+      const user = userEvent.setup();
+      render(<RentalCheckinHandler {...createProps()} />);
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('heading', { name: 'Product 1' }));
+      });
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await user.click(screen.getAllByRole('button', { name: 'Submit' })[0]);
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await user.type(
+        screen.getByRole('textbox', { name: 'Customer Name' }),
+        'John Doe'
+      );
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(
+        screen.getByText('String must contain at least 1 character(s)')
+      ).toBeTruthy();
+      expect(mockRouterPush).not.toHaveBeenCalled();
+
+      await user.type(screen.getByPlaceholderText('Code'), 'UNKNOWNCODE');
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(
+        screen.queryByText('String must contain at least 1 character(s)')
+      ).toBeNull();
     });
 
     it('should not navigate when form validation fails', async () => {

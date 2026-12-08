@@ -21,6 +21,10 @@ export const InputText = forwardRef<Input, InputTextProps>(
             {...inputProps}
             {...field}
             onChangeText={field.onChange}
+            onBlur={(event) => {
+              field.onBlur();
+              inputProps.onBlur?.(event);
+            }}
             ref={ref}
           />
         )}

@@ -85,6 +85,8 @@ export const Input = React.forwardRef(
       onChangeText,
       onSubmitEditing,
       onFocus,
+      onBlur,
+      autoFocus,
       id,
       inputMode,
       disabled,
@@ -98,10 +100,12 @@ export const Input = React.forwardRef(
       value,
       placeholder,
       inputMode,
+      autoFocus,
       disabled: disabled ?? false,
       ...(accessibilityLabel ? { 'aria-label': accessibilityLabel } : {}),
       onChange: (e: { target: { value: string } }) => onChangeText?.(e.target.value),
       onFocus,
+      onBlur,
       onKeyDown: (e: { key: string; preventDefault: () => void }) => {
         if (e.key === 'Enter' && typeof onSubmitEditing === 'function') {
           onSubmitEditing(e);
@@ -171,10 +175,14 @@ export const YGroup = Object.assign(YGroupBase, {
   Item: YGroupItem,
 });
 
-export const ListItem = ({ children, title, onPress }: AnyProps) =>
+export const ListItem = ({ children, title, onPress, onPressIn }: AnyProps) =>
   React.createElement(
-    onPress ? 'button' : 'div',
-    { 'data-component': 'TamaguiListItem', ...(onPress ? { onClick: onPress } : {}) },
+    onPress || onPressIn ? 'button' : 'div',
+    {
+      'data-component': 'TamaguiListItem',
+      ...(onPress ? { onClick: onPress } : {}),
+      ...(onPressIn ? { onMouseDown: onPressIn } : {}),
+    },
     title,
     children
   );

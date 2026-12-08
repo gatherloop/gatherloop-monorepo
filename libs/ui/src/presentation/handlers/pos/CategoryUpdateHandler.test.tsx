@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CategoryUpdateHandler } from './CategoryUpdateHandler';
 import { MockAuthRepository, MockCategoryRepository } from '../../../data/mock';
@@ -234,7 +234,9 @@ describe('CategoryUpdateHandler', () => {
       await user.type(nameInput, 'Updated Category');
       await user.click(screen.getByRole('button', { name: 'Submit' }));
 
-      expect((screen.getByRole('button', { name: 'Submit' }) as HTMLButtonElement).disabled).toBe(true);
+      await waitFor(() =>
+        expect((screen.getByRole('button', { name: 'Submit' }) as HTMLButtonElement).disabled).toBe(true)
+      );
       expect(screen.getByTestId('spinner')).toBeTruthy();
 
       await act(async () => {

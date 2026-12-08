@@ -100,7 +100,7 @@ export const RentalCheckinScreen = (props: RentalCheckinScreenProps) => {
       {isCompactLayout ? (
         <YStack flex={1}>{formView}</YStack>
       ) : (
-        <ScrollView>{formView}</ScrollView>
+        <ScrollView keyboardShouldPersistTaps="handled">{formView}</ScrollView>
       )}
     </Layout>
   );

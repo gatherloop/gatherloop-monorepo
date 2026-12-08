@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TagCreateHandler } from './TagCreateHandler';
 import { MockAuthRepository, MockTagRepository } from '../../../data/mock';
@@ -174,7 +174,9 @@ describe('TagCreateHandler', () => {
         await flushPromises();
       });
 
-      expect((screen.getByRole('button', { name: 'Submit' }) as HTMLButtonElement).disabled).toBe(true);
+      await waitFor(() =>
+        expect((screen.getByRole('button', { name: 'Submit' }) as HTMLButtonElement).disabled).toBe(true)
+      );
       expect(screen.getByTestId('spinner')).toBeTruthy();
 
       await act(async () => {

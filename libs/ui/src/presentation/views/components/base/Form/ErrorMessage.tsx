@@ -1,4 +1,4 @@
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 import { Paragraph } from 'tamagui';
 
 export type ErrorMessageProps = {
@@ -6,8 +6,8 @@ export type ErrorMessageProps = {
 };
 
 export const ErrorMessage = ({ name }: ErrorMessageProps) => {
-  const { formState } = useFormContext();
-  return formState.errors[name]?.message ? (
-    <Paragraph color="$red10">{formState.errors[name]?.message}</Paragraph>
-  ) : null;
+  const { control, getFieldState } = useFormContext();
+  const formState = useFormState({ control, name });
+  const message = getFieldState(name, formState).error?.message;
+  return message ? <Paragraph color="$red10">{message}</Paragraph> : null;
 };

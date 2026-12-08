@@ -5,3 +5,4 @@ export * from './RentalCheckoutCartView';
 export * from './RentalCheckoutFormView';
 export * from './RentalList';
 export * from './RentalListItem';
+export * from './RentalTicketCodeInput';

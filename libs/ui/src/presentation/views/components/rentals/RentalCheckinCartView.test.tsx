@@ -123,6 +123,127 @@ describe('RentalCheckinCartView', () => {
     expect(screen.getByText('Unregistered card')).toBeTruthy();
   });
 
+  it('suggests matching tickets when typing a ticket name', async () => {
+    const user = userEvent.setup();
+    render(<Wrapper defaultValues={threeRentals} />);
+
+    const codeInputs = screen.getAllByPlaceholderText('Code');
+    await user.type(codeInputs[0], 'ticket 0');
+
+    expect(screen.getByRole('button', { name: mockTickets[0].name })).toBeTruthy();
+    expect(screen.getByRole('button', { name: mockTickets[1].name })).toBeTruthy();
+    expect(screen.queryByText('Unregistered card')).toBeNull();
+  });
+
+  it('suggests a matching ticket when typing part of its code', async () => {
+    const user = userEvent.setup();
+    render(<Wrapper defaultValues={threeRentals} />);
+
+    const codeInputs = screen.getAllByPlaceholderText('Code');
+    await user.type(codeInputs[0], mockTickets[1].code.slice(0, 6));
+
+    expect(screen.getByRole('button', { name: mockTickets[1].name })).toBeTruthy();
+  });
+
+  it('replaces the input with the ticket name when a suggestion is pressed', async () => {
+    const user = userEvent.setup();
+    render(<Wrapper defaultValues={threeRentals} />);
+
+    const codeInputs = screen.getAllByPlaceholderText('Code');
+    await user.type(codeInputs[0], mockTickets[1].name);
+    await user.click(screen.getByRole('button', { name: mockTickets[1].name }));
+
+    expect(screen.getAllByPlaceholderText('Code')).toHaveLength(2);
+    expect(screen.getByText(mockTickets[1].name)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy();
+  });
+
+  it('shows the focused input with the selected code when edit is pressed', async () => {
+    const user = userEvent.setup();
+    render(<Wrapper defaultValues={threeRentals} />);
+
+    const codeInputs = screen.getAllByPlaceholderText('Code');
+    await user.type(codeInputs[0], mockTickets[1].name);
+    await user.click(screen.getByRole('button', { name: mockTickets[1].name }));
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+
+    const editedInput = screen.getAllByPlaceholderText('Code')[0] as HTMLInputElement;
+    expect(editedInput.value).toBe(mockTickets[1].code);
+    expect(document.activeElement).toBe(editedInput);
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  });
+
+  it('shows the ticket name once a scanned code is confirmed with enter', async () => {
+    const user = userEvent.setup();
+    render(<Wrapper defaultValues={threeRentals} />);
+
+    const codeInputs = screen.getAllByPlaceholderText('Code');
+    await user.type(codeInputs[0], `${mockTickets[0].code}{enter}`);
+
+    expect(document.activeElement).toBe(codeInputs[1]);
+    expect(screen.getByText(mockTickets[0].name)).toBeTruthy();
+    expect(screen.getAllByPlaceholderText('Code')).toHaveLength(2);
+  });
+
+  it('skips rows that already have a ticket when moving to the next code input', async () => {
+    const user = userEvent.setup();
+    render(
+      <Wrapper
+        defaultValues={{
+          ...threeRentals,
+          rentals: [
+            { code: '', variant: mockVariant },
+            { code: mockTickets[1].code, variant: mockVariant },
+            { code: '', variant: mockVariant },
+          ],
+        }}
+      />
+    );
+
+    const codeInputs = screen.getAllByPlaceholderText('Code');
+    expect(codeInputs).toHaveLength(2);
+
+    await user.type(codeInputs[0], 'CODE1{enter}');
+    expect(document.activeElement).toBe(codeInputs[1]);
+  });
+
+  it('hides suggestions once the code matches a ticket exactly', async () => {
+    const user = userEvent.setup();
+    render(<Wrapper defaultValues={threeRentals} />);
+
+    const codeInputs = screen.getAllByPlaceholderText('Code');
+    await user.type(codeInputs[0], mockTickets[0].code);
+
+    expect(screen.queryByRole('button', { name: mockTickets[0].name })).toBeNull();
+    expect(screen.getByText(`→ ${mockTickets[0].name}`)).toBeTruthy();
+  });
+
+  it('hides suggestions when the input loses focus and shows them again on focus', async () => {
+    const user = userEvent.setup();
+    render(<Wrapper defaultValues={threeRentals} />);
+
+    const codeInputs = screen.getAllByPlaceholderText('Code');
+    await user.type(codeInputs[0], 'ticket 0');
+    expect(screen.getByRole('button', { name: mockTickets[0].name })).toBeTruthy();
+
+    await user.click(codeInputs[1]);
+    expect(screen.queryByRole('button', { name: mockTickets[0].name })).toBeNull();
+    expect(screen.getByText('Unregistered card')).toBeTruthy();
+
+    await user.click(codeInputs[0]);
+    expect(screen.getByRole('button', { name: mockTickets[0].name })).toBeTruthy();
+  });
+
+  it('shows suggestions again when an exact code is edited', async () => {
+    const user = userEvent.setup();
+    render(<Wrapper defaultValues={threeRentals} />);
+
+    const codeInputs = screen.getAllByPlaceholderText('Code');
+    await user.type(codeInputs[0], `${mockTickets[0].code}{backspace}`);
+
+    expect(screen.getByRole('button', { name: mockTickets[0].name })).toBeTruthy();
+  });
+
   it('removes a rental row when its trash button is pressed', async () => {
     const user = userEvent.setup();
     render(<Wrapper defaultValues={threeRentals} />);

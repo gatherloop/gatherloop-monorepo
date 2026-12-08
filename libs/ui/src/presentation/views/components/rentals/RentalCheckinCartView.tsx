@@ -16,11 +16,12 @@ import {
   YStack,
 } from 'tamagui';
 import { H4 } from 'tamagui';
-import { AlertCircle, Check, CheckCircle, Trash } from '@tamagui/lucide-icons';
+import { Check, Trash } from '@tamagui/lucide-icons';
 import { RentalCheckinForm, Ticket } from '../../../../domain';
 import { UseFieldArrayReturn, UseFormReturn } from 'react-hook-form';
 import { useRef } from 'react';
 import { Separator } from 'tamagui';
+import { RentalTicketCodeInput } from './RentalTicketCodeInput';
 
 export type RentalCheckinCartViewProps = {
   form: UseFormReturn<RentalCheckinForm>;
@@ -164,7 +165,11 @@ export const RentalCheckinCartView = ({
       <H4>Items</H4>
       {rentalsFieldArray.fields.map(({ variant, key }, index) => {
         return (
-          <YStack key={key} gap="$3">
+          <YStack
+            key={key}
+            gap="$3"
+            zIndex={rentalsFieldArray.fields.length - index}
+          >
             <XStack
               gap="$3"
               flex={1}
@@ -190,10 +195,9 @@ export const RentalCheckinCartView = ({
                 </YStack>
               </XStack>
             </XStack>
-            <InputText
+            <RentalTicketCodeInput
               name={`rentals.${index}.code`}
-              placeholder="Code"
-              flex={1}
+              tickets={tickets}
               ref={(element) => {
                 inputCodeRefs.current[index] = element;
               }}
@@ -205,28 +209,12 @@ export const RentalCheckinCartView = ({
                 )?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
               }}
               onSubmitEditing={() => {
-                if (index < rentalsFieldArray.fields.length - 1) {
-                  inputCodeRefs.current[index + 1]?.focus();
-                }
+                inputCodeRefs.current
+                  .slice(index + 1, rentalsFieldArray.fields.length)
+                  .find(Boolean)
+                  ?.focus();
               }}
             />
-            <FieldWatch control={form.control} name={[`rentals.${index}.code`]}>
-              {([code]) => {
-                if (!code) return null;
-                const ticket = tickets.find((ticket) => ticket.code === code);
-                return ticket ? (
-                  <XStack alignItems="center" gap="$2">
-                    <CheckCircle size="$1" color="$green10" />
-                    <Paragraph color="$green10">→ {ticket.name}</Paragraph>
-                  </XStack>
-                ) : (
-                  <XStack alignItems="center" gap="$2">
-                    <AlertCircle size="$1" color="$yellow10" />
-                    <Paragraph color="$yellow10">Unregistered card</Paragraph>
-                  </XStack>
-                );
-              }}
-            </FieldWatch>
             <Separator />
           </YStack>
         );
