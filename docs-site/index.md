@@ -32,8 +32,8 @@ features:
     link: /finance/dashboard-statistics
   - icon: ✅
     title: Operations
-    details: Opening/closing checklists and ticket tracking for day-to-day issues.
-    link: /operations/checklists
+    details: Ticket tracking for day-to-day issues.
+    link: /operations/tickets
   - icon: 🏗️
     title: Under the Hood
     details: Clean Architecture, cross-platform web + mobile, and the testing strategy behind it all.

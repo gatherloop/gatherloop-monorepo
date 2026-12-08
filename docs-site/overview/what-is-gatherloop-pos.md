@@ -12,7 +12,7 @@ Most POS software stops at "ring up a sale." Gatherloop POS covers the whole loo
 | **Catalog** | Categories, products, product variants, and the materials (bill-of-materials ingredients) behind every item. |
 | **Inventory** | Stock checks, purchase lists, and suppliers — the loop that keeps the catalog stocked. |
 | **Finance** | Sales & expense dashboards, expense tracking, cash-flow budgeting, wallets & transfers, and automatic cost/profit calculation. |
-| **Operations** | Opening/closing checklists and ticket tracking for day-to-day issues. |
+| **Operations** | Ticket tracking for day-to-day issues. |
 
 Each of these is a section in the sidebar, with a page per feature — see [The Big Picture](./the-big-picture) for how they connect.
 

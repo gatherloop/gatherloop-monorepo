@@ -1,6 +1,5 @@
 import {
   Box,
-  ClipboardList,
   DollarSign,
   LayoutDashboard,
   ShoppingCart,
@@ -55,14 +54,6 @@ const items: MenuItem[] = [
       { title: 'Wallets', path: '/wallets' },
       { title: 'Calculations', path: '/calculations' },
       { title: 'Budgets', path: '/budgets' },
-    ],
-  },
-  {
-    title: 'Operations',
-    icon: ClipboardList,
-    subItems: [
-      { title: 'Templates', path: '/checklist-templates' },
-      { title: 'Sessions', path: '/checklist-sessions' },
     ],
   },
 ];

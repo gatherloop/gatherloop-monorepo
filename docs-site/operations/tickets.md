@@ -10,7 +10,7 @@ The payoff shows up entirely inside the rental workflow. When staff scan or type
 
 A scanned RFID code is meaningless to a person — nobody wants to see "RFID-0001" on a receipt or a rental list. But the printed number alone isn't enough either, because a lost or damaged card eventually gets reissued with a new physical code while the shop still wants to call it "Ticket 01" on the floor. Keeping the code and the name as two separately-managed fields is what lets a card be swapped out without staff having to relabel anything or worry about mismatched receipts.
 
-Just as importantly, resolution never blocks operations: if a card is scanned that isn't in the registry, check-in still proceeds — the rental simply carries the raw code instead of a friendly name until someone registers it. And because the resolved name is snapshotted onto the rental the moment it's checked in, renaming or retiring a ticket later never rewrites a receipt or rental record that already used it — exactly the same frozen-snapshot guarantee used everywhere else in the product, from [stock checks](/inventory/stock-checks) to [checklist sessions](/operations/checklists).
+Just as importantly, resolution never blocks operations: if a card is scanned that isn't in the registry, check-in still proceeds — the rental simply carries the raw code instead of a friendly name until someone registers it. And because the resolved name is snapshotted onto the rental the moment it's checked in, renaming or retiring a ticket later never rewrites a receipt or rental record that already used it — exactly the same frozen-snapshot guarantee used everywhere else in the product, from [stock checks](/inventory/stock-checks) to transactions.
 
 ## Screenshot
 

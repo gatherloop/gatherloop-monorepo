@@ -3,7 +3,7 @@
 A Point of Sale system built for a coffee shop, running on web, mobile and a customer-facing
 ordering app. It covers the catalog (categories, products, variants, materials), sales
 (transactions, carts, tables, tickets, coupons), inventory (suppliers, stock checks), finance
-(expenses, budgets, wallets, profit calculation) and daily operations (checklists, rentals).
+(expenses, budgets, wallets, profit calculation) and daily operations (rentals).
 
 The full feature documentation lives at
 [gatherloop.github.io/gatherloop-pos](https://gatherloop.github.io/gatherloop-pos) (source in

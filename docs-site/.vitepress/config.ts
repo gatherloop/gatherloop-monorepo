@@ -105,7 +105,6 @@ export default defineConfig({
       {
         text: 'Operations',
         items: [
-          { text: 'Operational Checklists', link: '/operations/checklists' },
           { text: 'Tickets', link: '/operations/tickets' },
         ],
       },

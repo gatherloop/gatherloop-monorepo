@@ -20,8 +20,8 @@ Every feature in Gatherloop POS sits on one loop. Catalog defines what's sellabl
         │
         └──────────────▶ restocks Catalog & Materials
 
- Operations (checklists & tickets) runs alongside every stage,
- keeping the daily routine on track and issues visible.
+ Operations (tickets) runs alongside every stage,
+ keeping day-to-day issues visible.
 ```
 
 ## Walking the loop
@@ -30,7 +30,7 @@ Every feature in Gatherloop POS sits on one loop. Catalog defines what's sellabl
 2. **Sales & Checkout** — a sale consumes the catalog: it builds a cart, applies coupons or rental check-outs, takes payment, and prints a receipt. Nothing about pricing or cost is re-entered here — it flows from the catalog.
 3. **Finance** — every transaction and expense lands on the dashboard automatically. Budgets track cash flow against spending categories, wallets track where money actually sits, and cost/profit calculations happen per item, not just per month.
 4. **Inventory** — stock checks reveal what's running low, which turns into purchase lists, which go to suppliers. Once restocked, the loop feeds back into the catalog.
-5. **Operations** — checklists (opening, closing, and other recurring routines) and tickets (one-off issues) run in parallel to the whole loop, making sure the shop itself — not just its numbers — stays on track.
+5. **Operations** — tickets (one-off issues) run in parallel to the whole loop, making sure the shop itself — not just its numbers — stays on track.
 
 The result: one system, one source of truth, and a financial picture that's always current instead of reconstructed after the fact.
 

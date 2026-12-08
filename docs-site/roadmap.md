@@ -30,10 +30,6 @@ Gatherloop POS ships in small, sequential PRs, each backed by a written PRD in t
 - [Wallet payment-eligibility flag](/finance/wallets-transfers) — internal wallets (like a safe or savings account) can be hidden from the checkout payment picker without deleting them.
 - [Cash count & reconciliation](/finance/calculations) — a physical cash count checked live against the system's recorded wallet balance.
 
-**Operations**
-- [Operational checklists — templates & sessions](/operations/checklists) — reusable templates with items and sub-items, run as dated, independently-completable sessions.
-- [Markdown descriptions with progressive disclosure](/operations/checklists) — a checklist item can carry detailed instructions that stay collapsed until someone taps for them, so long checklists don't read as walls of text.
-
 **This site**
 - The public documentation site you're reading now — scaffolded, deployed to GitHub Pages, and filled in section by section, PR by PR.
 
@@ -49,10 +45,9 @@ Pulled from the "Out of Scope" and "Future Work" sections of shipped PRDs — co
 - **Budget variance alerts** — a push/email nudge when a spending category crosses its target, instead of only a pull-based report.
 - **Automated savings transfers** — turn the manual twice-monthly savings sweep into a scheduled wallet transfer.
 - **Product sales & material spend widgets** — two more dashboard panels alongside the existing sales and expense charts.
-- **Recurring checklist sessions** — auto-create the daily opening/closing session instead of starting it by hand every morning.
 - **Barcode/QR jump-to-row on stock checks** — scan a shelf label to jump straight to that material's count row.
 - **Supplier reverse-view** — see every material a given supplier provides from the supplier's own detail page.
-- **Role-based access control** — today every account can do everything (create templates, publish products, flip wallet flags); scoped permissions are a natural next step once the team using the product grows past one till.
+- **Role-based access control** — today every account can do everything (edit budgets, publish products, flip wallet flags); scoped permissions are a natural next step once the team using the product grows past one till.
 - **Notifying kitchen/bar when an order-app transaction appears** — today it shows up in the existing POS list and order-slip print like any other transaction; nothing pushes to a kitchen display.
 - **Notifying the customer when their order is ready** — the [order-status screen](/sales/order-checkout) ends at "sedang disiapkan"; there's no ready-for-pickup ping back to the guest.
 - **More payment methods** — virtual account, e-wallet, through the same gateway port [order checkout](/sales/order-checkout) already has for QRIS.

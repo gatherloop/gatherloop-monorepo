@@ -32,7 +32,6 @@ Log in at `/auth/login` with the seeded admin account (`admin` / `admin123`, see
 The base seeders (`apps/api/seeds/`) cover most pages out of the box, but a few pages need extra setup to show their most interesting state rather than an empty or trivial one:
 
 - **Purchase List** (`inventory/purchase-lists.md`) — link 2-3 materials to suppliers (`PUT /materials/{id}` with a `suppliers` array) and create a stock check (`POST /stock-checks`) with some counts below `minimumStock`. Leave at least one under-stocked material unlinked to a supplier to also capture the "Unassigned" section.
-- **Checklists** (`operations/checklists.md`) — create a template with at least one multi-sub-item entry (`POST /checklist-templates`), start a session for it (`POST /checklist-sessions`), and check off a couple of items/sub-items (`PUT /checklist-session-items/{id}/check`, `.../checklist-session-sub-items/{id}/check`) so the screenshot shows partial, cascading progress instead of an all-or-nothing list.
 - **Dashboard** (`finance/dashboard-statistics.md`) — the seeded transactions/expenses all share one timestamp, which renders as a single dot instead of a trend line. Backfill a couple of weeks of transactions and expenses with varied `created_at` values directly in the database before capturing.
 - **Wallets** (`finance/wallets-transfers.md`) and **Calculations** (`finance/calculations.md`) — set a non-zero balance on at least the `Cash` wallet (`PUT /wallets/{id}`) and create a matching calculation (`POST /calculations`) whose denomination totals equal that balance, so the screenshot shows a real "Balanced" state.
 - **Availability** (`inventory/availability.md`) — create the three products the PRD is built around so the screenshot shows all three tracking modes at once: **Es Kopi Susu** (`availabilityTracking: none`, Vanilla variant `isAvailable: false`), **Soft Cookies** (`variant` tracking, Choco `availableQuantity: 6`, Red Velvet `availableQuantity: 3`), **Pancong** (`product` tracking, `availableQuantity: 5`, Matcha variant `isAvailable: false`). Set quantities and switches via `PUT /availability`.
@@ -65,7 +64,6 @@ Use Playwright against the running app (`playwright` is already a workspace depe
 | `budgets.png` | `/finance/budgets` |
 | `wallets.png` | `/finance/wallets-transfers` |
 | `calculations.png` | `/finance/calculations` |
-| `checklists.png` | `/operations/checklists` (a checklist session detail, with the sub-item group expanded) |
 | `tickets.png` | `/operations/tickets` |
 
 ## 4. Sanity-check before committing

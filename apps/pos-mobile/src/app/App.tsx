@@ -51,11 +51,6 @@ import {
   SupplierList,
   SupplierCreate,
   SupplierUpdate,
-  ChecklistTemplateList,
-  ChecklistTemplateCreate,
-  ChecklistTemplateUpdate,
-  ChecklistSessionList,
-  ChecklistSessionDetail,
   TableUpdate,
   TableCreate,
   TableList,
@@ -118,12 +113,6 @@ export type RootStackParamList = {
   rentalList: undefined;
   rentalCheckin: undefined;
   rentalCheckout: undefined;
-  checklistTemplateList: undefined;
-  checklistTemplateCreate: undefined;
-  checklistTemplateUpdate: { checklistTemplateId: number };
-  checklistSessionList: undefined;
-  checklistSessionCreate: undefined;
-  checklistSessionDetail: { checklistSessionId: number };
   stockCheckList: undefined;
   stockCheckCreate: undefined;
   stockCheckUpdate: { stockCheckId: number };
@@ -159,14 +148,6 @@ export const App = () => {
         config: {
           initialRouteName,
           screens: {
-            checklistTemplateCreate: 'checklist-templates/create',
-            checklistTemplateUpdate: {
-              path: 'checklist-templates/:checklistTemplateId',
-              parse: {
-                checklistTemplateId: (checklistTemplateId) =>
-                  parseInt(checklistTemplateId),
-              },
-            },
             stockCheckList: 'stock-checks',
             stockCheckCreate: 'stock-checks/create',
             stockCheckUpdate: {
@@ -314,16 +295,6 @@ export const App = () => {
             rentalList: 'rentals',
             rentalCheckin: 'rentals/checkin',
             rentalCheckout: 'rentals/checkout',
-            checklistTemplateList: 'checklist-templates',
-            checklistSessionList: 'checklist-sessions',
-            checklistSessionCreate: 'checklist-sessions/create',
-            checklistSessionDetail: {
-              path: 'checklist-sessions/:checklistSessionId',
-              parse: {
-                checklistSessionId: (checklistSessionId: string) =>
-                  parseInt(checklistSessionId),
-              },
-            },
           },
         },
       }}
@@ -869,76 +840,6 @@ export const App = () => {
             ) => (
               <RentalCheckout
                 rentalListParams={{ rentals: [], totalItem: 0 }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="checklistTemplateList"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'checklistTemplateList'
-              >
-            ) => (
-              <ChecklistTemplateList
-                checklistTemplateListParams={{
-                  checklistTemplates: [],
-                  totalItem: 0,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="checklistTemplateCreate"
-            component={ChecklistTemplateCreate}
-          />
-          <Stack.Screen
-            name="checklistTemplateUpdate"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'checklistTemplateUpdate'
-              >
-            ) => (
-              <ChecklistTemplateUpdate
-                checklistTemplateUpdateParams={{
-                  checklistTemplate: null,
-                  checklistTemplateId: props.route.params.checklistTemplateId,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="checklistSessionList"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'checklistSessionList'
-              >
-            ) => (
-              <ChecklistSessionList
-                checklistTemplates={[]}
-                checklistSessionCreateParams={{}}
-                checklistSessionListParams={{
-                  checklistSessions: [],
-                  totalItem: 0,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="checklistSessionDetail"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'checklistSessionDetail'
-              >
-            ) => (
-              <ChecklistSessionDetail
-                checklistSessionDetailParams={{
-                  checklistSession: null,
-                  checklistSessionId: props.route.params.checklistSessionId,
-                }}
               />
             )}
           />

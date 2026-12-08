@@ -25,7 +25,7 @@ nobody can navigate to.
 | `catalog/` | Categories, products, variants, materials |
 | `inventory/` | Stock checks, purchase lists, suppliers |
 | `finance/` | Dashboard, expenses, budgets, wallets, cash count |
-| `operations/` | Checklists, tickets |
+| `operations/` | Tickets |
 | `under-the-hood/` | Architecture, tech stack, clean architecture, cross-platform, testing |
 
 ## 2. Write the page
