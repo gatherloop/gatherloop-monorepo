@@ -2,6 +2,7 @@ import {
   ApiTransactionRepository,
   ApiProductRepository,
   ApiCouponRepository,
+  ApiWalletRepository,
   toSerializableProps,
 } from '@gatherloop-pos/ui';
 import {
@@ -26,6 +27,7 @@ export const getServerSideProps: GetServerSideProps<
   const transactionRepository = new ApiTransactionRepository(client);
   const productRepository = new ApiProductRepository(client);
   const couponRepository = new ApiCouponRepository(client);
+  const walletRepository = new ApiWalletRepository(client);
 
   const transactionId = parseInt(ctx.params?.transactionId ?? '');
   const transaction = await transactionRepository.fetchTransactionById(
@@ -52,6 +54,10 @@ export const getServerSideProps: GetServerSideProps<
     { headers: { Cookie: ctx.req.headers.cookie } }
   );
 
+  const wallets = await walletRepository.fetchWalletList({
+    headers: { Cookie: ctx.req.headers.cookie },
+  });
+
   const coupons = await couponRepository.fetchCouponList({
     headers: { Cookie: ctx.req.headers.cookie },
   });
@@ -67,6 +73,9 @@ export const getServerSideProps: GetServerSideProps<
         page,
         query,
         sortBy,
+      },
+      transactionPayParams: {
+        wallets,
       },
       couponListParams: {
         coupons,

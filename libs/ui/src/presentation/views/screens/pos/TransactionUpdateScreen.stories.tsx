@@ -3,7 +3,7 @@ import { fn } from '@storybook/test';
 import React from 'react';
 import { TransactionUpdateScreen } from './TransactionUpdateScreen';
 import type { TransactionForm } from '../../../../domain';
-import { mockProducts, mockTransaction, mockVariants } from '../../../../../.storybook/mocks/mockData';
+import { mockProducts, mockTransaction, mockVariants, mockWallets } from '../../../../../.storybook/mocks/mockData';
 
 const defaultValues: TransactionForm = {
   name: mockTransaction.name,
@@ -44,6 +44,14 @@ const UpdateStory = () => {
       couponList={{
         onRetryButtonPress: fn(),
         variant: { type: 'empty' },
+      }}
+      transactionPayment={{
+        isButtonDisabled: false,
+        onCancel: fn(),
+        isOpen: false,
+        onSubmit: fn(),
+        transactionTotal: 70000,
+        walletSelectOptions: mockWallets.map((w) => ({ label: w.name, value: w })),
       }}
     />
   );

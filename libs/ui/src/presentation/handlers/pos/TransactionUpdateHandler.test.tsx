@@ -9,11 +9,13 @@ import {
   MockProductRepository,
   MockTransactionRepository,
   MockVariantRepository,
+  MockWalletRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   CouponListUsecase,
   TransactionItemSelectUsecase,
+  TransactionPayUsecase,
   TransactionUpdateUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
@@ -26,6 +28,11 @@ jest.mock('solito/router', () => ({
 const mockToastShow = jest.fn();
 jest.mock('@tamagui/toast', () => ({
   useToastController: () => ({ show: mockToastShow }),
+}));
+
+jest.mock('../../../utils', () => ({
+  ...jest.requireActual('../../../utils'),
+  usePrinter: () => ({ print: jest.fn().mockResolvedValue(undefined) }),
 }));
 
 const createProps = (
@@ -59,6 +66,11 @@ const createProps = (
       productRepo,
       variantRepo,
       { products: [], totalItem: 0 }
+    ),
+    transactionPayUsecase: new TransactionPayUsecase(
+      transactionRepo,
+      new MockWalletRepository(),
+      { wallets: [] }
     ),
     couponListUsecase: new CouponListUsecase(couponRepo, { coupons: [] }),
   };
@@ -198,6 +210,11 @@ describe('TransactionUpdateHandler', () => {
             new MockVariantRepository(),
             { products: [], totalItem: 0 }
           )}
+          transactionPayUsecase={new TransactionPayUsecase(
+            new MockTransactionRepository(),
+            new MockWalletRepository(),
+            { wallets: [] }
+          )}
           couponListUsecase={new CouponListUsecase(
             new MockCouponRepository(),
             { coupons: [] }
@@ -220,7 +237,7 @@ describe('TransactionUpdateHandler', () => {
   });
 
   describe('navigation', () => {
-    it('should navigate to "/transactions" after successful update', async () => {
+    it('should open the payment alert instead of navigating after successful update', async () => {
       const user = userEvent.setup();
       render(<TransactionUpdateHandler {...createProps({ preloaded: true })} />);
 
@@ -228,7 +245,26 @@ describe('TransactionUpdateHandler', () => {
 
       await act(async () => {
         await flushPromises();
+        await flushPromises();
       });
+
+      expect(screen.getByText('Pay Transaction')).toBeTruthy();
+      expect(screen.getByRole('option', { name: 'Cash' })).toBeTruthy();
+      expect(mockRouterPush).not.toHaveBeenCalled();
+    });
+
+    it('should navigate to "/transactions" when the payment alert is cancelled', async () => {
+      const user = userEvent.setup();
+      render(<TransactionUpdateHandler {...createProps({ preloaded: true })} />);
+
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+      await act(async () => {
+        await flushPromises();
+        await flushPromises();
+      });
+
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
       expect(mockRouterPush).toHaveBeenCalledWith('/transactions');
     });
@@ -260,6 +296,11 @@ describe('TransactionUpdateHandler', () => {
             new MockProductRepository(),
             new MockVariantRepository(),
             { products: [], totalItem: 0 }
+          )}
+          transactionPayUsecase={new TransactionPayUsecase(
+            new MockTransactionRepository(),
+            new MockWalletRepository(),
+            { wallets: [] }
           )}
           couponListUsecase={new CouponListUsecase(
             new MockCouponRepository(),
@@ -310,6 +351,11 @@ describe('TransactionUpdateHandler', () => {
             new MockVariantRepository(),
             { products: [], totalItem: 0 }
           )}
+          transactionPayUsecase={new TransactionPayUsecase(
+            new MockTransactionRepository(),
+            new MockWalletRepository(),
+            { wallets: [] }
+          )}
           couponListUsecase={new CouponListUsecase(
             new MockCouponRepository(),
             { coupons: [] }
@@ -345,6 +391,11 @@ describe('TransactionUpdateHandler', () => {
             new MockProductRepository(),
             new MockVariantRepository(),
             { products: [], totalItem: 0 }
+          )}
+          transactionPayUsecase={new TransactionPayUsecase(
+            new MockTransactionRepository(),
+            new MockWalletRepository(),
+            { wallets: [] }
           )}
           couponListUsecase={new CouponListUsecase(
             new MockCouponRepository(),
@@ -386,6 +437,11 @@ describe('TransactionUpdateHandler', () => {
             new MockProductRepository(),
             new MockVariantRepository(),
             { products: [], totalItem: 0 }
+          )}
+          transactionPayUsecase={new TransactionPayUsecase(
+            new MockTransactionRepository(),
+            new MockWalletRepository(),
+            { wallets: [] }
           )}
           couponListUsecase={new CouponListUsecase(couponRepo, {
             coupons: couponRepo.coupons,
@@ -434,6 +490,11 @@ describe('TransactionUpdateHandler', () => {
             new MockVariantRepository(),
             { products: [], totalItem: 0 }
           )}
+          transactionPayUsecase={new TransactionPayUsecase(
+            new MockTransactionRepository(),
+            new MockWalletRepository(),
+            { wallets: [] }
+          )}
           couponListUsecase={new CouponListUsecase(
             new MockCouponRepository(),
             { coupons: [] }
@@ -479,6 +540,11 @@ describe('TransactionUpdateHandler', () => {
             new MockVariantRepository(),
             { products: [], totalItem: 0 }
           )}
+          transactionPayUsecase={new TransactionPayUsecase(
+            new MockTransactionRepository(),
+            new MockWalletRepository(),
+            { wallets: [] }
+          )}
           couponListUsecase={new CouponListUsecase(
             new MockCouponRepository(),
             { coupons: [] }
@@ -513,7 +579,7 @@ describe('TransactionUpdateHandler', () => {
       (useMedia as jest.Mock).mockReturnValue({});
     });
 
-    it('closes the cart sheet and navigates to /transactions after a successful submit', async () => {
+    it('closes the cart sheet and opens the payment alert after a successful submit', async () => {
       const user = userEvent.setup();
       render(<TransactionUpdateHandler {...createProps({ preloaded: true })} />);
 
@@ -528,10 +594,11 @@ describe('TransactionUpdateHandler', () => {
 
       await act(async () => {
         await flushPromises();
+        await flushPromises();
       });
 
-      expect(mockRouterPush).toHaveBeenCalledWith('/transactions');
       expect(screen.queryByRole('button', { name: 'Close Cart' })).toBeNull();
+      expect(screen.getByText('Pay Transaction')).toBeTruthy();
     });
   });
 });

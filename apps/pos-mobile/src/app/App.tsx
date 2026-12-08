@@ -724,6 +724,9 @@ export const App = () => {
                   transaction: null,
                   transactionId: props.route.params.transactionId,
                 }}
+                transactionPayParams={{
+                  wallets: [],
+                }}
                 couponListParams={{
                   coupons: [],
                 }}

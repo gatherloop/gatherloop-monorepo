@@ -4,6 +4,7 @@ import {
   ApiProductRepository,
   ApiTransactionRepository,
   ApiVariantRepository,
+  ApiWalletRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
@@ -11,6 +12,8 @@ import {
   CouponListUsecase,
   TransactionItemSelectParams,
   TransactionItemSelectUsecase,
+  TransactionPayParams,
+  TransactionPayUsecase,
   TransactionUpdateParams,
   TransactionUpdateUsecase,
 } from '../../domain';
@@ -20,15 +23,18 @@ import { QueryClient } from '@tanstack/react-query';
 export type TransactionUpdateProps = {
   transactionUpdateParams: TransactionUpdateParams;
   transactionItemSelectParams: TransactionItemSelectParams;
+  transactionPayParams: TransactionPayParams;
   couponListParams: CouponListParams;
 };
 
 export function TransactionUpdate({
   transactionUpdateParams,
   transactionItemSelectParams,
+  transactionPayParams,
   couponListParams,
 }: TransactionUpdateProps) {
   const client = new QueryClient();
+  const walletRepository = new ApiWalletRepository(client);
   const transactionRepository = new ApiTransactionRepository(client);
   const authRepository = new ApiAuthRepository();
   const variantRepository = new ApiVariantRepository(client);
@@ -39,6 +45,11 @@ export function TransactionUpdate({
   const transactionUpdateUsecase = new TransactionUpdateUsecase(
     transactionRepository,
     transactionUpdateParams
+  );
+  const transactionPayUsecase = new TransactionPayUsecase(
+    transactionRepository,
+    walletRepository,
+    transactionPayParams
   );
   const transactionItemSelectUsecase = new TransactionItemSelectUsecase(
     productRepository,
@@ -54,6 +65,7 @@ export function TransactionUpdate({
     <TransactionUpdateHandler
       transactionUpdateUsecase={transactionUpdateUsecase}
       transactionItemSelectUsecase={transactionItemSelectUsecase}
+      transactionPayUsecase={transactionPayUsecase}
       couponListUsecase={couponListUsecase}
       authLogoutUsecase={authLogoutUsecase}
     />

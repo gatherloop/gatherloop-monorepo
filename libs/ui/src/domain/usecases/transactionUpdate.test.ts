@@ -30,6 +30,33 @@ describe('TransactionUpdateUsecase', () => {
     });
   });
 
+  describe('transaction number and created date', () => {
+    it('takes them from the preloaded transaction', () => {
+      const repository = new MockTransactionRepository();
+      const existing = repository.transactions[0];
+      const usecase = new TransactionUpdateUsecase(repository, { transactionId: existing.id, transaction: existing });
+      const tester = new UsecaseTester<TransactionUpdateUsecase, TransactionUpdateState, TransactionUpdateAction, TransactionUpdateParams>(usecase);
+
+      expect(tester.state.transactionNumber).toBe(existing.transactionNumber);
+      expect(tester.state.createdAt).toBe(existing.createdAt);
+    });
+
+    it('takes them from the fetched transaction', async () => {
+      const repository = new MockTransactionRepository();
+      const existing = repository.transactions[0];
+      const usecase = new TransactionUpdateUsecase(repository, { transactionId: existing.id, transaction: null });
+      const tester = new UsecaseTester<TransactionUpdateUsecase, TransactionUpdateState, TransactionUpdateAction, TransactionUpdateParams>(usecase);
+
+      expect(tester.state.transactionNumber).toBeNull();
+      expect(tester.state.createdAt).toBeNull();
+
+      await flushPromises();
+
+      expect(tester.state.transactionNumber).toBe(existing.transactionNumber);
+      expect(tester.state.createdAt).toBe(existing.createdAt);
+    });
+  });
+
   describe('diningOption', () => {
     it('defaults empty initial values to dine_in when no transaction is preloaded', () => {
       const repository = new MockTransactionRepository();

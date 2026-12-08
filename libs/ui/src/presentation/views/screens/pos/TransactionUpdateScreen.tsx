@@ -2,6 +2,7 @@ import { ScrollView, YStack } from 'tamagui';
 import {
   TransactionFormView,
   Layout,
+  TransactionPaymentAlert,
   TransactionItemSelect,
   TransactionItemSelectProps,
   CouponList,
@@ -13,7 +14,9 @@ import {
   OptionValue,
   Product,
   TransactionForm,
+  TransactionPayForm,
   Variant,
+  Wallet,
 } from '../../../../domain';
 import { MutableRefObject } from 'react';
 import { UseFormReturn } from 'react-hook-form';
@@ -50,6 +53,14 @@ export type TransactionUpdateScreenProps = {
   couponList: {
     onRetryButtonPress: () => void;
     variant: CouponListProps['variant'];
+  };
+  transactionPayment: {
+    isButtonDisabled: boolean;
+    onCancel: () => void;
+    isOpen: boolean;
+    onSubmit: (values: TransactionPayForm) => void;
+    transactionTotal: number;
+    walletSelectOptions: { label: string; value: Wallet }[];
   };
   serverError?: string;
 };
@@ -93,6 +104,14 @@ export const TransactionUpdateScreen = (
       ) : (
         <ScrollView>{formView}</ScrollView>
       )}
+      <TransactionPaymentAlert
+        isButtonDisabled={props.transactionPayment.isButtonDisabled}
+        onCancel={props.transactionPayment.onCancel}
+        isOpen={props.transactionPayment.isOpen}
+        onSubmit={props.transactionPayment.onSubmit}
+        transactionTotal={props.transactionPayment.transactionTotal}
+        walletSelectOptions={props.transactionPayment.walletSelectOptions}
+      />
     </Layout>
   );
 };

@@ -6,6 +6,8 @@ import { Usecase } from './IUsecase';
 type Context = {
   errorMessage: string | null;
   values: TransactionForm;
+  transactionNumber: number | null;
+  createdAt: string | null;
 };
 
 function toFormValues(transaction: Transaction): TransactionForm {
@@ -55,7 +57,12 @@ export type TransactionUpdateState = (
 
 export type TransactionUpdateAction =
   | { type: 'FETCH' }
-  | { type: 'FETCH_SUCCESS'; values: TransactionForm }
+  | {
+      type: 'FETCH_SUCCESS';
+      values: TransactionForm;
+      transactionNumber: number;
+      createdAt: string;
+    }
   | { type: 'FETCH_ERROR'; errorMessage: string }
   | { type: 'SUBMIT'; values: TransactionForm }
   | { type: 'SUBMIT_SUCCESS' }
@@ -88,6 +95,8 @@ export class TransactionUpdateUsecase extends Usecase<
     return {
       type: this.params.transaction !== null ? 'loaded' : 'idle',
       errorMessage: null,
+      transactionNumber: this.params.transaction?.transactionNumber ?? null,
+      createdAt: this.params.transaction?.createdAt ?? null,
       values: this.params.transaction
         ? toFormValues(this.params.transaction)
         : {
@@ -124,10 +133,12 @@ export class TransactionUpdateUsecase extends Usecase<
       }))
       .with(
         [{ type: 'loading' }, { type: 'FETCH_SUCCESS' }],
-        ([state, { values }]) => ({
+        ([state, { values, transactionNumber, createdAt }]) => ({
           ...state,
           type: 'loaded',
           values,
+          transactionNumber,
+          createdAt,
         })
       )
       .with(
@@ -187,6 +198,8 @@ export class TransactionUpdateUsecase extends Usecase<
             dispatch({
               type: 'FETCH_SUCCESS',
               values: toFormValues(transaction),
+              transactionNumber: transaction.transactionNumber,
+              createdAt: transaction.createdAt,
             })
           )
           .catch(() =>
