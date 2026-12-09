@@ -1,6 +1,7 @@
 import { chromium, type FullConfig } from '@playwright/test';
 import * as path from 'path';
 import * as fs from 'fs';
+import { getE2ECredentials } from './utils/credentials';
 
 const AUTH_STATE_PATH = path.join(
   __dirname,
@@ -9,11 +10,12 @@ const AUTH_STATE_PATH = path.join(
 );
 
 export default async function globalSetup(config: FullConfig) {
-  const baseURL =
-    config.projects[0]?.use?.baseURL ?? 'http://127.0.0.1:3000';
+  const baseURL = config.projects[0]?.use?.baseURL;
+  if (!baseURL) {
+    throw new Error('[global-setup] baseURL is not configured');
+  }
 
-  const username = process.env['E2E_USERNAME'] ?? 'mnindrazaka';
-  const password = process.env['E2E_PASSWORD'] ?? '((mnindrazaka))';
+  const { username, password } = getE2ECredentials();
 
   const authDir = path.dirname(AUTH_STATE_PATH);
   if (!fs.existsSync(authDir)) {

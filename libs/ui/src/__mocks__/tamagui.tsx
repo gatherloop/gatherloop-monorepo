@@ -56,7 +56,7 @@ export const Button = ({
   icon,
   accessibilityLabel,
   accessibilityRole,
-  accessibilityState,
+  'aria-checked': ariaChecked,
   type,
 }: AnyProps) =>
   React.createElement(
@@ -67,11 +67,7 @@ export const Button = ({
       disabled: disabled ?? false,
       ...(accessibilityLabel ? { 'aria-label': accessibilityLabel } : {}),
       ...(accessibilityRole ? { role: accessibilityRole } : {}),
-      ...(accessibilityState &&
-      typeof accessibilityState === 'object' &&
-      'checked' in (accessibilityState as Record<string, unknown>)
-        ? { 'aria-checked': (accessibilityState as { checked?: boolean }).checked }
-        : {}),
+      ...(ariaChecked !== undefined ? { 'aria-checked': ariaChecked } : {}),
     },
     icon ?? null,
     children

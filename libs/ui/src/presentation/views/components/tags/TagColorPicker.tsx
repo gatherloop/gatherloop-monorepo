@@ -35,7 +35,7 @@ export const TagColorPicker = ({ name }: TagColorPickerProps) => {
                 borderColor="$color12"
                 icon={checked ? Check : undefined}
                 accessibilityRole="radio"
-                accessibilityState={{ checked }}
+                aria-checked={checked}
                 // @ts-expect-error type is a valid HTML attribute on the underlying button
                 type="button"
                 onPress={() => field.onChange(color)}

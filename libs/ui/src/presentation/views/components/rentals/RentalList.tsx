@@ -14,7 +14,7 @@ import { FlatList, TextInput } from 'react-native';
 import { RentalListItem } from './RentalListItem';
 import { CheckoutStatus, Rental } from '../../../../domain';
 import { Filter, X } from '@tamagui/lucide-icons';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 export type RentalListProps = {
   searchValue: string;
@@ -58,7 +58,6 @@ export const RentalList = ({
   selectedRentalIds,
 }: RentalListProps) => {
   const textInputRef = useRef<TextInput>(null);
-  const [inputHasText, setInputHasText] = useState(false);
   return (
     <YStack gap="$3" flex={1}>
       <XStack gap="$3" alignItems="center">
@@ -67,14 +66,10 @@ export const RentalList = ({
             id="search"
             placeholder="Search Rental by Code"
             ref={textInputRef}
-            onChangeText={(value) => {
-              setInputHasText(value.length > 0);
-              onSearchValueChange(value);
-            }}
+            value={searchValue}
+            onChangeText={onSearchValueChange}
             onSubmitEditing={(event) => {
               event.preventDefault();
-              textInputRef.current?.clear?.();
-              setInputHasText(false);
               setTimeout(() => {
                 textInputRef.current?.focus?.();
               }, 100);
@@ -82,14 +77,10 @@ export const RentalList = ({
             autoFocus={isSearchAutoFocus}
             flex={1}
           />
-          {inputHasText && (
+          {searchValue.length > 0 && (
             <Button
               icon={X}
-              onPress={() => {
-                textInputRef.current?.clear?.();
-                setInputHasText(false);
-                onSearchValueChange('');
-              }}
+              onPress={() => onSearchValueChange('')}
               circular
               size="$2"
               accessibilityLabel="Clear search"

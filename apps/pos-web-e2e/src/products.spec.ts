@@ -1,5 +1,10 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  productDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -9,20 +14,20 @@ const CATEGORY_NAME = `E2E Category ${TS}`;
 const IMAGE_URL = 'https://placehold.co/400x400.jpg';
 
 test.describe.serial('Product Management', () => {
-  let testCategory: api.Category;
+  let testCategory: Category;
   let createdProductId: number | undefined;
 
-  test.beforeAll(async ({ request }) => {
-    testCategory = await api.createCategory(request, { name: CATEGORY_NAME });
+  test.beforeAll(async () => {
+    testCategory = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
   });
 
-  test.afterAll(async ({ request }) => {
+  test.afterAll(async () => {
     if (createdProductId !== undefined) {
-      await api.deleteProduct(request, createdProductId).catch(() => {
+      await productDeleteById(createdProductId).catch(() => {
         // Ignore — product may already be gone
       });
     }
-    await api.deleteCategory(request, testCategory.id);
+    await categoryDeleteById(testCategory.id);
   });
 
   test('should create a new product with name and category', async ({

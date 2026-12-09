@@ -150,7 +150,7 @@ export const VariantFormView = (props: VariantFormViewProps) => {
                                 variant={isSelected ? undefined : 'outlined'}
                                 accessibilityRole="checkbox"
                                 accessibilityLabel={tag.name}
-                                accessibilityState={{ checked: isSelected }}
+                                aria-checked={isSelected}
                                 icon={isSelected ? Check : undefined}
                                 onPress={() =>
                                   form.setValue(

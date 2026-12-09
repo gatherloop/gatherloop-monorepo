@@ -1,5 +1,13 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Material,
+  materialCreate,
+  materialDeleteById,
+  StockCheck,
+  stockCheckCreate,
+  stockCheckDeleteById,
+  stockCheckFindById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -8,11 +16,11 @@ test.describe.serial('Stock Check Form (compact / mobile layout)', () => {
   test.describe('Edit — happy path', () => {
     const MATERIAL_NAME = `E2E MobileStockMaterial ${TS}`;
 
-    let testMaterial: api.Material;
-    let testStockCheck: api.StockCheck;
+    let testMaterial: Material;
+    let testStockCheck: StockCheck;
 
-    test.beforeAll(async ({ request }) => {
-      testMaterial = await api.createMaterial(request, {
+    test.beforeAll(async () => {
+      testMaterial = (await materialCreate({
         name: MATERIAL_NAME,
         price: 1000,
         unit: 'Gram',
@@ -21,18 +29,18 @@ test.describe.serial('Stock Check Form (compact / mobile layout)', () => {
         minimumStock: 5,
         normalStock: 20,
         isStockCheckRequired: true,
-      });
+      })).data;
 
-      testStockCheck = await api.createStockCheck(request, {
+      testStockCheck = (await stockCheckCreate({
         items: [{ materialId: testMaterial.id, currentStock: 5 }],
-      });
+      })).data;
     });
 
-    test.afterAll(async ({ request }) => {
-      await api.deleteStockCheck(request, testStockCheck.id).catch(() => {
+    test.afterAll(async () => {
+      await stockCheckDeleteById(testStockCheck.id).catch(() => {
         // Ignore — may already be gone
       });
-      await api.deleteMaterial(request, testMaterial.id).catch(() => {
+      await materialDeleteById(testMaterial.id).catch(() => {
         // Ignore — may already be gone
       });
     });
@@ -65,7 +73,7 @@ test.describe.serial('Stock Check Form (compact / mobile layout)', () => {
 
       await page.waitForURL('/stock-checks', { timeout: 15_000 });
 
-      const updated = await api.getStockCheckById(page.request, testStockCheck.id);
+      const updated = (await stockCheckFindById(testStockCheck.id)).data;
       expect(updated.items.find((i) => i.materialId === testMaterial.id)?.currentStock).toBe(13);
     });
   });
@@ -73,10 +81,10 @@ test.describe.serial('Stock Check Form (compact / mobile layout)', () => {
   test.describe('Create — pending path', () => {
     const MATERIAL_NAME = `E2E MobileStockPendingMaterial ${TS}`;
 
-    let testMaterial: api.Material;
+    let testMaterial: Material;
 
-    test.beforeAll(async ({ request }) => {
-      testMaterial = await api.createMaterial(request, {
+    test.beforeAll(async () => {
+      testMaterial = (await materialCreate({
         name: MATERIAL_NAME,
         price: 1000,
         unit: 'Gram',
@@ -85,11 +93,11 @@ test.describe.serial('Stock Check Form (compact / mobile layout)', () => {
         minimumStock: 5,
         normalStock: 20,
         isStockCheckRequired: true,
-      });
+      })).data;
     });
 
-    test.afterAll(async ({ request }) => {
-      await api.deleteMaterial(request, testMaterial.id).catch(() => {
+    test.afterAll(async () => {
+      await materialDeleteById(testMaterial.id).catch(() => {
         // Ignore — may already be gone
       });
     });
@@ -108,6 +116,7 @@ test.describe.serial('Stock Check Form (compact / mobile layout)', () => {
         timeout: 10_000,
       });
 
+      await expect(sel.stockCheckForm.clearSearchButton(page)).toBeVisible();
       await expect(
         sel.stockCheckForm.pendingFilterButton(page, 'Show only pending')
       ).toBeVisible();

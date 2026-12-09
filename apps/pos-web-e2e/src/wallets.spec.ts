@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import { walletDeleteById } from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -21,14 +21,14 @@ test.describe.serial('Wallet Management', () => {
   let sourceWalletId: number | undefined;
   let destWalletId: number | undefined;
 
-  test.afterAll(async ({ request }) => {
+  test.afterAll(async () => {
     if (sourceWalletId !== undefined) {
-      await api.deleteWallet(request, sourceWalletId).catch(() => {
+      await walletDeleteById(sourceWalletId).catch(() => {
         // Ignore — wallet may already be gone
       });
     }
     if (destWalletId !== undefined) {
-      await api.deleteWallet(request, destWalletId).catch(() => {
+      await walletDeleteById(destWalletId).catch(() => {
         // Ignore — wallet may already be gone
       });
     }

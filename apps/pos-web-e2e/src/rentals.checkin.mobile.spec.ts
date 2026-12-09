@@ -1,5 +1,20 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  rentalDeleteById,
+  rentalList,
+  Ticket,
+  ticketCreate,
+  ticketDeleteById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -12,63 +27,66 @@ const TICKET_NAME = `E2E Mobile Ticket ${TS}`;
 const VARIANT_PRICE = 20_000;
 
 test.describe.serial('Rental Checkin Flow (compact / mobile layout)', () => {
-  let testCategory: api.Category;
-  let testProduct: api.Product;
-  let testVariant: api.Variant;
-  let testTicket: api.Ticket;
+  let testCategory: Category;
+  let testProduct: Product;
+  let testVariant: Variant;
+  let testTicket: Ticket;
 
   let createdRentalId: number | undefined;
 
-  test.beforeAll(async ({ request }) => {
-    testCategory = await api.createCategory(request, {
+  test.beforeAll(async () => {
+    testCategory = (await categoryCreate({
       name: CATEGORY_NAME,
-    });
+      station: 'NONE',
+    })).data;
 
-    testProduct = await api.createProduct(request, {
+    testProduct = (await productCreate({
       categoryId: testCategory.id,
       name: PRODUCT_NAME,
       imageUrl: 'https://placehold.co/400x400.jpg',
       saleType: 'rental',
+      status: 'published',
       options: [
         { name: 'Size', values: [{ name: 'Standard' }, { name: 'Large' }] },
       ],
-    });
+    })).data;
 
     const optionValueId = testProduct.options[0]?.values[0]?.id;
     if (!optionValueId) {
       throw new Error('Product option value ID missing from API response');
     }
 
-    testVariant = await api.createVariant(request, {
+    testVariant = (await variantCreate({
       productId: testProduct.id,
       name: 'Standard',
       price: VARIANT_PRICE,
       materials: [],
       values: [{ optionValueId }],
-    });
+      pricingTiers: [{ upToMinutes: 999_999, price: VARIANT_PRICE }],
+    })).data;
 
-    testTicket = await api.createTicket(request, {
+    testTicket = (await ticketCreate({
       code: TICKET_CODE,
       name: TICKET_NAME,
-    });
+    })).data;
   });
 
-  test.afterAll(async ({ request }) => {
+  test.afterAll(async () => {
     if (createdRentalId !== undefined) {
-      await api.deleteRental(request, createdRentalId).catch(() => {
+      await rentalDeleteById(createdRentalId).catch(() => {
         // Ignore — may already be gone
       });
     }
-    await api.deleteTicket(request, testTicket.id).catch(() => {
+    await ticketDeleteById(testTicket.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteVariant(request, testVariant.id).catch(() => {
+    await variantDeleteById(testVariant.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteProduct(request, testProduct.id).catch(() => {
+    await productDeleteById(testProduct.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteCategory(request, testCategory.id).catch(() => {
+    await categoryDeleteById(testCategory.id).catch(() => {
       // Ignore — may already be gone
     });
   });
@@ -141,7 +159,7 @@ test.describe.serial('Rental Checkin Flow (compact / mobile layout)', () => {
       sel.rentalList.rentalItem(page, CUSTOMER_NAME)
     ).toBeVisible({ timeout: 15_000 });
 
-    const matches = await api.findRentalsByCode(request, TICKET_CODE);
+    const matches = (await rentalList({ query: TICKET_CODE })).data;
     createdRentalId = matches.find(
       (rental) => rental.code === TICKET_CODE
     )?.id;

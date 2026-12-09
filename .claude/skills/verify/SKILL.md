@@ -51,8 +51,8 @@ step.
 
 `.github/workflows/pr-test.yml` is path-filtered: it runs the `ui` suite only when `libs/ui/**`
 (or a handful of shared files) changed, and the `api` suite only when `apps/api/**` or the
-contract changed. Playwright e2e (`pos-web-e2e`, `order-web-e2e`) only runs post-merge, on
-pushes to `main` (`.github/workflows/e2e-main.yml`) — nothing runs it before merge. If a change
+contract changed. Playwright e2e (`pos-web-e2e`, `order-web-e2e`) only runs when someone triggers
+`.github/workflows/e2e-main.yml` by hand (`workflow_dispatch`) — nothing runs it automatically. If a change
 plausibly affects an end-to-end flow, run the relevant e2e suite locally; see the `e2e-spec`
 skill for how.
 

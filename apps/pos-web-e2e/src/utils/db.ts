@@ -3,6 +3,8 @@ import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 
+export const isDatabaseConfigured = Boolean(process.env['DB_NAME']);
+
 // docs/prd-kds-order-notifications.md D24/FR-3 deliberately never expose
 // kds_notifications over the API (see the KDS device routes in api.yaml —
 // there is no equivalent for notifications), so a spec that needs to see the
