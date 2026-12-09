@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import * as api from './utils/api';
 import * as sel from './utils/selectors';
 
