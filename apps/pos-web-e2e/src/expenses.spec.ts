@@ -1,5 +1,13 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Budget,
+  budgetCreate,
+  budgetDeleteById,
+  expenseDeleteById,
+  Wallet,
+  walletCreate,
+  walletDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -14,33 +22,38 @@ const WALLET_INITIAL_BALANCE = 1_000_000;
 const BUDGET_PERCENTAGE = 10;
 
 test.describe.serial('Expense & Budget Flow', () => {
-  let testWallet: api.Wallet;
-  let testBudget: api.Budget;
+  let testWallet: Wallet;
+  let testBudget: Budget;
   let testExpenseId: number | undefined;
 
-  test.beforeAll(async ({ request }) => {
-    testWallet = await api.createWallet(request, {
-      name: WALLET_NAME,
-      balance: WALLET_INITIAL_BALANCE,
-      paymentCostPercentage: 0,
-      isCashless: false,
-    });
-    testBudget = await api.createBudget(request, {
-      name: BUDGET_NAME,
-      percentage: BUDGET_PERCENTAGE,
-    });
+  test.beforeAll(async () => {
+    testWallet = (
+      await walletCreate({
+        name: WALLET_NAME,
+        balance: WALLET_INITIAL_BALANCE,
+        paymentCostPercentage: 0,
+        isCashless: false,
+        isPaymentTarget: true,
+      })
+    ).data;
+    testBudget = (
+      await budgetCreate({
+        name: BUDGET_NAME,
+        percentage: BUDGET_PERCENTAGE,
+      })
+    ).data;
   });
 
-  test.afterAll(async ({ request }) => {
+  test.afterAll(async () => {
     if (testExpenseId !== undefined) {
-      await api.deleteExpense(request, testExpenseId).catch(() => {
+      await expenseDeleteById(testExpenseId).catch(() => {
         // Ignore — expense may already be gone
       });
     }
-    await api.deleteWallet(request, testWallet.id).catch(() => {
+    await walletDeleteById(testWallet.id).catch(() => {
       // Ignore — wallet may already be gone
     });
-    await api.deleteBudget(request, testBudget.id).catch(() => {
+    await budgetDeleteById(testBudget.id).catch(() => {
       // Ignore — budget may already be gone
     });
   });

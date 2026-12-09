@@ -1,5 +1,17 @@
 import { test, expect } from './fixtures';
-import * as api from './utils/api';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  tagDeleteById,
+  tagList,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -9,49 +21,56 @@ const PRODUCT_NAME = `E2E TagProduct ${TS}`;
 const PRICE = 25_000;
 
 test.describe.serial('Tag Management', () => {
-  let testCategory: api.Category;
-  let testProduct: api.Product;
-  let testVariant: api.Variant;
+  let testCategory: Category;
+  let testProduct: Product;
+  let testVariant: Variant;
 
-  test.beforeAll(async ({ request }) => {
-    testCategory = await api.createCategory(request, { name: CATEGORY_NAME });
+  test.beforeAll(async () => {
+    testCategory = (
+      await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })
+    ).data;
 
-    testProduct = await api.createProduct(request, {
-      categoryId: testCategory.id,
-      name: PRODUCT_NAME,
-      imageUrl: 'https://placehold.co/400x400.jpg',
-      saleType: 'purchase',
-      options: [{ name: 'Size', values: [{ name: 'Standard' }] }],
-    });
+    testProduct = (
+      await productCreate({
+        categoryId: testCategory.id,
+        name: PRODUCT_NAME,
+        imageUrl: 'https://placehold.co/400x400.jpg',
+        saleType: 'purchase',
+        status: 'published',
+        options: [{ name: 'Size', values: [{ name: 'Standard' }] }],
+      })
+    ).data;
 
     const optionValueId = testProduct.options[0]?.values[0]?.id;
     if (!optionValueId) {
       throw new Error('Product option value ID missing from API response');
     }
 
-    testVariant = await api.createVariant(request, {
-      productId: testProduct.id,
-      name: 'Standard',
-      price: PRICE,
-      materials: [],
-      values: [{ optionValueId }],
-    });
+    testVariant = (
+      await variantCreate({
+        productId: testProduct.id,
+        name: 'Standard',
+        price: PRICE,
+        materials: [],
+        values: [{ optionValueId }],
+      })
+    ).data;
   });
 
-  test.afterAll(async ({ request }) => {
-    const tags = await api.listTags(request).catch(() => []);
+  test.afterAll(async () => {
+    const { data: tags } = await tagList().catch(() => ({ data: [] }));
     for (const tag of tags.filter((candidate) => candidate.name === TAG_NAME)) {
-      await api.deleteTag(request, tag.id).catch(() => {
+      await tagDeleteById(tag.id).catch(() => {
         // Ignore — tag may already be gone
       });
     }
-    await api.deleteVariant(request, testVariant.id).catch(() => {
+    await variantDeleteById(testVariant.id).catch(() => {
       // Ignore — variant may already be gone
     });
-    await api.deleteProduct(request, testProduct.id).catch(() => {
+    await productDeleteById(testProduct.id).catch(() => {
       // Ignore — product may already be gone
     });
-    await api.deleteCategory(request, testCategory.id).catch(() => {
+    await categoryDeleteById(testCategory.id).catch(() => {
       // Ignore — category may already be gone
     });
   });
