@@ -1,5 +1,19 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Rental,
+  rentalCheckin,
+  rentalDeleteById,
+  transactionDeleteById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -13,77 +27,93 @@ const RENTAL_CODE_SCAN = `E2EMOBILECHECKOUTSCAN${TS}`;
 const TIER_PRICE = 25_000;
 
 test.describe.serial('Rental Checkout Flow (compact / mobile layout)', () => {
-  let testCategory: api.Category;
-  let testProduct: api.Product;
-  let testVariant: api.Variant;
+  let testCategory: Category;
+  let testProduct: Product;
+  let testVariant: Variant;
 
-  let tapRental: api.Rental;
-  let scanRental: api.Rental;
+  let tapRental: Rental;
+  let scanRental: Rental;
   let createdTransactionId: number | undefined;
 
-  test.beforeAll(async ({ request }) => {
-    testCategory = await api.createCategory(request, {
-      name: CATEGORY_NAME,
-    });
+  test.beforeAll(async () => {
+    testCategory = (
+      await categoryCreate({
+        name: CATEGORY_NAME,
+        station: 'NONE',
+      })
+    ).data;
 
-    testProduct = await api.createProduct(request, {
-      categoryId: testCategory.id,
-      name: PRODUCT_NAME,
-      imageUrl: 'https://placehold.co/400x400.jpg',
-      saleType: 'rental',
-      options: [{ name: 'Size', values: [{ name: 'Standard' }] }],
-    });
+    testProduct = (
+      await productCreate({
+        categoryId: testCategory.id,
+        name: PRODUCT_NAME,
+        imageUrl: 'https://placehold.co/400x400.jpg',
+        saleType: 'rental',
+        status: 'published',
+        options: [{ name: 'Size', values: [{ name: 'Standard' }] }],
+      })
+    ).data;
 
     const optionValueId = testProduct.options[0]?.values[0]?.id;
     if (!optionValueId) {
       throw new Error('Product option value ID missing from API response');
     }
 
-    testVariant = await api.createVariant(request, {
-      productId: testProduct.id,
-      name: 'Standard',
-      price: TIER_PRICE,
-      materials: [],
-      values: [{ optionValueId }],
-      pricingTiers: [{ upToMinutes: 999_999, price: TIER_PRICE }],
-    });
+    testVariant = (
+      await variantCreate({
+        productId: testProduct.id,
+        name: 'Standard',
+        price: TIER_PRICE,
+        materials: [],
+        values: [{ optionValueId }],
+        pricingTiers: [{ upToMinutes: 999_999, price: TIER_PRICE }],
+      })
+    ).data;
 
     const checkinAt = new Date(Date.now() - 5 * 60_000).toISOString();
 
-    tapRental = await api.checkinRental(request, {
-      code: RENTAL_CODE_TAP,
-      name: CUSTOMER_NAME_TAP,
-      variantId: testVariant.id,
-      checkinAt,
-    });
+    tapRental = (
+      await rentalCheckin([
+        {
+          code: RENTAL_CODE_TAP,
+          name: CUSTOMER_NAME_TAP,
+          variantId: testVariant.id,
+          checkinAt,
+        },
+      ])
+    ).data[0];
 
-    scanRental = await api.checkinRental(request, {
-      code: RENTAL_CODE_SCAN,
-      name: CUSTOMER_NAME_SCAN,
-      variantId: testVariant.id,
-      checkinAt,
-    });
+    scanRental = (
+      await rentalCheckin([
+        {
+          code: RENTAL_CODE_SCAN,
+          name: CUSTOMER_NAME_SCAN,
+          variantId: testVariant.id,
+          checkinAt,
+        },
+      ])
+    ).data[0];
   });
 
-  test.afterAll(async ({ request }) => {
+  test.afterAll(async () => {
     if (createdTransactionId !== undefined) {
-      await api.deleteTransaction(request, createdTransactionId).catch(() => {
+      await transactionDeleteById(createdTransactionId).catch(() => {
         // Ignore — may already be gone
       });
     }
-    await api.deleteRental(request, tapRental.id).catch(() => {
+    await rentalDeleteById(tapRental.id).catch(() => {
       // Ignore — may already be gone, or already checked out
     });
-    await api.deleteRental(request, scanRental.id).catch(() => {
+    await rentalDeleteById(scanRental.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteVariant(request, testVariant.id).catch(() => {
+    await variantDeleteById(testVariant.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteProduct(request, testProduct.id).catch(() => {
+    await productDeleteById(testProduct.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteCategory(request, testCategory.id).catch(() => {
+    await categoryDeleteById(testCategory.id).catch(() => {
       // Ignore — may already be gone
     });
   });

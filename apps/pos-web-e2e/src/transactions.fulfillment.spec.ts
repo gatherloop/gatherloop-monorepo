@@ -1,5 +1,19 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+} from '@gatherloop-pos/api-contract';
+import { checkoutGuestOrder } from './utils/guestOrder';
 import * as sel from './utils/selectors';
 import { isDokuStubConfigured, markPaid } from './utils/dokuStub';
 
@@ -16,38 +30,39 @@ test.describe.serial('POS Order Fulfilment', () => {
     'Needs DOKU_STUB_URL: the paid order is created through apps/api/cmd/dokustub'
   );
 
-  let testCategory: api.Category;
-  let testProduct: api.Product;
-  let testVariant: api.Variant;
-  let testTable: api.Table;
+  let testCategory: Category;
+  let testProduct: Product;
+  let testVariant: Variant;
+  let testTable: Table;
 
-  test.beforeAll(async ({ request }) => {
-    testCategory = await api.createCategory(request, { name: CATEGORY_NAME });
+  test.beforeAll(async () => {
+    testCategory = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
 
-    testProduct = await api.createProduct(request, {
+    testProduct = (await productCreate({
       categoryId: testCategory.id,
       name: PRODUCT_NAME,
       imageUrl: 'https://placehold.co/400x400.jpg',
       saleType: 'purchase',
+      status: 'published',
       options: [{ name: 'Size', values: [{ name: 'Standard' }] }],
-    });
+    })).data;
 
     const optionValueId = testProduct.options[0]?.values[0]?.id;
     if (!optionValueId) {
       throw new Error('Product option value ID missing from API response');
     }
 
-    testVariant = await api.createVariant(request, {
+    testVariant = (await variantCreate({
       productId: testProduct.id,
       name: 'Standard',
       price: PRICE,
       materials: [],
       values: [{ optionValueId }],
-    });
+    })).data;
 
-    testTable = await api.createTable(request, { label: TABLE_LABEL });
+    testTable = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
 
-    const payment = await api.checkoutOrderTransaction(request, {
+    const payment = await checkoutGuestOrder({
       tableCode: testTable.code,
       variantId: testVariant.id,
       amount: 1,
@@ -56,21 +71,21 @@ test.describe.serial('POS Order Fulfilment', () => {
     await markPaid(payment.partnerReferenceNo);
   });
 
-  test.afterAll(async ({ request }) => {
+  test.afterAll(async () => {
     // The order transaction created in beforeAll is paid, and
     // DeleteTransactionById rejects paid transactions, so — same as
     // order-web-e2e's checkout.spec.ts — it is left behind in the
     // throwaway per-run CI database rather than deleted here.
-    await api.deleteVariant(request, testVariant.id).catch(() => {
+    await variantDeleteById(testVariant.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteProduct(request, testProduct.id).catch(() => {
+    await productDeleteById(testProduct.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteCategory(request, testCategory.id).catch(() => {
+    await categoryDeleteById(testCategory.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteTable(request, testTable.id).catch(() => {
+    await tableDeleteById(testTable.id).catch(() => {
       // Ignore — may already be gone
     });
   });

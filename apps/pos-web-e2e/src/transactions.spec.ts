@@ -1,5 +1,24 @@
-import { test, expect, type Page } from '@playwright/test';
-import * as api from './utils/api';
+import { type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Coupon,
+  couponCreate,
+  couponDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  transactionCreate,
+  transactionDeleteById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+  Wallet,
+  walletCreate,
+  walletDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -52,54 +71,56 @@ async function openFormAndAddProduct(page: Page, productName: string) {
 }
 
 test.describe.serial('Transaction Flow', () => {
-  let testCategory: api.Category;
-  let testProduct: api.Product;
-  let testVariant: api.Variant;
-  let testWallet: api.Wallet;
-  let testCoupon: api.Coupon;
+  let testCategory: Category;
+  let testProduct: Product;
+  let testVariant: Variant;
+  let testWallet: Wallet;
+  let testCoupon: Coupon;
 
   let createdTransactionId: number | undefined;
   let unpaidTransactionId: number | undefined;
   let takeawayTransactionId: number | undefined;
 
-  test.beforeAll(async ({ request }) => {
-    testCategory = await api.createCategory(request, { name: CATEGORY_NAME });
+  test.beforeAll(async () => {
+    testCategory = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
 
-    testProduct = await api.createProduct(request, {
+    testProduct = (await productCreate({
       categoryId: testCategory.id,
       name: PRODUCT_NAME,
       imageUrl: 'https://placehold.co/400x400.jpg',
       saleType: 'purchase',
+      status: 'published',
       options: [{ name: 'Size', values: [{ name: 'Standard' }, { name: 'Large' }] }],
-    });
+    })).data;
 
     const optionValueId = testProduct.options[0]?.values[0]?.id;
     if (!optionValueId) {
       throw new Error('Product option value ID missing from API response');
     }
 
-    testVariant = await api.createVariant(request, {
+    testVariant = (await variantCreate({
       productId: testProduct.id,
       name: 'Standard',
       price: PRODUCT_PRICE,
       materials: [],
       values: [{ optionValueId }],
-    });
+    })).data;
 
-    testWallet = await api.createWallet(request, {
+    testWallet = (await walletCreate({
       name: WALLET_NAME,
       balance: 0,
       paymentCostPercentage: 0,
       isCashless: true,
-    });
+      isPaymentTarget: true,
+    })).data;
 
-    testCoupon = await api.createCoupon(request, {
+    testCoupon = (await couponCreate({
       code: COUPON_CODE,
       type: 'fixed',
       amount: COUPON_DISCOUNT,
-    });
+    })).data;
 
-    const unpaidTx = await api.createTransaction(request, {
+    const unpaidTx = (await transactionCreate({
       name: CUSTOMER_NAME_2,
       pagerNumber: 0,
       transactionItems: [
@@ -111,40 +132,40 @@ test.describe.serial('Transaction Flow', () => {
         },
       ],
       transactionCoupons: [],
-    });
+    })).data;
     unpaidTransactionId = unpaidTx.id;
   });
 
-  test.afterAll(async ({ request }) => {
+  test.afterAll(async () => {
     if (createdTransactionId !== undefined) {
-      await api.deleteTransaction(request, createdTransactionId).catch(() => {
+      await transactionDeleteById(createdTransactionId).catch(() => {
         // Ignore — may already be gone
       });
     }
     if (unpaidTransactionId !== undefined) {
-      await api.deleteTransaction(request, unpaidTransactionId).catch(() => {
+      await transactionDeleteById(unpaidTransactionId).catch(() => {
         // Ignore
       });
     }
     if (takeawayTransactionId !== undefined) {
-      await api.deleteTransaction(request, takeawayTransactionId).catch(() => {
+      await transactionDeleteById(takeawayTransactionId).catch(() => {
         // Ignore
       });
     }
 
-    await api.deleteCoupon(request, testCoupon.id).catch(() => {
+    await couponDeleteById(testCoupon.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteVariant(request, testVariant.id).catch(() => {
+    await variantDeleteById(testVariant.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteProduct(request, testProduct.id).catch(() => {
+    await productDeleteById(testProduct.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteCategory(request, testCategory.id).catch(() => {
+    await categoryDeleteById(testCategory.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteWallet(request, testWallet.id).catch(() => {
+    await walletDeleteById(testWallet.id).catch(() => {
       // Ignore — may already be gone
     });
   });

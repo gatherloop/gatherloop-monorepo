@@ -1,5 +1,22 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+  Wallet,
+  walletCreate,
+  walletDeleteById,
+} from '@gatherloop-pos/api-contract';
+import { checkoutGuestOrder } from './utils/guestOrder';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -17,63 +34,65 @@ const TINY_JPEG_BASE64 =
   '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=';
 
 test.describe.serial('POS COD Verification', () => {
-  let category: api.Category;
-  let product: api.Product;
-  let variant: api.Variant;
-  let table: api.Table;
-  let wallet: api.Wallet;
+  let category: Category;
+  let product: Product;
+  let variant: Variant;
+  let table: Table;
+  let wallet: Wallet;
 
-  test.beforeAll(async ({ request }) => {
-    category = await api.createCategory(request, { name: CATEGORY_NAME });
-    product = await api.createProduct(request, {
+  test.beforeAll(async () => {
+    category = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
+    product = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME,
       imageUrl: 'https://placehold.co/400x400.jpg',
       saleType: 'purchase',
+      status: 'published',
       options: [{ name: 'Size', values: [{ name: 'Standard' }] }],
-    });
+    })).data;
 
     const optionValueId = product.options[0]?.values[0]?.id;
     if (!optionValueId) {
       throw new Error('Product option value ID missing from API response');
     }
 
-    variant = await api.createVariant(request, {
+    variant = (await variantCreate({
       productId: product.id,
       name: 'Standard',
       price: PRICE,
       materials: [],
       values: [{ optionValueId }],
-    });
+    })).data;
 
-    table = await api.createTable(request, { label: TABLE_LABEL });
+    table = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
 
-    wallet = await api.createWallet(request, {
+    wallet = (await walletCreate({
       name: WALLET_NAME,
       balance: 0,
       paymentCostPercentage: 0,
       isCashless: true,
-    });
+      isPaymentTarget: true,
+    })).data;
   });
 
-  test.afterAll(async ({ request }) => {
+  test.afterAll(async () => {
     // The approved order below ends up paid, and DeleteTransactionById
     // rejects paid transactions (same reasoning as transactions.fulfillment.spec.ts);
     // the rejected one is soft-deleted already. Both are left behind in the
     // throwaway per-run CI database rather than deleted here.
-    await api.deleteVariant(request, variant.id).catch(() => {
+    await variantDeleteById(variant.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteProduct(request, product.id).catch(() => {
+    await productDeleteById(product.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteCategory(request, category.id).catch(() => {
+    await categoryDeleteById(category.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteTable(request, table.id).catch(() => {
+    await tableDeleteById(table.id).catch(() => {
       // Ignore — may already be gone
     });
-    await api.deleteWallet(request, wallet.id).catch(() => {
+    await walletDeleteById(wallet.id).catch(() => {
       // Ignore — may already be gone
     });
   });
@@ -82,7 +101,7 @@ test.describe.serial('POS COD Verification', () => {
     page,
     request,
   }) => {
-    await api.checkoutOrderTransaction(request, {
+    await checkoutGuestOrder({
       tableCode: table.code,
       variantId: variant.id,
       amount: 1,
@@ -166,7 +185,7 @@ test.describe.serial('POS COD Verification', () => {
     page,
     request,
   }) => {
-    await api.checkoutOrderTransaction(request, {
+    await checkoutGuestOrder({
       tableCode: table.code,
       variantId: variant.id,
       amount: 1,
