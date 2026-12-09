@@ -1,7 +1,11 @@
-const DOKU_STUB_URL = process.env['DOKU_STUB_URL'] || 'http://127.0.0.1:8090';
+export const isDokuStubConfigured = Boolean(process.env['DOKU_STUB_URL']);
 
 export async function markPaid(partnerReferenceNo: string): Promise<void> {
-  const response = await fetch(`${DOKU_STUB_URL}/_stub/pay`, {
+  const dokuStubUrl = process.env['DOKU_STUB_URL'];
+  if (!dokuStubUrl) {
+    throw new Error('DOKU_STUB_URL must be set to mark a payment paid');
+  }
+  const response = await fetch(`${dokuStubUrl}/_stub/pay`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ partnerReferenceNo }),

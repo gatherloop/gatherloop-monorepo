@@ -202,8 +202,6 @@ export const transactionPayDialog = {
 export const transactionPrintDialog = {
   printInvoiceDialog: (page: Page) =>
     page.locator('[role="alertdialog"]').filter({ hasText: 'Print Invoice' }),
-  printOrderSlipDialog: (page: Page) =>
-    page.locator('[role="alertdialog"]').filter({ hasText: 'Print Order Slip' }),
   clickNo: async (dialog: Locator) =>
     dialog.locator('button').first().click({ force: true }),
 };
@@ -293,9 +291,13 @@ export const stockCheckForm = {
   materialIncrementButton: (page: Page, materialName: string) =>
     stockCheckForm.materialRow(page, materialName).getByRole('button').last(),
   pendingBadge: (page: Page, materialName: string) =>
-    stockCheckForm.materialRow(page, materialName).getByText('Pending'),
+    stockCheckForm
+      .materialRow(page, materialName)
+      .getByText('Pending', { exact: true }),
   errorBanner: (page: Page) =>
     page.getByText(/materials? still need a stock count/),
+  clearSearchButton: (page: Page) =>
+    page.getByRole('button', { name: 'Clear search' }),
   submitButton: (page: Page) => page.getByRole('button', { name: 'Submit' }).first(),
 };
 

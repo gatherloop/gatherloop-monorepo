@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import * as api from './utils/api';
 import * as sel from './utils/selectors';
-import { markPaid } from './utils/dokuStub';
+import { isDokuStubConfigured, markPaid } from './utils/dokuStub';
 
 const TS = Date.now();
 const CATEGORY_NAME = `E2E Fulfil Kategori ${TS}`;
@@ -11,6 +11,11 @@ const CUSTOMER_NAME = `E2E Fulfil Guest ${TS}`;
 const PRICE = 18_000;
 
 test.describe.serial('POS Order Fulfilment', () => {
+  test.skip(
+    !isDokuStubConfigured,
+    'Needs DOKU_STUB_URL: the paid order is created through apps/api/cmd/dokustub'
+  );
+
   let testCategory: api.Category;
   let testProduct: api.Product;
   let testVariant: api.Variant;

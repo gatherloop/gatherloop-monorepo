@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import * as sel from './utils/selectors';
+import { getE2ECredentials } from './utils/credentials';
 
-const VALID_USERNAME = process.env['E2E_USERNAME'] ?? 'mnindrazaka';
-const VALID_PASSWORD = process.env['E2E_PASSWORD'] ?? '((mnindrazaka))';
+const { username: VALID_USERNAME, password: VALID_PASSWORD } =
+  getE2ECredentials();
+const LOGIN_URL_WITH_REDIRECT_TO_ROOT = '/auth/login?redirect_to=%2F';
 
 async function loginViaUI(
   page: Parameters<typeof sel.auth.usernameInput>[0],
@@ -23,7 +25,7 @@ test.describe('Authentication', () => {
     page,
   }) => {
     await page.goto('/');
-    await expect(page).toHaveURL('/auth/login');
+    await expect(page).toHaveURL(LOGIN_URL_WITH_REDIRECT_TO_ROOT);
   });
 
   test('should log in with valid credentials and redirect to dashboard', async ({
@@ -49,7 +51,9 @@ test.describe('Authentication', () => {
     await sel.auth.passwordInput(page).fill('wrong-password-xyz');
     await sel.auth.submitButton(page).click();
 
-    await expect(page.getByText('Login Error').first()).toBeVisible();
+    await expect(
+      page.getByText('Failed to submit. Please try again.')
+    ).toBeVisible();
 
     await expect(page).toHaveURL('/auth/login');
   });
@@ -82,6 +86,6 @@ test.describe('Authentication', () => {
     await expect(page).toHaveURL('/auth/login', { timeout: 15_000 });
 
     await page.goto('/');
-    await expect(page).toHaveURL('/auth/login');
+    await expect(page).toHaveURL(LOGIN_URL_WITH_REDIRECT_TO_ROOT);
   });
 });

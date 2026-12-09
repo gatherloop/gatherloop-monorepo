@@ -45,6 +45,7 @@ test.describe.serial('Rental Checkin Flow (compact / mobile layout)', () => {
       price: VARIANT_PRICE,
       materials: [],
       values: [{ optionValueId }],
+      pricingTiers: [{ upToMinutes: 999_999, price: VARIANT_PRICE }],
     });
 
     testTicket = await api.createTicket(request, {

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import * as api from './utils/api';
-import { getKdsNotificationStatuses } from './utils/db';
+import { getKdsNotificationStatuses, isDatabaseConfigured } from './utils/db';
 
 const TS = Date.now();
 const NONE_CATEGORY_NAME = `E2E Kds None Kategori ${TS}`;
@@ -11,6 +11,11 @@ const WALLET_NAME = `E2E Kds Wallet ${TS}`;
 const PRICE = 20_000;
 
 test.describe.serial('KDS notification enqueue on payment', () => {
+  test.skip(
+    !isDatabaseConfigured,
+    'Needs DB_* pointing at the API database: kds_notifications has no endpoint'
+  );
+
   let noneCategory: api.Category;
   let barCategory: api.Category;
   let noneVariant: api.Variant;

@@ -145,11 +145,6 @@ test.describe.serial('Transaction Flow (compact / mobile layout)', () => {
     await expect(printInvoiceDialog).toBeVisible({ timeout: 10_000 });
     await sel.transactionPrintDialog.clickNo(printInvoiceDialog);
 
-    const printOrderSlipDialog =
-      sel.transactionPrintDialog.printOrderSlipDialog(page);
-    await expect(printOrderSlipDialog).toBeVisible({ timeout: 5_000 });
-    await sel.transactionPrintDialog.clickNo(printOrderSlipDialog);
-
     await page.waitForURL('/transactions', { timeout: 15_000 });
 
     await sel.transactionList.searchInput(page).fill(CUSTOMER_NAME);

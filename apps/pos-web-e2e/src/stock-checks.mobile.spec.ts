@@ -108,6 +108,7 @@ test.describe.serial('Stock Check Form (compact / mobile layout)', () => {
         timeout: 10_000,
       });
 
+      await expect(sel.stockCheckForm.clearSearchButton(page)).toBeVisible();
       await expect(
         sel.stockCheckForm.pendingFilterButton(page, 'Show only pending')
       ).toBeVisible();

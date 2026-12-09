@@ -4,7 +4,9 @@ import * as path from 'path';
 
 const STORAGE_STATE = path.join(__dirname, 'src/.auth/storageState.json');
 
-const baseURL = process.env['BASE_URL'] || 'http://127.0.0.1:3000';
+const STAGING_POS_WEB_URL = 'https://gatherloop-pos-preview.vercel.app';
+
+const baseURL = process.env['BASE_URL'] || STAGING_POS_WEB_URL;
 
 export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src' }),
@@ -35,6 +37,7 @@ export default defineConfig({
         /transactions\.mobile\.spec\.ts/,
         /rentals\.checkin\.mobile\.spec\.ts/,
         /stock-checks\.mobile\.spec\.ts/,
+        /rentals\.checkout\.mobile\.spec\.ts/,
       ],
     },
     {
@@ -55,6 +58,7 @@ export default defineConfig({
         /transactions\.mobile\.spec\.ts/,
         /rentals\.checkin\.mobile\.spec\.ts/,
         /stock-checks\.mobile\.spec\.ts/,
+        /rentals\.checkout\.mobile\.spec\.ts/,
       ],
     },
 

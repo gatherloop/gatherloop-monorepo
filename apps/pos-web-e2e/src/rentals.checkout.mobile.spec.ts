@@ -133,9 +133,10 @@ test.describe.serial('Rental Checkout Flow (compact / mobile layout)', () => {
     if (match) {
       createdTransactionId = parseInt(match[1]);
     }
-    await expect(page.getByText(CUSTOMER_NAME_TAP)).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(sel.transactionCartButton.button(page)).toHaveText(
+      `1 item · Rp ${TIER_PRICE.toLocaleString('id')} · View Cart`,
+      { timeout: 10_000 }
+    );
   });
 
   test('should add a rental via the exact-code-match (scanner) path with no tap, and clear the search field', async ({
