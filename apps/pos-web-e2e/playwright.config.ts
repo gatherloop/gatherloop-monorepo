@@ -12,7 +12,6 @@ export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src' }),
   workers: 1,
   globalSetup: './src/global-setup.ts',
-  globalTeardown: './src/global-teardown.ts',
   use: {
     baseURL,
     trace: 'on-first-retry',

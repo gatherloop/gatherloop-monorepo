@@ -130,9 +130,8 @@ Codegen runs automatically as a dependency of the `dev`, `build` and `serve` tar
 manually only when you want to inspect the output.
 
 In CI, a pull request runs the `libs/ui` and `apps/api` unit tests, and only the ones whose area it
-touches (`.github/workflows/pr-tests.yml`). The end-to-end suites are too slow for that loop, so
-they run after the merge, against a MySQL service, the real API binary and a real Next.js server
-(`.github/workflows/e2e-main.yml`).
+touches (`.github/workflows/pr-tests.yml`). The end-to-end suites are too slow for that loop; they
+run against the staging deployments when `.github/workflows/e2e-main.yml` is triggered by hand.
 
 ## 3. Architecture
 

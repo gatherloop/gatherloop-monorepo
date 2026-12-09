@@ -2,113 +2,138 @@
 name: e2e-spec
 description: >-
   Write or debug a Playwright end-to-end spec for pos-web-e2e or order-web-e2e. Use when adding
-  e2e coverage for a user flow, or when an e2e suite fails locally or in the post-merge E2E
+  e2e coverage for a user flow, or when an e2e suite fails locally or in the manual E2E
   workflow.
 ---
 
 # e2e-spec
 
-Two suites, each driving a different app, whose CI environment (`.github/workflows/e2e-main.yml`)
-encodes several hard-won traps. They run **post-merge on `main`**, not in `pr-test.yml` — so a
-broken spec is only found after it is too late to be cheap. Run it locally before you push.
+Two suites, each driving a different app. Neither runs in `pr-test.yml`, and
+`.github/workflows/e2e-main.yml` is `workflow_dispatch` only — nothing runs them automatically, so
+a broken spec is only found when someone runs it. Run it locally before you push.
 
 ## 1. Where specs live
 
-| Suite | Drives | Config |
+| Suite | Drives (default) | Config |
 |---|---|---|
-| `apps/pos-web-e2e/src/*.spec.ts` | `pos-web`, via `npx nx dev pos-web` | `apps/pos-web-e2e/playwright.config.ts` |
-| `apps/order-web-e2e/src/*.spec.ts` | `order-web`, via `nx run order-web:build && nx run order-web:start` | `apps/order-web-e2e/playwright.config.ts` |
+| `apps/pos-web-e2e/src/*.spec.ts` | staging pos-web, `https://gatherloop-pos-preview.vercel.app` | `apps/pos-web-e2e/playwright.config.ts` |
+| `apps/order-web-e2e/src/*.spec.ts` | `http://localhost:3000/` unless `BASE_URL` is set (CI: `https://gatherloop-order-preview.vercel.app`) | `apps/order-web-e2e/playwright.config.ts` |
 
 `apps/pos-mobile-e2e` is still the unmodified Nx Playwright scaffold (all three browsers, no
 CI wiring) and is not run in CI or covered by this skill — see the `pos-mobile` note in §8 of
 `docs/plan-claude-md-and-skills.md` before adding real specs there.
 
-Shared helpers live in each suite's `src/utils/`: `api.ts` (seed/clean up data via the real API,
-using an `APIRequestContext`), `selectors.ts` (role/label-based locators, grouped by
-screen/component), and, for `order-web-e2e` only, `dokuStub.ts` (drives the DOKU stub — see §5).
-Follow an existing spec's shape (`wallets.spec.ts` is a clean example: create fixtures via the UI,
-assert, clean up in `test.afterAll` via `api.ts`, swallowing delete errors since the row may
-already be gone).
+## 2. Seeding data in pos-web-e2e: generated clients only
 
-## 2. The environment the suite assumes
+Seed and clean up through the **generated `@gatherloop-pos/api-contract` clients and types** —
+never a hand-written request or response type. When the contract changes, `tsc` flags every
+spec that needs updating.
 
-Both suites assume, and CI provisions before either runs:
+```ts
+import { test, expect } from './fixtures';
+import { Category, categoryCreate, categoryDeleteById } from '@gatherloop-pos/api-contract';
 
-- a migrated MySQL database,
-- a seeded user with no registration endpoint to create one through
-  (`apps/api/presentation/restapi/auth_route.go` has none) — the account is inserted directly
-  into `users` with a bcrypt hash,
-- for `order-web-e2e`'s checkout flow, a seeded wallet at the fixed `ORDER_PAYMENT_WALLET_ID`
-  with `is_payment_target = 1` (D15 in `docs/prd-order-checkout-qris-doku.md`) — `PaymentUsecase.Checkout`
-  validates it exists on every call, so checkout specs fail at the first request without it.
+let category: Category;
+test.beforeAll(async () => {
+  category = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
+});
+test.afterAll(async () => {
+  await categoryDeleteById(category.id).catch(() => {
+    // Ignore — may already be gone
+  });
+});
+```
 
-Locally, point the suite at a database you migrated and seeded yourself (`db-migration` skill for
-the migration step); there is no local seed script, so mirror the CI steps in
-`e2e-main.yml` by hand (or run against a database you already exercised through the app once).
+- **Import `test`/`expect` from `./fixtures`, not `@playwright/test`.** Its worker-scoped auto
+  fixture points `axiosInstance` at `<baseURL>/api` (pos-web's rewrite to the API), logs in once
+  with `authLogin`, and sets the `Bearer` token — without it every generated call fails with
+  `Invalid URL`. Import `type Page` etc. from `@playwright/test` separately.
+- Responses keep the API's envelope: `(await xCreate(...)).data`.
+- Required fields are required — `station` on categories, `status` on products, `isPaymentTarget`
+  on wallets, `floorNumber` on tables. There are no silent defaults.
+- `utils/guestOrder.ts` (`checkoutGuestOrder`) is the one composed helper: the guest cart flow
+  (`cartUpdateTable` → `cartItemCreate` → `paymentCheckout`) for a `source='order'` transaction,
+  which the staff `/transactions` endpoint cannot create.
+- `apps/pos-web-e2e/tsconfig.json` is `strict` — without it the generated react-query hooks pulled
+  in by the barrel fail to typecheck.
 
-## 3. Auth is pre-baked (pos-web-e2e only)
+Other helpers in `src/utils/`: `selectors.ts` (role/label-based locators, grouped by
+screen/component), `credentials.ts`, `db.ts`, `dokuStub.ts`. `order-web-e2e` still seeds through
+its own hand-written `utils/api.ts`; migrating it the same way is open work.
 
-`pos-web-e2e`'s `global-setup.ts` logs in once, against `E2E_USERNAME`/`E2E_PASSWORD`
-(defaulting to `mnindrazaka` / a placeholder password locally; CI overrides both), and saves the
-session to `src/.auth/storageState.json`. Every project except `chromium-no-auth` reuses that
-storage state, so specs run authenticated by default and should not log in themselves.
+## 3. Environment and auth (pos-web-e2e)
 
-- A spec that must run **unauthenticated** goes in `auth.spec.ts` — that filename is what routes
-  it to the `chromium-no-auth` project (`testMatch: /auth\.spec\.ts/`), which starts from an
-  empty storage state instead.
-- A spec that needs a **mobile viewport** is named `*.mobile.spec.ts` (e.g.
-  `transactions.mobile.spec.ts`) — that suffix is what the `mobile-chromium` project's
-  `testMatch` picks up, and the plain `chromium` project's `testIgnore` excludes it explicitly.
-  Adding a new mobile spec means adding its filename to **both** lists in
-  `apps/pos-web-e2e/playwright.config.ts`, not just naming the file correctly — the routing is
-  config-driven, not inferred from the suffix at runtime. `rentals.checkout.mobile.spec.ts` is a
-  live example of getting this wrong: despite the suffix, it is absent from both the `chromium`
-  project's `testIgnore` and the `mobile-chromium` project's `testMatch`, so today it only runs
-  at desktop viewport. Check both lists before trusting a `*.mobile.spec.ts` filename alone.
+`apps/pos-web-e2e/.env` (gitignored, loaded by Nx) needs `E2E_USERNAME`/`E2E_PASSWORD` — a
+staff account on the target environment. There is no fallback; `utils/credentials.ts` throws.
+`global-setup.ts` logs in through the UI once and saves `src/.auth/storageState.json`, which
+every project except `chromium-no-auth` reuses, so specs start authenticated.
+
+Specs that depend on infrastructure staging does not expose skip themselves unless configured:
+
+- `transactions.kdsNotifications.spec.ts` needs `DB_*` (reads `kds_notifications` with the
+  `mysql` CLI — there is no endpoint by design).
+- `transactions.fulfillment.spec.ts` needs `DOKU_STUB_URL` (marks the order paid through
+  `apps/api/cmd/dokustub`).
+
+Project routing:
+
+- A spec that must run **unauthenticated** goes in `auth.spec.ts` — that filename routes it to
+  `chromium-no-auth`, which starts from an empty storage state.
+- A **mobile-viewport** spec is named `*.mobile.spec.ts` **and** listed in both the `chromium`
+  project's `testIgnore` and the `mobile-chromium` project's `testMatch` — routing is
+  config-driven, not inferred from the suffix.
 
 `order-web-e2e` has no `global-setup.ts` or storage state: the customer app it drives is
-anonymous by design, and specs seed whatever fixtures they need directly through the API
-(`utils/api.ts`) using staff credentials meant only for that seeding (see the comment in
-`apps/order-web-e2e/.env.example`).
+anonymous by design, and specs seed through the API using staff credentials meant only for that
+seeding (see `apps/order-web-e2e/.env.example`).
 
 ## 4. Run it locally
 
 ```sh
 npx playwright install chromium   # once
-npx nx run pos-web-e2e:e2e
-npx nx run order-web-e2e:e2e
+npx nx run pos-web-e2e:e2e        # against staging; nothing to start locally
 ```
 
-Both apps default to port 3000, so the two suites cannot run concurrently against the same
-machine — run one at a time. Both configs are Chromium-only (the `chromium` / `chromium-no-auth`
-/ `mobile-chromium` projects) unless `FULL_BROWSER_MATRIX` is set, which adds Firefox and WebKit.
+The suite writes real rows to the staging database, prefixed `E2E … <timestamp>`. Specs delete
+what they create, but paid transactions cannot be deleted and a failed run leaves rows behind.
+
+**Testing unmerged UI changes:** staging serves what is deployed from `main`, so a UI fix is only
+visible there after merge. To run against your branch, build pos-web pointed at the staging API
+and serve it — the committed `apps/pos-web/.env.local` points at `localhost:8000`, so override at
+build time:
+
+```sh
+export NEXT_PUBLIC_API_BASE_URL=https://api-staging.188-166-250-3.sslip.io
+export API_INTERNAL_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
+npx nx run pos-web:build && (cd apps/pos-web && npx next start -p 3000)
+BASE_URL=http://localhost:3000 npx nx run pos-web-e2e:e2e
+```
+
+Prefer a production build to `next dev`: dev compiles each page on first hit and blows the 15 s
+`navigationTimeout`. Both configs are Chromium-only unless `FULL_BROWSER_MATRIX` is set.
 
 ## 5. Gotchas
 
-- **Use `BASE_URL=http://localhost:3000`, never `127.0.0.1`.** The API stamps the session cookie
-  with `Domain=<the request's Origin host>` (`GetOriginDomain` in
-  `apps/api/presentation/restapi/base_transformers.go`), and browsers reject a `Domain` attribute
-  that is a bare IP — so against `127.0.0.1` the cookie is silently dropped and every
-  authenticated test fails with no useful error. `pos-web-e2e/playwright.config.ts`'s own
-  fallback baseURL is the IP form, which is exactly why CI sets `BASE_URL` explicitly.
-- **Both apps default to port 3000** — `pos-web-e2e` and `order-web-e2e` are separate CI jobs
-  (`strategy.matrix` in `e2e-main.yml`) precisely so they never run concurrently on one machine.
-- **The QRIS checkout flow in `order-web-e2e`'s `checkout.spec.ts` runs against
-  `apps/api/cmd/dokustub`**, a stand-in for DOKU's sandbox, never real DOKU. Drive it through
-  `utils/dokuStub.ts` (e.g. `markPaid(partnerReferenceNo)`, which POSTs to the stub's
-  `/_stub/pay`), and set `DOKU_STUB_URL` if the stub isn't on its default port. None of the
-  `DOKU_*` env values in CI are real credentials — the stub never checks them.
+- **Use `localhost`, never `127.0.0.1`, in `BASE_URL`.** The API stamps the session cookie with
+  `Domain=<the request's Origin host>` (`GetOriginDomain` in
+  `apps/api/presentation/restapi/base_transformers.go`), and browsers reject a bare-IP `Domain`,
+  so against `127.0.0.1` the cookie is silently dropped and global setup times out.
+- **A `BASE_URL` left in `apps/pos-web-e2e/.env` silently wins** over the staging default — if
+  login times out against `localhost:3000`, check there first.
+- **Both apps default to port 3000** — run one local suite at a time.
+- **The QRIS checkout flow in `order-web-e2e`'s `checkout.spec.ts` needs
+  `apps/api/cmd/dokustub`**, a stand-in for DOKU's sandbox. Drive it through `utils/dokuStub.ts`
+  (`markPaid(partnerReferenceNo)` POSTs to the stub's `/_stub/pay`) with `DOKU_STUB_URL` set.
+- **The jest `tamagui` mock is not the browser.** react-native-web ignores
+  `accessibilityState`, so state that must reach the DOM (`aria-checked`, …) has to be set as an
+  `aria-*` prop — a unit test passing on the mock proves nothing about the rendered attribute.
 - **`pos-mobile-e2e` is not run in CI** and is still the stock Nx scaffold — do not treat it as
   a reference for either suite's conventions.
-- Failures upload three artifacts from the CI job: the Playwright HTML report, the API's stdout
-  log, and (for `order-web-e2e`) the DOKU stub's log — check all three before assuming the spec
-  itself is wrong.
+- On a failed CI run, the Playwright HTML report is uploaded as `playwright-report-<project>`.
 
 ## 6. Verify
 
-Run the suite green locally before pushing — `pr-test.yml` does not run either e2e suite, so
-nothing else will catch a broken spec before it merges to `main` and fails post-merge:
-
 ```sh
+npx tsc -p apps/pos-web-e2e/tsconfig.json --noEmit
 npx nx run pos-web-e2e:e2e      # or order-web-e2e:e2e
 ```
