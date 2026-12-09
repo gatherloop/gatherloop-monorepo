@@ -35,7 +35,7 @@ export const SegmentedControl = <FieldValue extends string>({
                 theme={checked ? 'blue' : undefined}
                 variant={checked ? undefined : 'outlined'}
                 accessibilityRole="radio"
-                accessibilityState={{ checked }}
+                aria-checked={checked}
                 // Button renders a native <button>; without this it defaults to
                 // type="submit" and selecting a segment inside a <Form> submits early.
                 // @ts-expect-error type is a valid HTML attribute on the underlying button

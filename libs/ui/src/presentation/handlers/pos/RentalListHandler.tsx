@@ -6,7 +6,7 @@ import {
 } from '../../../domain';
 import { RentalListScreen, RentalListScreenProps } from '../../views/screens/pos/RentalListScreen';
 import { match, P } from 'ts-pattern';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
 import { useUsecase, useAuthLogout, useRentalList } from '../hooks';
 
@@ -26,7 +26,6 @@ export const RentalListHandler = ({
   const rentalDelete = useUsecase(rentalDeleteUsecase);
   const router = useRouter();
   const toast = useToastController();
-  const debounceTimeoutRef = useRef<NodeJS.Timeout>();
 
   useEffect(() => {
     match(rentalDelete.state)
@@ -41,20 +40,6 @@ export const RentalListHandler = ({
         // noop
       });
   }, [rentalDelete.state, rentalList, toast]);
-
-  const onSearchValueChange = (query: string) => {
-    if (debounceTimeoutRef.current) {
-      clearTimeout(debounceTimeoutRef.current);
-    }
-    debounceTimeoutRef.current = setTimeout(() => {
-      rentalList.dispatch({
-        type: 'CHANGE_PARAMS',
-        query,
-        page: 1,
-        fetchDebounceDelay: 0,
-      });
-    }, 300);
-  };
 
   return (
     <RentalListScreen
@@ -82,7 +67,14 @@ export const RentalListHandler = ({
         .exhaustive()}
       rentals={rentalList.state.rentals}
       searchValue={rentalList.state.query}
-      onSearchValueChange={onSearchValueChange}
+      onSearchValueChange={(query) =>
+        rentalList.dispatch({
+          type: 'CHANGE_PARAMS',
+          query,
+          page: 1,
+          fetchDebounceDelay: 600,
+        })
+      }
       checkoutStatus={rentalList.state.checkoutStatus}
       onCheckoutStatusChange={(checkoutStatus) =>
         rentalList.dispatch({

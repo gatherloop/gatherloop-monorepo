@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RentalCheckoutHandler } from './RentalCheckoutHandler';
 import {
@@ -319,6 +319,26 @@ describe('RentalCheckoutHandler', () => {
       });
 
       expect(screen.getAllByText('In Cart').length).toBe(1);
+    });
+
+    it('should add an exact code match to the cart and clear the search field', async () => {
+      const user = userEvent.setup();
+      render(<RentalCheckoutHandler {...createProps()} />);
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      const searchInput = screen.getByPlaceholderText<HTMLInputElement>(
+        'Search Rental by Code'
+      );
+      await user.type(searchInput, 'RENTAL001');
+
+      await waitFor(
+        () => expect(screen.getAllByText('In Cart').length).toBe(1),
+        { timeout: 2_000 }
+      );
+      expect(searchInput.value).toBe('');
     });
   });
 
