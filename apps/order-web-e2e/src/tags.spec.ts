@@ -1,5 +1,22 @@
 import { test, expect } from './fixtures';
-import * as api from './utils/api';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  Tag,
+  tagCreate,
+  tagDeleteById,
+  tagSetVariants,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 
 const TS = Date.now();
@@ -13,21 +30,21 @@ const TAGGED_VARIANT_PRICE = 22_000;
 const UNTAGGED_VARIANT_PRICE = 15_000;
 
 test.describe.serial('Highlighted tags (order app)', () => {
-  let category: api.Category;
-  let table: api.Table;
-  let product: api.Product;
-  let taggedVariant: api.Variant;
-  let untaggedVariant: api.Variant;
-  let tag: api.Tag;
+  let category: Category;
+  let table: Table;
+  let product: Product;
+  let taggedVariant: Variant;
+  let untaggedVariant: Variant;
+  let tag: Tag;
 
   test.beforeAll(async () => {
-    category = await api.createCategory({
+    category = (await categoryCreate({
       name: CATEGORY_NAME,
       station: 'NONE',
-    });
-    table = await api.createTable({ label: TABLE_LABEL });
+    })).data;
+    table = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
 
-    product = await api.createProduct({
+    product = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME,
       imageUrl: '',
@@ -42,41 +59,41 @@ test.describe.serial('Highlighted tags (order app)', () => {
           ],
         },
       ],
-    });
+    })).data;
     const [untaggedValue, taggedValue] = product.options[0].values;
 
-    untaggedVariant = await api.createVariant({
+    untaggedVariant = (await variantCreate({
       productId: product.id,
       name: UNTAGGED_VARIANT_NAME,
       price: UNTAGGED_VARIANT_PRICE,
       materials: [],
       values: [{ optionValueId: untaggedValue.id }],
-    });
-    taggedVariant = await api.createVariant({
+    })).data;
+    taggedVariant = (await variantCreate({
       productId: product.id,
       name: TAGGED_VARIANT_NAME,
       price: TAGGED_VARIANT_PRICE,
       materials: [],
       values: [{ optionValueId: taggedValue.id }],
-    });
+    })).data;
 
-    tag = await api.createTag({
+    tag = (await tagCreate({
       name: TAG_NAME,
       color: 'green',
       isHighlighted: true,
       sortOrder: 0,
-    });
-    await api.setTagVariants(tag.id, [taggedVariant.id]);
+    })).data;
+    await tagSetVariants(tag.id, { variantIds: [taggedVariant.id] });
   });
 
   test.afterAll(async () => {
     const cleanup = [
-      () => api.deleteTag(tag.id),
-      () => api.deleteVariant(taggedVariant.id),
-      () => api.deleteVariant(untaggedVariant.id),
-      () => api.deleteProduct(product.id),
-      () => api.deleteCategory(category.id),
-      () => api.deleteTable(table.id),
+      () => tagDeleteById(tag.id),
+      () => variantDeleteById(taggedVariant.id),
+      () => variantDeleteById(untaggedVariant.id),
+      () => productDeleteById(product.id),
+      () => categoryDeleteById(category.id),
+      () => tableDeleteById(table.id),
     ];
     for (const step of cleanup) {
       await step().catch(() => {

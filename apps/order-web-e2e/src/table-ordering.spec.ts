@@ -1,10 +1,19 @@
+import { type BrowserContext, type Page } from '@playwright/test';
+import { test as base, expect } from './fixtures';
 import {
-  test as base,
-  expect,
-  type BrowserContext,
-  type Page,
-} from '@playwright/test';
-import * as api from './utils/api';
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 import { formatRupiah } from './utils/format';
 
@@ -44,22 +53,22 @@ const test = base.extend<{ page: Page }, { guestSession: BrowserContext }>({
 });
 
 test.describe.serial('Table Ordering', () => {
-  let category: api.Category;
-  let decoyCategory: api.Category;
-  let product: api.Product;
-  let decoyProduct: api.Product;
-  let variantRegular: api.Variant;
-  let variantLarge: api.Variant;
-  let table: api.Table;
+  let category: Category;
+  let decoyCategory: Category;
+  let product: Product;
+  let decoyProduct: Product;
+  let variantRegular: Variant;
+  let variantLarge: Variant;
+  let table: Table;
 
   test.beforeAll(async () => {
-    category = await api.createCategory({ name: CATEGORY_NAME, station: 'NONE' });
-    decoyCategory = await api.createCategory({
+    category = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
+    decoyCategory = (await categoryCreate({
       name: DECOY_CATEGORY_NAME,
       station: 'NONE',
-    });
+    })).data;
 
-    product = await api.createProduct({
+    product = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME,
       description: 'Kopi susu dingin dengan es batu',
@@ -67,44 +76,44 @@ test.describe.serial('Table Ordering', () => {
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }, { name: 'Besar' }] }],
-    });
-    decoyProduct = await api.createProduct({
+    })).data;
+    decoyProduct = (await productCreate({
       categoryId: decoyCategory.id,
       name: DECOY_PRODUCT_NAME,
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }] }],
-    });
+    })).data;
 
     const [regularValue, largeValue] = product.options[0].values;
-    variantRegular = await api.createVariant({
+    variantRegular = (await variantCreate({
       productId: product.id,
       name: 'Reguler',
       price: REGULAR_PRICE,
       materials: [],
       values: [{ optionValueId: regularValue.id }],
-    });
-    variantLarge = await api.createVariant({
+    })).data;
+    variantLarge = (await variantCreate({
       productId: product.id,
       name: 'Besar',
       price: LARGE_PRICE,
       materials: [],
       values: [{ optionValueId: largeValue.id }],
-    });
+    })).data;
 
-    table = await api.createTable({ label: TABLE_LABEL });
+    table = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
   });
 
   test.afterAll(async () => {
     const cleanup = [
-      () => api.deleteVariant(variantRegular.id),
-      () => api.deleteVariant(variantLarge.id),
-      () => api.deleteProduct(product.id),
-      () => api.deleteProduct(decoyProduct.id),
-      () => api.deleteCategory(category.id),
-      () => api.deleteCategory(decoyCategory.id),
-      () => api.deleteTable(table.id),
+      () => variantDeleteById(variantRegular.id),
+      () => variantDeleteById(variantLarge.id),
+      () => productDeleteById(product.id),
+      () => productDeleteById(decoyProduct.id),
+      () => categoryDeleteById(category.id),
+      () => categoryDeleteById(decoyCategory.id),
+      () => tableDeleteById(table.id),
     ];
     for (const step of cleanup) {
       await step().catch(() => {
