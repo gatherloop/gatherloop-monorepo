@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 import * as api from './utils/api';
 import * as sel from './utils/selectors';
+import {
+  isWhatsappNumberConfigured,
+  whatsappNumberMissingReason,
+} from './utils/whatsappNumber';
 import { formatRupiah } from './utils/format';
 
 const TS = Date.now();
@@ -11,6 +15,7 @@ const CUSTOMER_NAME = `E2E Cod Tamu ${TS}`;
 const PRICE = 32000;
 
 test.describe.serial('Cash on Delivery (COD) Checkout', () => {
+  test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
   let category: api.Category;
   let product: api.Product;
   let variant: api.Variant;
@@ -65,17 +70,17 @@ test.describe.serial('Cash on Delivery (COD) Checkout', () => {
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
 
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartScreen.checkoutButton(page).click();
 
     await expect(sel.cartScreen.nameInput(page)).toBeVisible();
     await sel.cartScreen.fillCustomerDetails(page, CUSTOMER_NAME);
     await sel.cartScreen.codMethodButton(page).click();
 
     // Camera capture (FR-7): requesting → live → shutter → preview → accept.
-    await expect(sel.cartScreen.codPhotoMissingButton(page)).toBeDisabled();
+    await sel.cartScreen.takeVerificationPhotoButton(page).click();
     await expect(sel.cameraCapture.shutterButton(page)).toBeEnabled({
       timeout: 10_000,
     });
@@ -87,7 +92,7 @@ test.describe.serial('Cash on Delivery (COD) Checkout', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitCodButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     expect(payment.method).toBe('cod');

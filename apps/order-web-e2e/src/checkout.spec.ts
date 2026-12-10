@@ -1,8 +1,13 @@
 import { test, expect } from '@playwright/test';
 import * as api from './utils/api';
+import { getOrderPaymentWalletId } from './utils/orderPaymentWallet';
 import * as sel from './utils/selectors';
+import {
+  isWhatsappNumberConfigured,
+  whatsappNumberMissingReason,
+} from './utils/whatsappNumber';
 import { formatRupiah } from './utils/format';
-import { markPaid } from './utils/dokuStub';
+import { isDokuStubConfigured, markPaid } from './utils/dokuStub';
 
 const TS = Date.now();
 const CATEGORY_NAME = `E2E Checkout Kategori ${TS}`;
@@ -36,7 +41,7 @@ test.describe.serial('QRIS Checkout', () => {
       values: [{ optionValueId: product.options[0].values[0].id }],
     });
     table = await api.createTable({ label: TABLE_LABEL });
-    wallet = await api.getWallet(Number(process.env['ORDER_PAYMENT_WALLET_ID']));
+    wallet = await api.getWallet(getOrderPaymentWalletId());
   });
 
   test.afterAll(async () => {
@@ -56,16 +61,22 @@ test.describe.serial('QRIS Checkout', () => {
   test('a guest builds a cart, pays with QRIS and lands on the prepared-order screen, in one navigation', async ({
     page,
   }) => {
+    test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
+    test.skip(
+      !isDokuStubConfigured,
+      'Needs DOKU_STUB_URL: the payment is marked paid through apps/api/cmd/dokustub'
+    );
     const balanceBeforePayment = wallet.balance;
 
     await page.goto(`t/${table.code}`);
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
 
-    const payButton = sel.cartScreen.checkoutButton(page, formatRupiah(PRICE));
+    await expect(sel.cartScreen.total(page, formatRupiah(PRICE))).toBeVisible();
+    const payButton = sel.cartScreen.checkoutButton(page);
     await expect(payButton).toBeVisible();
     await payButton.click();
 
@@ -77,7 +88,7 @@ test.describe.serial('QRIS Checkout', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitNameButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     const partnerReferenceNo: string = payment.partnerReferenceNo;
@@ -117,16 +128,17 @@ test.describe.serial('QRIS Checkout', () => {
   test('choosing Bawa pulang at checkout creates a takeaway transaction, keeping its table', async ({
     page,
   }) => {
+    test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
     const customerName = `${CUSTOMER_NAME} Takeaway`;
 
     await page.goto(`t/${table.code}`);
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
 
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(page, customerName);
 
     await expect(sel.cartScreen.dineInButton(page)).toBeVisible();
@@ -137,7 +149,7 @@ test.describe.serial('QRIS Checkout', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitNameButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     const partnerReferenceNo: string = payment.partnerReferenceNo;
@@ -156,16 +168,17 @@ test.describe.serial('QRIS Checkout', () => {
   test('reloading while the QR is on screen keeps showing the QR', async ({
     page,
   }) => {
+    test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
     await page.goto(`t/${table.code}`);
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
 
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(page, CUSTOMER_NAME);
-    await sel.cartScreen.submitNameButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
 
     await expect(sel.orderStatus.saveQrButton(page)).toBeVisible();
     await expect(sel.orderStatus.waitingForPaymentText(page)).toBeVisible();

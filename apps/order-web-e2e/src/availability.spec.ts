@@ -121,7 +121,7 @@ test.describe.serial('Availability (order app)', () => {
     await expect(sel.itemDetail.increaseAmountButton(page)).toBeDisabled();
 
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, CAPPED_PRODUCT_NAME)).toBeVisible();
   });
 
@@ -133,7 +133,7 @@ test.describe.serial('Availability (order app)', () => {
     await sel.menuList.productCard(page, CAPPED_PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, VARIANT_NAME).click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
 
     await expect(
       sel.cartScreen.lineItemName(page, CAPPED_PRODUCT_NAME)
@@ -152,7 +152,7 @@ test.describe.serial('Availability (order app)', () => {
     await sel.menuList.productCard(page, CAPPED_PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, VARIANT_NAME).click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, CAPPED_PRODUCT_NAME)).toBeVisible();
 
     await api.updateAvailability({

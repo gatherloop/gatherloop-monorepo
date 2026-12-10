@@ -2,8 +2,7 @@ import { test, expect } from '@playwright/test';
 import * as api from './utils/api';
 import * as sel from './utils/selectors';
 import * as db from './utils/db';
-import { formatRupiah } from './utils/format';
-import { markPaid } from './utils/dokuStub';
+import { isDokuStubConfigured, markPaid } from './utils/dokuStub';
 
 const TS = Date.now();
 const CATEGORY_NAME = `E2E Whatsapp Kategori ${TS}`;
@@ -20,6 +19,11 @@ const NORMALIZED_WHATSAPP_NUMBER = '6281234567890';
 const PREFILLED_WHATSAPP_NUMBER = '081234567890';
 
 test.describe.serial('WhatsApp order-ready notification', () => {
+  test.skip(
+    !isDokuStubConfigured || !db.isDatabaseConfigured,
+    'Needs DOKU_STUB_URL and DB_*: marks the payment paid via the DOKU stub and reads guest_notifications directly'
+  );
+
   let category: api.Category;
   let product: api.Product;
   let variant: api.Variant;
@@ -72,10 +76,10 @@ test.describe.serial('WhatsApp order-ready notification', () => {
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
 
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(
       page,
       CUSTOMER_NAME,
@@ -87,7 +91,7 @@ test.describe.serial('WhatsApp order-ready notification', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitNameButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     partnerReferenceNo = payment.partnerReferenceNo;
@@ -110,8 +114,8 @@ test.describe.serial('WhatsApp order-ready notification', () => {
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartBar.openCart(page);
+    await sel.cartScreen.checkoutButton(page).click();
 
     await expect(sel.cartScreen.nameInput(page)).toHaveValue(CUSTOMER_NAME);
     await expect(sel.cartScreen.whatsappNumberInput(page)).toHaveValue(

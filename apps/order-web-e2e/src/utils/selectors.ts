@@ -1,10 +1,10 @@
-import { type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { e2eWhatsappNumber } from './whatsappNumber';
 
-export const DEFAULT_E2E_WHATSAPP_NUMBER = '081234567890';
 
 export const tableResolve = {
   tableLabel: (page: Page, label: string) =>
-    page.getByText(label, { exact: true }),
+    page.getByText(`${label} · Lantai `),
   invalidQr: (page: Page) => page.getByText('QR tidak valid'),
   noQr: (page: Page) => page.getByText('Pindai QR di meja Anda'),
 };
@@ -17,8 +17,10 @@ export const menuList = {
     page.getByRole('button', { name, exact: true }),
   soldOutBadge: (page: Page, name: string) =>
     menuList.productCard(page, name).getByText('Habis', { exact: true }),
-  startingPrice: (page: Page, formattedPrice: string) =>
-    page.getByText(`mulai ${formattedPrice}`),
+  startingPrice: (page: Page, productName: string, formattedPrice: string) =>
+    menuList
+      .productCard(page, productName)
+      .getByText(formattedPrice, { exact: true }),
   emptyView: (page: Page) => page.getByText('Menu tidak ditemukan'),
   tagChip: (page: Page, name: string) =>
     page.getByRole('button', { name, exact: true }),
@@ -34,8 +36,7 @@ export const menuList = {
 export const itemDetail = {
   optionValueChip: (page: Page, name: string) =>
     page.getByRole('button', { name, exact: true }),
-  noteInput: (page: Page) =>
-    page.getByPlaceholder('Contoh: less sugar, tanpa es'),
+  noteInput: (page: Page) => page.getByLabel('Catatan'),
   increaseAmountButton: (page: Page) => page.getByLabel('Tambah jumlah'),
   decreaseAmountButton: (page: Page) => page.getByLabel('Kurangi jumlah'),
   remainingQuantityHint: (page: Page, remaining: number) =>
@@ -51,6 +52,11 @@ export const cartBar = {
   // CartBar.tsx renders "Lihat Keranjang · {n} item" — matched by prefix, like addToCartButton below.
   viewCartButton: (page: Page) =>
     page.getByRole('button', { name: /^Lihat Keranjang/ }),
+  // The menu card shares the product name with the cart line, so wait for the route.
+  openCart: async (page: Page) => {
+    await cartBar.viewCartButton(page).click();
+    await expect(page).toHaveURL(/\/cart$/);
+  },
 };
 
 // PendingPaymentBar.tsx (menu footer) and PendingPaymentNotice.tsx (item sheet,
@@ -93,7 +99,7 @@ export const paymentCancelDialog = {
 export const cartScreen = {
   emptyView: (page: Page) => page.getByText('Keranjang kosong'),
   lineItemName: (page: Page, productName: string) =>
-    page.getByText(productName, { exact: true }),
+    page.getByText(productName, { exact: true }).filter({ visible: true }),
   lineItemSoldOutBadge: (page: Page, productName: string) =>
     cartScreen
       .lineItemName(page, productName)
@@ -109,14 +115,15 @@ export const cartScreen = {
     page.getByRole('button', { name: 'Tambah menu lainnya' }),
   clearCartButton: (page: Page) =>
     page.getByRole('button', { name: 'Kosongkan keranjang' }),
-  checkoutButton: (page: Page, formattedTotal: string) =>
-    page.getByRole('button', {
-      name: `Bayar dengan QRIS · ${formattedTotal}`,
-    }),
+  checkoutButton: (page: Page) =>
+    page.getByRole('button', { name: 'Bayar', exact: true }),
   checkoutDisabledText: (page: Page) =>
     page.getByText('Checkout belum tersedia'),
   total: (page: Page, formattedTotal: string) =>
-    page.getByText(formattedTotal, { exact: true }),
+    page
+      .getByText('Total', { exact: true })
+      .locator('xpath=..')
+      .getByText(formattedTotal, { exact: true }),
   // CartLineItem.tsx's own inline AmountStepper — saves immediately, no
   // separate edit sheet needed. Only unambiguous with a single cart line.
   increaseAmountButton: (page: Page) => page.getByLabel('Tambah jumlah'),
@@ -126,13 +133,13 @@ export const cartScreen = {
   fillCustomerDetails: async (
     page: Page,
     name: string,
-    whatsappNumber: string = DEFAULT_E2E_WHATSAPP_NUMBER
+    whatsappNumber: string = e2eWhatsappNumber
   ) => {
     await cartScreen.nameInput(page).fill(name);
     await cartScreen.whatsappNumberInput(page).fill(whatsappNumber);
   },
-  submitNameButton: (page: Page) =>
-    page.getByRole('button', { name: 'Lanjutkan ke pembayaran' }),
+  submitButton: (page: Page) =>
+    page.getByRole('button', { name: 'Lanjutkan Pembayaran' }),
   cancelNameButton: (page: Page) => page.getByRole('button', { name: 'Batal' }),
   // CustomerDetailsSheet.tsx's layer-2 rejection copy
   // (docs/prd-order-whatsapp-number-validation.md FR-6).
@@ -143,16 +150,12 @@ export const cartScreen = {
 
   cashMethodButton: (page: Page) =>
     page.getByLabel('Bayar dengan Cash di Kasir'),
-  submitCashButton: (page: Page) =>
-    page.getByRole('button', { name: 'Pesan & bayar di kasir' }),
 
   // CustomerDetailsSheet.tsx's `cod` methodOptions entry — selected by its
   // accessibilityLabel, since the visible label is shared with `cash`.
   codMethodButton: (page: Page) => page.getByLabel('Bayar dengan COD'),
-  submitCodButton: (page: Page) =>
-    page.getByRole('button', { name: 'Pesan dengan COD' }),
-  codPhotoMissingButton: (page: Page) =>
-    page.getByRole('button', { name: 'Ambil foto dulu' }),
+  takeVerificationPhotoButton: (page: Page) =>
+    page.getByRole('button', { name: 'Ambil foto verifikasi' }),
 
   dineInButton: (page: Page) => page.getByLabel('Makan di sini'),
   takeawayButton: (page: Page) => page.getByLabel('Bawa pulang'),
@@ -169,6 +172,9 @@ export const cameraCapture = {
 };
 
 export const cartItemEdit = {
+  increaseAmountButton: (page: Page) =>
+    page.locator('form').getByLabel('Tambah jumlah'),
+  noteInput: (page: Page) => page.locator('form').getByLabel('Catatan'),
   saveButton: (page: Page) => page.getByRole('button', { name: 'Simpan' }),
 };
 

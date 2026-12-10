@@ -1,7 +1,14 @@
 import { test, expect } from '@playwright/test';
 import * as api from './utils/api';
 import * as sel from './utils/selectors';
-import { formatRupiah } from './utils/format';
+import {
+  isWhatsappNumberConfigured,
+  whatsappNumberMissingReason,
+} from './utils/whatsappNumber';
+import {
+  cashPaymentDisabledReason,
+  isCashPaymentEnabled,
+} from './utils/paymentMethods';
 
 const TS = Date.now();
 const CATEGORY_NAME = `E2E Cash Expiry Kategori ${TS}`;
@@ -11,6 +18,9 @@ const CUSTOMER_NAME = `E2E Cash Expiry Tamu ${TS}`;
 const PRICE = 17000;
 
 test.describe.serial('Cash Payment Expiry', () => {
+  test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
+  test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
+
   let category: api.Category;
   let product: api.Product;
   let variant: api.Variant;
@@ -59,10 +69,10 @@ test.describe.serial('Cash Payment Expiry', () => {
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
 
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(page, CUSTOMER_NAME);
     await sel.cartScreen.cashMethodButton(page).click();
 
@@ -71,7 +81,7 @@ test.describe.serial('Cash Payment Expiry', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitCashButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     const partnerReferenceNo: string = payment.partnerReferenceNo;

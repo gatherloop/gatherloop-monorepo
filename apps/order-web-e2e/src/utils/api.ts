@@ -1,8 +1,8 @@
 import { APIRequestContext, request as playwrightRequest } from '@playwright/test';
+import { orderWebBaseUrl } from './baseUrl';
+import { getE2ECredentials } from './credentials';
 
-const API_BASE_URL = process.env['API_BASE_URL'] || 'http://127.0.0.1:8080';
-const E2E_USERNAME = process.env['E2E_USERNAME'] ?? 'mnindrazaka';
-const E2E_PASSWORD = process.env['E2E_PASSWORD'] ?? '((mnindrazaka))';
+const API_BASE_URL = `${orderWebBaseUrl.replace(/\/$/, '')}/api/`;
 
 let contextPromise: Promise<APIRequestContext> | null = null;
 
@@ -12,8 +12,8 @@ async function getContext(): Promise<APIRequestContext> {
       const anonymous = await playwrightRequest.newContext({
         baseURL: API_BASE_URL,
       });
-      const response = await anonymous.post('/auth/login', {
-        data: { username: E2E_USERNAME, password: E2E_PASSWORD },
+      const response = await anonymous.post('auth/login', {
+        data: getE2ECredentials(),
       });
       if (!response.ok()) {
         throw new Error(
@@ -96,11 +96,11 @@ export async function createCategory(data: {
   name: string;
   station: 'KITCHEN' | 'BAR' | 'NONE';
 }): Promise<Category> {
-  return apiPost<Category>('/categories', data);
+  return apiPost<Category>('categories', data);
 }
 
 export async function deleteCategory(id: number): Promise<void> {
-  return apiDelete(`/categories/${id}`);
+  return apiDelete(`categories/${id}`);
 }
 
 export interface OptionValue {
@@ -140,11 +140,11 @@ export interface CreateProductInput {
 }
 
 export async function createProduct(data: CreateProductInput): Promise<Product> {
-  return apiPost<Product>('/products', data);
+  return apiPost<Product>('products', data);
 }
 
 export async function deleteProduct(id: number): Promise<void> {
-  return apiDelete(`/products/${id}`);
+  return apiDelete(`products/${id}`);
 }
 
 export interface Variant {
@@ -164,11 +164,11 @@ export interface CreateVariantInput {
 }
 
 export async function createVariant(data: CreateVariantInput): Promise<Variant> {
-  return apiPost<Variant>('/variants', data);
+  return apiPost<Variant>('variants', data);
 }
 
 export async function deleteVariant(id: number): Promise<void> {
-  return apiDelete(`/variants/${id}`);
+  return apiDelete(`variants/${id}`);
 }
 
 export interface Wallet {
@@ -182,7 +182,7 @@ export interface Wallet {
 }
 
 export async function getWallet(id: number): Promise<Wallet> {
-  return apiGet<Wallet>(`/wallets/${id}`);
+  return apiGet<Wallet>(`wallets/${id}`);
 }
 
 export interface Table {
@@ -197,11 +197,11 @@ export async function createTable(data: {
   label: string;
   floorNumber?: number;
 }): Promise<Table> {
-  return apiPost<Table>('/tables', { floorNumber: 1, ...data });
+  return apiPost<Table>('tables', { floorNumber: 1, ...data });
 }
 
 export async function deleteTable(id: number): Promise<void> {
-  return apiDelete(`/tables/${id}`);
+  return apiDelete(`tables/${id}`);
 }
 
 export interface Transaction {
@@ -214,12 +214,12 @@ export interface Transaction {
 export async function findTransactionsByQuery(
   query: string
 ): Promise<Transaction[]> {
-  return apiGet<Transaction[]>(`/transactions?query=${encodeURIComponent(query)}`);
+  return apiGet<Transaction[]>(`transactions?query=${encodeURIComponent(query)}`);
 }
 
 export async function completeTransaction(id: number): Promise<void> {
   const context = await getContext();
-  const response = await context.put(`/transactions/${id}/complete`);
+  const response = await context.put(`transactions/${id}/complete`);
   if (!response.ok()) {
     throw new Error(
       `PUT /transactions/${id}/complete failed: ${response.status()} ${await response.text()}`
@@ -229,7 +229,7 @@ export async function completeTransaction(id: number): Promise<void> {
 
 export async function uncompleteTransaction(id: number): Promise<void> {
   const context = await getContext();
-  const response = await context.put(`/transactions/${id}/uncomplete`);
+  const response = await context.put(`transactions/${id}/uncomplete`);
   if (!response.ok()) {
     throw new Error(
       `PUT /transactions/${id}/uncomplete failed: ${response.status()} ${await response.text()}`
@@ -242,7 +242,7 @@ export async function payTransaction(
   walletId: number,
   paidAmount: number
 ): Promise<void> {
-  await apiPut(`/transactions/${id}/pay`, { walletId, paidAmount });
+  await apiPut(`transactions/${id}/pay`, { walletId, paidAmount });
 }
 
 // Staff-only COD verification (docs/prd-order-cod-payment.md FR-4) — the
@@ -250,7 +250,7 @@ export async function payTransaction(
 // barista's POS action.
 export async function approveTransactionVerification(id: number): Promise<void> {
   const context = await getContext();
-  const response = await context.put(`/transactions/${id}/verification/approve`);
+  const response = await context.put(`transactions/${id}/verification/approve`);
   if (!response.ok()) {
     throw new Error(
       `PUT /transactions/${id}/verification/approve failed: ${response.status()} ${await response.text()}`
@@ -260,7 +260,7 @@ export async function approveTransactionVerification(id: number): Promise<void> 
 
 export async function rejectTransactionVerification(id: number): Promise<void> {
   const context = await getContext();
-  const response = await context.put(`/transactions/${id}/verification/reject`);
+  const response = await context.put(`transactions/${id}/verification/reject`);
   if (!response.ok()) {
     throw new Error(
       `PUT /transactions/${id}/verification/reject failed: ${response.status()} ${await response.text()}`
@@ -277,7 +277,7 @@ export async function payTransactionRaw(
   paidAmount: number
 ): Promise<number> {
   const context = await getContext();
-  const response = await context.put(`/transactions/${id}/pay`, {
+  const response = await context.put(`transactions/${id}/pay`, {
     data: { walletId, paidAmount },
   });
   return response.status();
@@ -299,7 +299,7 @@ export interface UpdateAvailabilityInput {
 export async function updateAvailability(
   data: UpdateAvailabilityInput
 ): Promise<void> {
-  await apiPut('/availability', data);
+  await apiPut('availability', data);
 }
 
 export type TagColor =
@@ -329,16 +329,16 @@ export interface CreateTagInput {
 }
 
 export async function createTag(data: CreateTagInput): Promise<Tag> {
-  return apiPost<Tag>('/tags', data);
+  return apiPost<Tag>('tags', data);
 }
 
 export async function deleteTag(id: number): Promise<void> {
-  return apiDelete(`/tags/${id}`);
+  return apiDelete(`tags/${id}`);
 }
 
 export async function setTagVariants(
   tagId: number,
   variantIds: number[]
 ): Promise<void> {
-  await apiPut(`/tags/${tagId}/variants`, { variantIds });
+  await apiPut(`tags/${tagId}/variants`, { variantIds });
 }

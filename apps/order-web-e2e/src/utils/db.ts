@@ -10,6 +10,8 @@ const execFileAsync = promisify(execFile);
 // HTTP path to it. This shells out to the mysql CLI against the same
 // database apps/api writes to, the same way pos-web-e2e's utils/db.ts
 // queries kds_notifications.
+export const isDatabaseConfigured = Boolean(process.env['DB_NAME']);
+
 async function runMysql(sql: string): Promise<string[][]> {
   const host = process.env['DB_HOST'] ?? '127.0.0.1';
   const port = process.env['DB_PORT'] ?? '3306';

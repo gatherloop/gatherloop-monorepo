@@ -1,8 +1,17 @@
 import { test, expect, Page } from '@playwright/test';
 import * as api from './utils/api';
+import { getOrderPaymentWalletId } from './utils/orderPaymentWallet';
 import * as sel from './utils/selectors';
+import {
+  isWhatsappNumberConfigured,
+  whatsappNumberMissingReason,
+} from './utils/whatsappNumber';
+import {
+  cashPaymentDisabledReason,
+  isCashPaymentEnabled,
+} from './utils/paymentMethods';
 import { formatRupiah } from './utils/format';
-import { markPaid } from './utils/dokuStub';
+import { isDokuStubConfigured, markPaid } from './utils/dokuStub';
 
 const TS = Date.now();
 const CATEGORY_NAME = `E2E Cancel Kategori ${TS}`;
@@ -14,6 +23,7 @@ const PRICE = 21000;
 const PRICE_2 = 16000;
 
 test.describe.serial('Payment Cancellation', () => {
+  test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
   let category: api.Category;
   let product: api.Product;
   let variant: api.Variant;
@@ -55,7 +65,7 @@ test.describe.serial('Payment Cancellation', () => {
       values: [{ optionValueId: product2.options[0].values[0].id }],
     });
     table = await api.createTable({ label: TABLE_LABEL });
-    wallet = await api.getWallet(Number(process.env['ORDER_PAYMENT_WALLET_ID']));
+    wallet = await api.getWallet(getOrderPaymentWalletId());
   });
 
   test.afterAll(async () => {
@@ -85,8 +95,8 @@ test.describe.serial('Payment Cancellation', () => {
   };
 
   const checkoutViaQris = async (page: Page, customerName: string) => {
-    await sel.cartBar.viewCartButton(page).click();
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartBar.openCart(page);
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(page, customerName);
 
     const checkoutResponsePromise = page.waitForResponse(
@@ -94,7 +104,7 @@ test.describe.serial('Payment Cancellation', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitNameButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     expect(payment.partnerReferenceNo).toBeTruthy();
@@ -110,8 +120,8 @@ test.describe.serial('Payment Cancellation', () => {
   };
 
   const checkoutViaCash = async (page: Page, customerName: string) => {
-    await sel.cartBar.viewCartButton(page).click();
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartBar.openCart(page);
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(page, customerName);
     await sel.cartScreen.cashMethodButton(page).click();
 
@@ -120,7 +130,7 @@ test.describe.serial('Payment Cancellation', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitCashButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     expect(payment.partnerReferenceNo).toBeTruthy();
@@ -138,6 +148,7 @@ test.describe.serial('Payment Cancellation', () => {
   test('1. a guest cancels a pending QRIS payment, edits the returned cart, and checks out again with cash', async ({
     page,
   }) => {
+    test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
     const customerName = `${CUSTOMER_NAME} S1`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -169,9 +180,9 @@ test.describe.serial('Payment Cancellation', () => {
     // Goal 3: check out again straight away, with a different method. The
     // doubled total on this button proves the edit above actually landed.
     await expect(
-      sel.cartScreen.checkoutButton(page, formatRupiah(PRICE * 2))
+      sel.cartScreen.total(page, formatRupiah(PRICE * 2))
     ).toBeVisible();
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE * 2)).click();
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(page, customerName);
     await sel.cartScreen.cashMethodButton(page).click();
 
@@ -180,7 +191,7 @@ test.describe.serial('Payment Cancellation', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitCashButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const secondCheckoutResponse = await secondCheckoutResponsePromise;
     const { data: secondPayment } = await secondCheckoutResponse.json();
     expect(secondPayment.method).toBe('cash');
@@ -193,6 +204,7 @@ test.describe.serial('Payment Cancellation', () => {
   test('2. Back opens the cancel confirmation for a pending cash payment; dismissing keeps the countdown, confirming returns to the cart', async ({
     page,
   }) => {
+    test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
     const customerName = `${CUSTOMER_NAME} S2`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -232,6 +244,10 @@ test.describe.serial('Payment Cancellation', () => {
   test('3. cancelling a QRIS payment DOKU already paid lands on preparing, not the cart', async ({
     page,
   }) => {
+    test.skip(
+      !isDokuStubConfigured,
+      'Needs DOKU_STUB_URL: the payment is marked paid through apps/api/cmd/dokustub'
+    );
     const customerName = `${CUSTOMER_NAME} S3`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -264,6 +280,7 @@ test.describe.serial('Payment Cancellation', () => {
   });
 
   test('4. a cashier cannot pay a cash order the guest already cancelled', async ({ page }) => {
+    test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
     const customerName = `${CUSTOMER_NAME} S4`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -322,7 +339,7 @@ test.describe.serial('Payment Cancellation', () => {
     // D22: the sheet closes itself once the add completes, no extra navigation.
     await expect(freshPage).toHaveURL(new RegExp(`/t/${table.code}$`));
 
-    await sel.cartBar.viewCartButton(freshPage).click();
+    await sel.cartBar.openCart(freshPage);
     await expect(sel.cartScreen.lineItemName(freshPage, PRODUCT_NAME)).toBeVisible();
     await expect(sel.cartScreen.lineItemName(freshPage, PRODUCT_NAME_2)).toBeVisible();
 
@@ -332,6 +349,7 @@ test.describe.serial('Payment Cancellation', () => {
   test('6. reopening the cart while a cash payment is pending shows a locked banner that returns to the countdown', async ({
     page,
   }) => {
+    test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
     const customerName = `${CUSTOMER_NAME} S6`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -343,7 +361,7 @@ test.describe.serial('Payment Cancellation', () => {
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
     await expect(sel.cartScreen.editButton(page, PRODUCT_NAME)).toBeHidden();
     await expect(
-      sel.cartScreen.checkoutButton(page, formatRupiah(PRICE))
+      sel.cartScreen.checkoutButton(page)
     ).toBeHidden();
     await expect(sel.pendingPayment.noticeText(page)).toBeVisible();
 
