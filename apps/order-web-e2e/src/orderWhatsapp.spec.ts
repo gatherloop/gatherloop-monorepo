@@ -1,5 +1,21 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  transactionCompleteById,
+  transactionList,
+  transactionUncompleteById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
 import * as db from './utils/db';
 import { isDokuStubConfigured, markPaid } from './utils/dokuStub';
@@ -24,32 +40,32 @@ test.describe.serial('WhatsApp order-ready notification', () => {
     'Needs DOKU_STUB_URL and DB_*: marks the payment paid via the DOKU stub and reads guest_notifications directly'
   );
 
-  let category: api.Category;
-  let product: api.Product;
-  let variant: api.Variant;
-  let table: api.Table;
+  let category: Category;
+  let product: Product;
+  let variant: Variant;
+  let table: Table;
   let partnerReferenceNo: string;
   let transactionNumber: number;
   let transactionId: number;
 
   test.beforeAll(async () => {
-    category = await api.createCategory({ name: CATEGORY_NAME, station: 'NONE' });
-    product = await api.createProduct({
+    category = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
+    product = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME,
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }] }],
-    });
-    variant = await api.createVariant({
+    })).data;
+    variant = (await variantCreate({
       productId: product.id,
       name: 'Reguler',
       price: PRICE,
       materials: [],
       values: [{ optionValueId: product.options[0].values[0].id }],
-    });
-    table = await api.createTable({ label: TABLE_LABEL });
+    })).data;
+    table = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
   });
 
   test.afterAll(async () => {
@@ -57,10 +73,10 @@ test.describe.serial('WhatsApp order-ready notification', () => {
     // transactions — same as checkout.spec.ts, it is left behind in the
     // throwaway per-run CI database rather than deleted here.
     const cleanup = [
-      () => api.deleteVariant(variant.id),
-      () => api.deleteProduct(product.id),
-      () => api.deleteCategory(category.id),
-      () => api.deleteTable(table.id),
+      () => variantDeleteById(variant.id),
+      () => productDeleteById(product.id),
+      () => categoryDeleteById(category.id),
+      () => tableDeleteById(table.id),
     ];
     for (const step of cleanup) {
       await step().catch(() => {
@@ -103,7 +119,7 @@ test.describe.serial('WhatsApp order-ready notification', () => {
       timeout: 10_000,
     });
 
-    const [transaction] = await api.findTransactionsByQuery(CUSTOMER_NAME);
+    const [transaction] = (await transactionList({ query: CUSTOMER_NAME })).data;
     expect(transaction).toBeTruthy();
     transactionId = transaction.id;
 
@@ -123,7 +139,7 @@ test.describe.serial('WhatsApp order-ready notification', () => {
     );
     await sel.cartScreen.cancelNameButton(page).click();
 
-    await api.completeTransaction(transactionId);
+    await transactionCompleteById(transactionId);
 
     // guest_notifications.status only settles once TriggerDispatch's
     // goroutine runs — see FR-7 in docs/prd-order-whatsapp-notifications.md.
@@ -148,8 +164,8 @@ test.describe.serial('WhatsApp order-ready notification', () => {
 
     // D6: un-marking and re-marking the same order never enqueues a second
     // message — the UNIQUE(transaction_id) insert is a no-op.
-    await api.uncompleteTransaction(transactionId);
-    await api.completeTransaction(transactionId);
+    await transactionUncompleteById(transactionId);
+    await transactionCompleteById(transactionId);
 
     rows = await db.getGuestNotificationsForTransaction(transactionId);
     expect(rows).toHaveLength(1);

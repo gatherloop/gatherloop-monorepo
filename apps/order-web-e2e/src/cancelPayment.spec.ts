@@ -1,5 +1,23 @@
-import { test, expect, Page } from '@playwright/test';
-import * as api from './utils/api';
+import { type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  transactionList,
+  transactionPayById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+  Wallet,
+  walletFindById,
+} from '@gatherloop-pos/api-contract';
 import { getOrderPaymentWalletId } from './utils/orderPaymentWallet';
 import * as sel from './utils/selectors';
 import {
@@ -24,48 +42,48 @@ const PRICE_2 = 16000;
 
 test.describe.serial('Payment Cancellation', () => {
   test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
-  let category: api.Category;
-  let product: api.Product;
-  let variant: api.Variant;
-  let product2: api.Product;
-  let variant2: api.Variant;
-  let table: api.Table;
-  let wallet: api.Wallet;
+  let category: Category;
+  let product: Product;
+  let variant: Variant;
+  let product2: Product;
+  let variant2: Variant;
+  let table: Table;
+  let wallet: Wallet;
 
   test.beforeAll(async () => {
-    category = await api.createCategory({ name: CATEGORY_NAME, station: 'NONE' });
-    product = await api.createProduct({
+    category = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
+    product = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME,
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }] }],
-    });
-    variant = await api.createVariant({
+    })).data;
+    variant = (await variantCreate({
       productId: product.id,
       name: 'Reguler',
       price: PRICE,
       materials: [],
       values: [{ optionValueId: product.options[0].values[0].id }],
-    });
-    product2 = await api.createProduct({
+    })).data;
+    product2 = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME_2,
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }] }],
-    });
-    variant2 = await api.createVariant({
+    })).data;
+    variant2 = (await variantCreate({
       productId: product2.id,
       name: 'Reguler',
       price: PRICE_2,
       materials: [],
       values: [{ optionValueId: product2.options[0].values[0].id }],
-    });
-    table = await api.createTable({ label: TABLE_LABEL });
-    wallet = await api.getWallet(getOrderPaymentWalletId());
+    })).data;
+    table = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
+    wallet = (await walletFindById(getOrderPaymentWalletId())).data;
   });
 
   test.afterAll(async () => {
@@ -74,12 +92,12 @@ test.describe.serial('Payment Cancellation', () => {
     // DeleteTransactionById, same as checkout.spec.ts, so they're left in the
     // throwaway per-run CI database rather than deleted here.
     const cleanup = [
-      () => api.deleteVariant(variant2.id),
-      () => api.deleteProduct(product2.id),
-      () => api.deleteVariant(variant.id),
-      () => api.deleteProduct(product.id),
-      () => api.deleteCategory(category.id),
-      () => api.deleteTable(table.id),
+      () => variantDeleteById(variant2.id),
+      () => productDeleteById(product2.id),
+      () => variantDeleteById(variant.id),
+      () => productDeleteById(product.id),
+      () => categoryDeleteById(category.id),
+      () => tableDeleteById(table.id),
     ];
     for (const step of cleanup) {
       await step().catch(() => {
@@ -288,7 +306,7 @@ test.describe.serial('Payment Cancellation', () => {
 
     // Captured while the order is still pending — the same "stale POS list"
     // a cashier would already have open before the guest cancels (D8).
-    const [transaction] = await api.findTransactionsByQuery(customerName);
+    const [transaction] = (await transactionList({ query: customerName })).data;
     expect(transaction).toBeTruthy();
 
     await sel.orderStatus.cancelPaymentButton(page).click();
@@ -300,8 +318,9 @@ test.describe.serial('Payment Cancellation', () => {
     await cancelResponsePromise;
     await expect(page).toHaveURL(new RegExp(`/t/${table.code}/cart$`));
 
-    const status = await api.payTransactionRaw(transaction.id, wallet.id, PRICE);
-    expect(status).toBe(400);
+    await expect(
+      transactionPayById(transaction.id, { walletId: wallet.id, paidAmount: PRICE })
+    ).rejects.toThrow(/ failed: 400 /);
   });
 
   test('5. reopening the table after leaving a pending QRIS payment offers "cancel and add" from the item sheet', async ({

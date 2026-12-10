@@ -1,5 +1,22 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  transactionList,
+  transactionPayById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+  Wallet,
+  walletFindById,
+} from '@gatherloop-pos/api-contract';
 import { getOrderPaymentWalletId } from './utils/orderPaymentWallet';
 import * as sel from './utils/selectors';
 import {
@@ -22,31 +39,31 @@ test.describe.serial('Cash Payment Checkout', () => {
   test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
   test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
 
-  let category: api.Category;
-  let product: api.Product;
-  let variant: api.Variant;
-  let table: api.Table;
-  let wallet: api.Wallet;
+  let category: Category;
+  let product: Product;
+  let variant: Variant;
+  let table: Table;
+  let wallet: Wallet;
 
   test.beforeAll(async () => {
-    category = await api.createCategory({ name: CATEGORY_NAME, station: 'NONE' });
-    product = await api.createProduct({
+    category = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
+    product = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME,
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }] }],
-    });
-    variant = await api.createVariant({
+    })).data;
+    variant = (await variantCreate({
       productId: product.id,
       name: 'Reguler',
       price: PRICE,
       materials: [],
       values: [{ optionValueId: product.options[0].values[0].id }],
-    });
-    table = await api.createTable({ label: TABLE_LABEL });
-    wallet = await api.getWallet(getOrderPaymentWalletId());
+    })).data;
+    table = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
+    wallet = (await walletFindById(getOrderPaymentWalletId())).data;
   });
 
   test.afterAll(async () => {
@@ -54,10 +71,10 @@ test.describe.serial('Cash Payment Checkout', () => {
     // rejects paid transactions — same as checkout.spec.ts, it is left behind
     // in the throwaway per-run CI database rather than deleted here.
     const cleanup = [
-      () => api.deleteVariant(variant.id),
-      () => api.deleteProduct(product.id),
-      () => api.deleteCategory(category.id),
-      () => api.deleteTable(table.id),
+      () => variantDeleteById(variant.id),
+      () => productDeleteById(product.id),
+      () => categoryDeleteById(category.id),
+      () => tableDeleteById(table.id),
     ];
     for (const step of cleanup) {
       await step().catch(() => {
@@ -107,9 +124,9 @@ test.describe.serial('Cash Payment Checkout', () => {
     await expect(sel.orderStatus.waitingForCashPaymentText(page)).toBeVisible();
 
     // The cashier's ordinary POS pay flow is the cash gateway (FR-6) — no separate confirm step.
-    const [transaction] = await api.findTransactionsByQuery(CUSTOMER_NAME);
+    const [transaction] = (await transactionList({ query: CUSTOMER_NAME })).data;
     expect(transaction).toBeTruthy();
-    await api.payTransaction(transaction.id, wallet.id, PRICE);
+    await transactionPayById(transaction.id, { walletId: wallet.id, paidAmount: PRICE });
 
     await expect(sel.orderStatus.preparingTitle(page)).toBeVisible({
       timeout: 10_000,
@@ -123,7 +140,7 @@ test.describe.serial('Cash Payment Checkout', () => {
       timeout: 15_000,
     });
 
-    const walletAfterPayment = await api.getWallet(wallet.id);
+    const walletAfterPayment = (await walletFindById(wallet.id)).data;
     expect(walletAfterPayment.balance).toBeGreaterThan(balanceBeforePayment);
   });
 });
