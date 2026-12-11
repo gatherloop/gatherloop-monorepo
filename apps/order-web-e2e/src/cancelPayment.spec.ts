@@ -1,8 +1,35 @@
-import { test, expect, Page } from '@playwright/test';
-import * as api from './utils/api';
+import { type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  transactionList,
+  transactionPayById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+  Wallet,
+  walletFindById,
+} from '@gatherloop-pos/api-contract';
+import { getOrderPaymentWalletId } from './utils/orderPaymentWallet';
 import * as sel from './utils/selectors';
+import {
+  isWhatsappNumberConfigured,
+  whatsappNumberMissingReason,
+} from './utils/whatsappNumber';
+import {
+  cashPaymentDisabledReason,
+  isCashPaymentEnabled,
+} from './utils/paymentMethods';
 import { formatRupiah } from './utils/format';
-import { markPaid } from './utils/dokuStub';
+import { isDokuStubConfigured, markPaid } from './utils/dokuStub';
 
 const TS = Date.now();
 const CATEGORY_NAME = `E2E Cancel Kategori ${TS}`;
@@ -14,48 +41,49 @@ const PRICE = 21000;
 const PRICE_2 = 16000;
 
 test.describe.serial('Payment Cancellation', () => {
-  let category: api.Category;
-  let product: api.Product;
-  let variant: api.Variant;
-  let product2: api.Product;
-  let variant2: api.Variant;
-  let table: api.Table;
-  let wallet: api.Wallet;
+  test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
+  let category: Category;
+  let product: Product;
+  let variant: Variant;
+  let product2: Product;
+  let variant2: Variant;
+  let table: Table;
+  let wallet: Wallet;
 
   test.beforeAll(async () => {
-    category = await api.createCategory({ name: CATEGORY_NAME, station: 'NONE' });
-    product = await api.createProduct({
+    category = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
+    product = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME,
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }] }],
-    });
-    variant = await api.createVariant({
+    })).data;
+    variant = (await variantCreate({
       productId: product.id,
       name: 'Reguler',
       price: PRICE,
       materials: [],
       values: [{ optionValueId: product.options[0].values[0].id }],
-    });
-    product2 = await api.createProduct({
+    })).data;
+    product2 = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME_2,
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }] }],
-    });
-    variant2 = await api.createVariant({
+    })).data;
+    variant2 = (await variantCreate({
       productId: product2.id,
       name: 'Reguler',
       price: PRICE_2,
       materials: [],
       values: [{ optionValueId: product2.options[0].values[0].id }],
-    });
-    table = await api.createTable({ label: TABLE_LABEL });
-    wallet = await api.getWallet(Number(process.env['ORDER_PAYMENT_WALLET_ID']));
+    })).data;
+    table = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
+    wallet = (await walletFindById(getOrderPaymentWalletId())).data;
   });
 
   test.afterAll(async () => {
@@ -64,12 +92,12 @@ test.describe.serial('Payment Cancellation', () => {
     // DeleteTransactionById, same as checkout.spec.ts, so they're left in the
     // throwaway per-run CI database rather than deleted here.
     const cleanup = [
-      () => api.deleteVariant(variant2.id),
-      () => api.deleteProduct(product2.id),
-      () => api.deleteVariant(variant.id),
-      () => api.deleteProduct(product.id),
-      () => api.deleteCategory(category.id),
-      () => api.deleteTable(table.id),
+      () => variantDeleteById(variant2.id),
+      () => productDeleteById(product2.id),
+      () => variantDeleteById(variant.id),
+      () => productDeleteById(product.id),
+      () => categoryDeleteById(category.id),
+      () => tableDeleteById(table.id),
     ];
     for (const step of cleanup) {
       await step().catch(() => {
@@ -85,8 +113,8 @@ test.describe.serial('Payment Cancellation', () => {
   };
 
   const checkoutViaQris = async (page: Page, customerName: string) => {
-    await sel.cartBar.viewCartButton(page).click();
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartBar.openCart(page);
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(page, customerName);
 
     const checkoutResponsePromise = page.waitForResponse(
@@ -94,7 +122,7 @@ test.describe.serial('Payment Cancellation', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitNameButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     expect(payment.partnerReferenceNo).toBeTruthy();
@@ -110,8 +138,8 @@ test.describe.serial('Payment Cancellation', () => {
   };
 
   const checkoutViaCash = async (page: Page, customerName: string) => {
-    await sel.cartBar.viewCartButton(page).click();
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartBar.openCart(page);
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(page, customerName);
     await sel.cartScreen.cashMethodButton(page).click();
 
@@ -120,7 +148,7 @@ test.describe.serial('Payment Cancellation', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitCashButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     expect(payment.partnerReferenceNo).toBeTruthy();
@@ -138,6 +166,7 @@ test.describe.serial('Payment Cancellation', () => {
   test('1. a guest cancels a pending QRIS payment, edits the returned cart, and checks out again with cash', async ({
     page,
   }) => {
+    test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
     const customerName = `${CUSTOMER_NAME} S1`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -169,9 +198,9 @@ test.describe.serial('Payment Cancellation', () => {
     // Goal 3: check out again straight away, with a different method. The
     // doubled total on this button proves the edit above actually landed.
     await expect(
-      sel.cartScreen.checkoutButton(page, formatRupiah(PRICE * 2))
+      sel.cartScreen.total(page, formatRupiah(PRICE * 2))
     ).toBeVisible();
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE * 2)).click();
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(page, customerName);
     await sel.cartScreen.cashMethodButton(page).click();
 
@@ -180,7 +209,7 @@ test.describe.serial('Payment Cancellation', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitCashButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const secondCheckoutResponse = await secondCheckoutResponsePromise;
     const { data: secondPayment } = await secondCheckoutResponse.json();
     expect(secondPayment.method).toBe('cash');
@@ -193,6 +222,7 @@ test.describe.serial('Payment Cancellation', () => {
   test('2. Back opens the cancel confirmation for a pending cash payment; dismissing keeps the countdown, confirming returns to the cart', async ({
     page,
   }) => {
+    test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
     const customerName = `${CUSTOMER_NAME} S2`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -232,6 +262,10 @@ test.describe.serial('Payment Cancellation', () => {
   test('3. cancelling a QRIS payment DOKU already paid lands on preparing, not the cart', async ({
     page,
   }) => {
+    test.skip(
+      !isDokuStubConfigured,
+      'Needs DOKU_STUB_URL: the payment is marked paid through apps/api/cmd/dokustub'
+    );
     const customerName = `${CUSTOMER_NAME} S3`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -264,6 +298,7 @@ test.describe.serial('Payment Cancellation', () => {
   });
 
   test('4. a cashier cannot pay a cash order the guest already cancelled', async ({ page }) => {
+    test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
     const customerName = `${CUSTOMER_NAME} S4`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -271,7 +306,7 @@ test.describe.serial('Payment Cancellation', () => {
 
     // Captured while the order is still pending — the same "stale POS list"
     // a cashier would already have open before the guest cancels (D8).
-    const [transaction] = await api.findTransactionsByQuery(customerName);
+    const [transaction] = (await transactionList({ query: customerName })).data;
     expect(transaction).toBeTruthy();
 
     await sel.orderStatus.cancelPaymentButton(page).click();
@@ -283,8 +318,9 @@ test.describe.serial('Payment Cancellation', () => {
     await cancelResponsePromise;
     await expect(page).toHaveURL(new RegExp(`/t/${table.code}/cart$`));
 
-    const status = await api.payTransactionRaw(transaction.id, wallet.id, PRICE);
-    expect(status).toBe(400);
+    await expect(
+      transactionPayById(transaction.id, { walletId: wallet.id, paidAmount: PRICE })
+    ).rejects.toThrow(/ failed: 400 /);
   });
 
   test('5. reopening the table after leaving a pending QRIS payment offers "cancel and add" from the item sheet', async ({
@@ -322,7 +358,7 @@ test.describe.serial('Payment Cancellation', () => {
     // D22: the sheet closes itself once the add completes, no extra navigation.
     await expect(freshPage).toHaveURL(new RegExp(`/t/${table.code}$`));
 
-    await sel.cartBar.viewCartButton(freshPage).click();
+    await sel.cartBar.openCart(freshPage);
     await expect(sel.cartScreen.lineItemName(freshPage, PRODUCT_NAME)).toBeVisible();
     await expect(sel.cartScreen.lineItemName(freshPage, PRODUCT_NAME_2)).toBeVisible();
 
@@ -332,6 +368,7 @@ test.describe.serial('Payment Cancellation', () => {
   test('6. reopening the cart while a cash payment is pending shows a locked banner that returns to the countdown', async ({
     page,
   }) => {
+    test.skip(!isCashPaymentEnabled, cashPaymentDisabledReason);
     const customerName = `${CUSTOMER_NAME} S6`;
     await page.goto(`t/${table.code}`);
     await addProductToCart(page, PRODUCT_NAME);
@@ -343,7 +380,7 @@ test.describe.serial('Payment Cancellation', () => {
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
     await expect(sel.cartScreen.editButton(page, PRODUCT_NAME)).toBeHidden();
     await expect(
-      sel.cartScreen.checkoutButton(page, formatRupiah(PRICE))
+      sel.cartScreen.checkoutButton(page)
     ).toBeHidden();
     await expect(sel.pendingPayment.noticeText(page)).toBeVisible();
 

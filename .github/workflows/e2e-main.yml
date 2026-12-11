@@ -16,6 +16,7 @@ jobs:
   e2e:
     name: ${{ matrix.project }}
     runs-on: ubuntu-latest
+    environment: staging
     strategy:
       fail-fast: false
       matrix:
@@ -50,6 +51,7 @@ jobs:
       - name: Run ${{ matrix.project }}
         env:
           BASE_URL: ${{ matrix.base_url }}
+          ORDER_PAYMENT_WALLET_ID: ${{ secrets.ORDER_PAYMENT_WALLET_ID }}
         run: npx nx run ${{ matrix.project }}:e2e
 
       - name: Upload Playwright report

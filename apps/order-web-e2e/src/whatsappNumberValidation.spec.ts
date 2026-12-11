@@ -1,10 +1,23 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
-import { formatRupiah } from './utils/format';
 import {
   NOT_REGISTERED_WHATSAPP_NUMBER,
   getValidateCallCount,
+  isFonnteStubConfigured,
 } from './utils/fonnteStub';
 
 const TS = Date.now();
@@ -23,37 +36,42 @@ const NORMALIZED_REGISTERED_WHATSAPP_NUMBER =
   '62' + REGISTERED_WHATSAPP_NUMBER.slice(1);
 
 test.describe.serial('Order-app WhatsApp number validation', () => {
-  let category: api.Category;
-  let product: api.Product;
-  let variant: api.Variant;
-  let table: api.Table;
+  test.skip(
+    !isFonnteStubConfigured,
+    'Needs FONNTE_STUB_URL: asserts on apps/api/cmd/fonntestub call counts'
+  );
+
+  let category: Category;
+  let product: Product;
+  let variant: Variant;
+  let table: Table;
 
   test.beforeAll(async () => {
-    category = await api.createCategory({ name: CATEGORY_NAME, station: 'NONE' });
-    product = await api.createProduct({
+    category = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
+    product = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME,
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }] }],
-    });
-    variant = await api.createVariant({
+    })).data;
+    variant = (await variantCreate({
       productId: product.id,
       name: 'Reguler',
       price: PRICE,
       materials: [],
       values: [{ optionValueId: product.options[0].values[0].id }],
-    });
-    table = await api.createTable({ label: TABLE_LABEL });
+    })).data;
+    table = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
   });
 
   test.afterAll(async () => {
     const cleanup = [
-      () => api.deleteVariant(variant.id),
-      () => api.deleteProduct(product.id),
-      () => api.deleteCategory(category.id),
-      () => api.deleteTable(table.id),
+      () => variantDeleteById(variant.id),
+      () => productDeleteById(product.id),
+      () => categoryDeleteById(category.id),
+      () => tableDeleteById(table.id),
     ];
     for (const step of cleanup) {
       await step().catch(() => {
@@ -69,10 +87,10 @@ test.describe.serial('Order-app WhatsApp number validation', () => {
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
 
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(
       page,
       CUSTOMER_NAME,
@@ -84,7 +102,7 @@ test.describe.serial('Order-app WhatsApp number validation', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitNameButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     expect(checkoutResponse.status()).toBe(400);
 
@@ -107,10 +125,10 @@ test.describe.serial('Order-app WhatsApp number validation', () => {
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
 
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartScreen.checkoutButton(page).click();
     await sel.cartScreen.fillCustomerDetails(
       page,
       CUSTOMER_NAME,
@@ -122,7 +140,7 @@ test.describe.serial('Order-app WhatsApp number validation', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitNameButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const firstCheckoutResponse = await firstCheckoutResponsePromise;
     expect(firstCheckoutResponse.status()).toBe(200);
     await expect(page).toHaveURL(/\/orders\//, { timeout: 5_000 });
@@ -141,12 +159,12 @@ test.describe.serial('Order-app WhatsApp number validation', () => {
     await sel.menuList.productCard(secondPage, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(secondPage, 'Reguler').click();
     await sel.itemDetail.addToCartButton(secondPage).click();
-    await sel.cartBar.viewCartButton(secondPage).click();
+    await sel.cartBar.openCart(secondPage);
     await expect(
       sel.cartScreen.lineItemName(secondPage, PRODUCT_NAME)
     ).toBeVisible();
 
-    await sel.cartScreen.checkoutButton(secondPage, formatRupiah(PRICE)).click();
+    await sel.cartScreen.checkoutButton(secondPage).click();
     await sel.cartScreen.fillCustomerDetails(
       secondPage,
       CUSTOMER_NAME,
@@ -158,7 +176,7 @@ test.describe.serial('Order-app WhatsApp number validation', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitNameButton(secondPage).click();
+    await sel.cartScreen.submitButton(secondPage).click();
     const secondCheckoutResponse = await secondCheckoutResponsePromise;
     expect(secondCheckoutResponse.status()).toBe(200);
     await expect(secondPage).toHaveURL(/\/orders\//, { timeout: 5_000 });

@@ -1,14 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 import { nxE2EPreset } from '@nx/playwright/preset';
-
-const baseURL = process.env['BASE_URL'] || 'http://localhost:3000/';
+import { orderWebBaseUrl } from './src/utils/baseUrl';
 
 export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src' }),
   workers: 1,
-  globalTeardown: './src/global-teardown.ts',
   use: {
-    baseURL,
+    baseURL: orderWebBaseUrl,
     trace: 'on-first-retry',
     navigationTimeout: 15_000,
     actionTimeout: 10_000,

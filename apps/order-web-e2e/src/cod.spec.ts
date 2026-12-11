@@ -1,6 +1,26 @@
-import { test, expect } from '@playwright/test';
-import * as api from './utils/api';
+import { test, expect } from './fixtures';
+import {
+  approveTransactionVerification,
+  Category,
+  categoryCreate,
+  categoryDeleteById,
+  Product,
+  productCreate,
+  productDeleteById,
+  Table,
+  tableCreate,
+  tableDeleteById,
+  transactionCompleteById,
+  transactionList,
+  Variant,
+  variantCreate,
+  variantDeleteById,
+} from '@gatherloop-pos/api-contract';
 import * as sel from './utils/selectors';
+import {
+  isWhatsappNumberConfigured,
+  whatsappNumberMissingReason,
+} from './utils/whatsappNumber';
 import { formatRupiah } from './utils/format';
 
 const TS = Date.now();
@@ -11,29 +31,30 @@ const CUSTOMER_NAME = `E2E Cod Tamu ${TS}`;
 const PRICE = 32000;
 
 test.describe.serial('Cash on Delivery (COD) Checkout', () => {
-  let category: api.Category;
-  let product: api.Product;
-  let variant: api.Variant;
-  let table: api.Table;
+  test.skip(!isWhatsappNumberConfigured, whatsappNumberMissingReason);
+  let category: Category;
+  let product: Product;
+  let variant: Variant;
+  let table: Table;
 
   test.beforeAll(async () => {
-    category = await api.createCategory({ name: CATEGORY_NAME, station: 'NONE' });
-    product = await api.createProduct({
+    category = (await categoryCreate({ name: CATEGORY_NAME, station: 'NONE' })).data;
+    product = (await productCreate({
       categoryId: category.id,
       name: PRODUCT_NAME,
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
       options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }] }],
-    });
-    variant = await api.createVariant({
+    })).data;
+    variant = (await variantCreate({
       productId: product.id,
       name: 'Reguler',
       price: PRICE,
       materials: [],
       values: [{ optionValueId: product.options[0].values[0].id }],
-    });
-    table = await api.createTable({ label: TABLE_LABEL });
+    })).data;
+    table = (await tableCreate({ label: TABLE_LABEL, floorNumber: 1 })).data;
   });
 
   test.afterAll(async () => {
@@ -41,10 +62,10 @@ test.describe.serial('Cash on Delivery (COD) Checkout', () => {
     // pickup after approval — same as the other checkout specs, it is left
     // behind in the throwaway per-run CI database rather than deleted here.
     const cleanup = [
-      () => api.deleteVariant(variant.id),
-      () => api.deleteProduct(product.id),
-      () => api.deleteCategory(category.id),
-      () => api.deleteTable(table.id),
+      () => variantDeleteById(variant.id),
+      () => productDeleteById(product.id),
+      () => categoryDeleteById(category.id),
+      () => tableDeleteById(table.id),
     ];
     for (const step of cleanup) {
       await step().catch(() => {
@@ -65,17 +86,17 @@ test.describe.serial('Cash on Delivery (COD) Checkout', () => {
     await sel.menuList.productCard(page, PRODUCT_NAME).click();
     await sel.itemDetail.optionValueChip(page, 'Reguler').click();
     await sel.itemDetail.addToCartButton(page).click();
-    await sel.cartBar.viewCartButton(page).click();
+    await sel.cartBar.openCart(page);
     await expect(sel.cartScreen.lineItemName(page, PRODUCT_NAME)).toBeVisible();
 
-    await sel.cartScreen.checkoutButton(page, formatRupiah(PRICE)).click();
+    await sel.cartScreen.checkoutButton(page).click();
 
     await expect(sel.cartScreen.nameInput(page)).toBeVisible();
     await sel.cartScreen.fillCustomerDetails(page, CUSTOMER_NAME);
     await sel.cartScreen.codMethodButton(page).click();
 
     // Camera capture (FR-7): requesting → live → shutter → preview → accept.
-    await expect(sel.cartScreen.codPhotoMissingButton(page)).toBeDisabled();
+    await sel.cartScreen.takeVerificationPhotoButton(page).click();
     await expect(sel.cameraCapture.shutterButton(page)).toBeEnabled({
       timeout: 10_000,
     });
@@ -87,7 +108,7 @@ test.describe.serial('Cash on Delivery (COD) Checkout', () => {
         response.url().includes('/carts/current/checkout') &&
         response.request().method() === 'POST'
     );
-    await sel.cartScreen.submitCodButton(page).click();
+    await sel.cartScreen.submitButton(page).click();
     const checkoutResponse = await checkoutResponsePromise;
     const { data: payment } = await checkoutResponse.json();
     expect(payment.method).toBe('cod');
@@ -104,9 +125,9 @@ test.describe.serial('Cash on Delivery (COD) Checkout', () => {
 
     // The barista's POS action, stood in for by a direct API call — the
     // guest's own session cannot call this staff-only route (D14).
-    const [transaction] = await api.findTransactionsByQuery(CUSTOMER_NAME);
+    const [transaction] = (await transactionList({ query: CUSTOMER_NAME })).data;
     expect(transaction).toBeTruthy();
-    await api.approveTransactionVerification(transaction.id);
+    await approveTransactionVerification(transaction.id);
 
     await expect(sel.orderStatus.preparingTitle(page)).toBeVisible({
       timeout: 10_000,
@@ -115,7 +136,7 @@ test.describe.serial('Cash on Delivery (COD) Checkout', () => {
       sel.orderStatus.payAtPickupBanner(page, formatRupiah(PRICE))
     ).toBeVisible();
 
-    await api.completeTransaction(transaction.id);
+    await transactionCompleteById(transaction.id);
 
     await expect(sel.orderStatus.readyTitle(page)).toBeVisible({
       timeout: 20_000,
