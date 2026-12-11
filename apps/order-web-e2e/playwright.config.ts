@@ -5,7 +5,6 @@ import { orderWebBaseUrl } from './src/utils/baseUrl';
 export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src' }),
   workers: 1,
-  globalTeardown: './src/global-teardown.ts',
   use: {
     baseURL: orderWebBaseUrl,
     trace: 'on-first-retry',

@@ -94,8 +94,8 @@ The load-bearing rules that message text carries:
   `npx nx run ui:test` / `npx nx run api:test`, or `npx nx affected -t test lint`. CI itself
   (`.github/workflows/pr-test.yml`) only runs the two path-filtered unit suites; the Playwright
   e2e suites run only when `.github/workflows/e2e-main.yml` is triggered by hand, so an
-  e2e-affecting change is worth running locally — nothing runs it automatically. `pos-web-e2e`
-  targets the staging deployment by default and seeds data only through the generated
+  e2e-affecting change is worth running locally — nothing runs it automatically. Both e2e suites
+  target the staging deployments by default and seed data only through the generated
   `@gatherloop-pos/api-contract` clients (see the `e2e-spec` skill).
 
 ## Git
