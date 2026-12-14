@@ -259,3 +259,125 @@ export const TagOverflow: Story = {
     startingPrice: 8000,
   },
 };
+
+const esKopiSusu = {
+  id: 20,
+  name: 'Es Kopi Susu',
+  description: 'Espresso, susu segar, dan es batu',
+  category,
+  imageUrl: '',
+  saleType: 'purchase' as const,
+  status: 'published' as const,
+  createdAt: '2024-03-20T00:00:00.000Z',
+  isAvailable: true,
+  availabilityTracking: 'none' as const,
+  isSellable: true,
+  tags: [],
+};
+
+const rasaOption = {
+  id: 21,
+  name: 'Rasa',
+  values: [
+    { id: 211, name: 'Original' },
+    { id: 212, name: 'Gula Aren' },
+    { id: 213, name: 'Pandan' },
+  ],
+  showOnMenuCard: true,
+};
+
+const suhuOption = {
+  id: 22,
+  name: 'Suhu',
+  values: [
+    { id: 221, name: 'Dingin' },
+    { id: 222, name: 'Panas' },
+  ],
+  showOnMenuCard: false,
+};
+
+export const WithVisibleOptions: Story = {
+  args: {
+    product: { ...esKopiSusu, options: [rasaOption, suhuOption] },
+    startingPrice: 18000,
+  },
+};
+
+export const TwoVisibleOptions: Story = {
+  args: {
+    product: {
+      ...esKopiSusu,
+      options: [
+        rasaOption,
+        {
+          id: 23,
+          name: 'Ukuran',
+          values: [
+            { id: 231, name: 'Regular' },
+            { id: 232, name: 'Large' },
+          ],
+          showOnMenuCard: true,
+        },
+        suhuOption,
+      ],
+    },
+    startingPrice: 18000,
+  },
+};
+
+export const AllOptionsHidden: Story = {
+  args: {
+    product: {
+      ...esKopiSusu,
+      options: [{ ...rasaOption, showOnMenuCard: false }, suhuOption],
+    },
+    startingPrice: 18000,
+  },
+};
+
+export const ManyValuesOverflow: Story = {
+  args: {
+    product: {
+      ...esKopiSusu,
+      name: 'Soft Cookies',
+      description: 'Cookies lembut, dipanggang setiap pagi',
+      options: [
+        {
+          id: 24,
+          name: 'Rasa',
+          values: [
+            'Original',
+            'Matcha',
+            'Red Velvet',
+            'Double Choco',
+            'Cheese',
+            'Tiramisu',
+            'Biscoff',
+            'Oreo',
+          ].map((name, index) => ({ id: 240 + index, name })),
+          showOnMenuCard: true,
+        },
+      ],
+    },
+    startingPrice: 12000,
+  },
+};
+
+export const VisibleOptionWithSearchMatch: Story = {
+  args: {
+    product: { ...esKopiSusu, options: [rasaOption, suhuOption] },
+    startingPrice: 18000,
+    matchedLabels: ['Gula Aren', 'Panas'],
+  },
+};
+
+export const SoldOutWithOptions: Story = {
+  args: {
+    product: {
+      ...esKopiSusu,
+      isSellable: false,
+      options: [rasaOption, suhuOption],
+    },
+    startingPrice: 18000,
+  },
+};

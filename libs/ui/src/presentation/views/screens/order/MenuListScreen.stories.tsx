@@ -23,7 +23,27 @@ const esKopiSusu = {
   imageUrl: '',
   saleType: 'purchase' as const,
   status: 'published' as const,
-  options: [],
+  options: [
+    {
+      id: 1,
+      name: 'Rasa',
+      values: [
+        { id: 1, name: 'Original' },
+        { id: 2, name: 'Gula Aren' },
+        { id: 3, name: 'Pandan' },
+      ],
+      showOnMenuCard: true,
+    },
+    {
+      id: 2,
+      name: 'Suhu',
+      values: [
+        { id: 4, name: 'Dingin' },
+        { id: 5, name: 'Panas' },
+      ],
+      showOnMenuCard: false,
+    },
+  ],
   createdAt: '2024-03-20T00:00:00.000Z',
   isAvailable: true,
   availabilityTracking: 'none' as const,
