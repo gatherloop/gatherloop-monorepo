@@ -62,9 +62,10 @@ func ToApiProduct(product domain.Product) apiContract.Product {
 		}
 
 		apiOptions = append(apiOptions, apiContract.Option{
-			Id:     option.Id,
-			Name:   option.Name,
-			Values: apiValues,
+			Id:             option.Id,
+			Name:           option.Name,
+			Values:         apiValues,
+			ShowOnMenuCard: option.ShowOnMenuCard,
 		})
 	}
 
@@ -119,9 +120,10 @@ func ToProduct(productRequest apiContract.ProductRequest) domain.Product {
 		}
 
 		options = append(options, domain.Option{
-			Id:     id,
-			Name:   apiOption.Name,
-			Values: values,
+			Id:             id,
+			Name:           apiOption.Name,
+			Values:         values,
+			ShowOnMenuCard: apiOption.GetShowOnMenuCard(),
 		})
 	}
 

@@ -22,10 +22,11 @@ type Product struct {
 }
 
 type Option struct {
-	Id        int64
-	ProductId int64
-	Name      string
-	Values    []OptionValue
+	Id             int64
+	ProductId      int64
+	Name           string
+	Values         []OptionValue
+	ShowOnMenuCard bool
 }
 
 type OptionValue struct {

@@ -3628,6 +3628,7 @@ components:
         - id
         - name
         - values
+        - showOnMenuCard
       properties:
         id:
           type: integer
@@ -3638,6 +3639,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OptionValue'
+        showOnMenuCard:
+          type: boolean
     OptionValue:
       type: object
       required:
@@ -3664,6 +3667,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OptionValueRequest'
+        showOnMenuCard:
+          type: boolean
     OptionValueRequest:
       type: object
       required:

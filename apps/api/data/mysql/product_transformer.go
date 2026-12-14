@@ -63,9 +63,10 @@ func ToOptionDomain(dbOption Option) domain.Option {
 		domainOptionValues = append(domainOptionValues, ToOptionValueDomain(dbOptionValue))
 	}
 	return domain.Option{
-		Id:     dbOption.Id,
-		Name:   dbOption.Name,
-		Values: domainOptionValues,
+		Id:             dbOption.Id,
+		Name:           dbOption.Name,
+		Values:         domainOptionValues,
+		ShowOnMenuCard: dbOption.ShowOnMenuCard,
 	}
 }
 
@@ -91,10 +92,11 @@ func ToOptionDB(domainOption domain.Option) Option {
 		dbOptionValues = append(dbOptionValues, ToOptionValueDB(domainOptionValue))
 	}
 	return Option{
-		Id:        domainOption.Id,
-		ProductId: domainOption.ProductId,
-		Name:      domainOption.Name,
-		Values:    dbOptionValues,
+		Id:             domainOption.Id,
+		ProductId:      domainOption.ProductId,
+		Name:           domainOption.Name,
+		Values:         dbOptionValues,
+		ShowOnMenuCard: domainOption.ShowOnMenuCard,
 	}
 }
 
