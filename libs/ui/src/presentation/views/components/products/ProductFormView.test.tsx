@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ProductForm } from '../../../../domain';
 import {
@@ -33,6 +33,101 @@ const baseProps: ProductFormViewProps = {
 describe('ProductFormView', () => {
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe('menu card visibility', () => {
+    const withOptions = (
+      options: ProductForm['options']
+    ): ProductFormViewProps => ({
+      ...baseProps,
+      defaultValues: { ...defaultValues, options },
+    });
+
+    const flavour = {
+      name: 'Flavour',
+      values: [{ name: 'Original' }, { name: 'Gula Aren' }],
+    };
+    const temperature = {
+      name: 'Temperature',
+      values: [{ name: 'Iced' }, { name: 'Hot' }],
+    };
+
+    it('labels each option switch "Show on menu card"', () => {
+      render(
+        <ProductFormView
+          {...withOptions([
+            { ...flavour, showOnMenuCard: true },
+            { ...temperature, showOnMenuCard: false },
+          ])}
+        />
+      );
+
+      const switches = screen.getAllByRole('switch', {
+        name: 'Show on menu card',
+      });
+      expect(switches.map((s) => s.getAttribute('aria-checked'))).toEqual([
+        'true',
+        'false',
+      ]);
+    });
+
+    it('previews only the options switched on', () => {
+      render(
+        <ProductFormView
+          {...withOptions([
+            { ...flavour, showOnMenuCard: true },
+            { ...temperature, showOnMenuCard: false },
+          ])}
+        />
+      );
+
+      const preview = screen.getByLabelText('Menu card preview');
+      expect(within(preview).getByText('Gula Aren')).toBeTruthy();
+      expect(within(preview).queryByText('Iced')).toBeNull();
+    });
+
+    it('says nothing is shown when every option is switched off', () => {
+      render(
+        <ProductFormView
+          {...withOptions([{ ...flavour, showOnMenuCard: false }])}
+        />
+      );
+
+      expect(
+        screen.getByText(
+          'No options shown on the menu card. Guests see only the product name.'
+        )
+      ).toBeTruthy();
+    });
+
+    it('updates the preview when an option is switched on', async () => {
+      const user = userEvent.setup();
+      render(
+        <ProductFormView
+          {...withOptions([{ ...flavour, showOnMenuCard: false }])}
+        />
+      );
+
+      await user.click(
+        screen.getByRole('switch', { name: 'Show on menu card' })
+      );
+
+      const preview = screen.getByLabelText('Menu card preview');
+      expect(within(preview).getByText('Gula Aren')).toBeTruthy();
+    });
+
+    it('adds new options hidden from the menu card', async () => {
+      const user = userEvent.setup();
+      render(<ProductFormView {...withOptions([])} />);
+
+      await user.click(screen.getByRole('button', { name: 'Create Option' }));
+
+      expect(
+        screen
+          .getByRole('switch', { name: 'Show on menu card' })
+          .getAttribute('aria-checked')
+      ).toBe('false');
+    });
   });
 
   it('renders all three availability tracking options', () => {

@@ -8,6 +8,7 @@ const ukuran = {
     { id: 1, name: 'Regular' },
     { id: 2, name: 'Large' },
   ],
+  showOnMenuCard: false,
 };
 
 const flavor = {
@@ -18,6 +19,7 @@ const flavor = {
     { id: 4, name: 'Banana' },
     { id: 5, name: 'Hazelnut' },
   ],
+  showOnMenuCard: false,
 };
 
 const meta: Meta<typeof OptionValueChipGroup> = {

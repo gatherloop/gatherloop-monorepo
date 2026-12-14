@@ -70,7 +70,7 @@ describe('TransactionItemSelect — variant dialog (PRD FR-6)', () => {
           ...mockProduct,
           options: [
             ...mockProduct.options,
-            { id: 3, name: 'Spice Level', values: [{ id: 6, name: 'Mild' }] },
+            { id: 3, name: 'Spice Level', values: [{ id: 6, name: 'Mild' }], showOnMenuCard: false },
           ],
         }}
       />

@@ -29,6 +29,7 @@ const product: Product = {
         { id: 1, name: 'Regular' },
         { id: 2, name: 'Large' },
       ],
+      showOnMenuCard: false,
     },
   ],
   createdAt: '2024-03-20T00:00:00.000Z',

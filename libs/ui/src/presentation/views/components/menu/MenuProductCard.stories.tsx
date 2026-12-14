@@ -163,6 +163,7 @@ export const WithMatchedLabels: Story = {
             { id: 1, name: 'Earl Grey' },
             { id: 2, name: 'Jasmine' },
           ],
+          showOnMenuCard: false,
         },
       ],
       createdAt: '2024-03-20T00:00:00.000Z',

@@ -35,7 +35,7 @@ function addSingleOptionProduct(repository: MockMenuRepository): {
     imageUrl: '',
     saleType: 'purchase',
     status: 'published',
-    options: [{ id: 2, name: 'Ukuran', values: [{ id: 3, name: 'Regular' }] }],
+    options: [{ id: 2, name: 'Ukuran', values: [{ id: 3, name: 'Regular' }], showOnMenuCard: false }],
     createdAt: '2024-03-20T00:00:00.000Z',
     isAvailable: true,
     availabilityTracking: 'none',

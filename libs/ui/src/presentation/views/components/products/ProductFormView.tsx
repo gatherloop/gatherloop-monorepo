@@ -12,10 +12,12 @@ import {
   FormView,
   FormVariant,
   ConfirmationAlert,
+  Switch,
 } from '../base';
 import {
   Button,
   Card,
+  Label,
   Spinner,
   XStack,
   Paragraph,
@@ -33,6 +35,7 @@ import { Resolver } from 'react-hook-form';
 import { Plus, X } from '@tamagui/lucide-icons';
 import { FlatList } from 'react-native';
 import { VariantListItem } from '../variants';
+import { ProductMenuCardPreview } from './ProductMenuCardPreview';
 
 const availabilityTrackingOptions: {
   label: string;
@@ -228,6 +231,7 @@ export const ProductFormView = (props: ProductFormViewProps) => {
                               fieldArray.append({
                                 name: 'New Option',
                                 values: [],
+                                showOnMenuCard: false,
                               });
                             }}
                           >
@@ -235,80 +239,128 @@ export const ProductFormView = (props: ProductFormViewProps) => {
                           </Button>
                         </XStack>
 
+                        <FieldWatch
+                          control={form.control}
+                          name={['name', 'options']}
+                        >
+                          {([productName, options]) => (
+                            <ProductMenuCardPreview
+                              productName={productName}
+                              options={options}
+                            />
+                          )}
+                        </FieldWatch>
+
                         <XStack gap="$3" flexWrap="wrap">
                           {fieldArray.fields.map((field, index) => (
-                            <Card
+                            <FieldWatch
                               key={field.key}
-                              backgroundColor="$background025"
+                              control={form.control}
+                              name={[`options.${index}.showOnMenuCard`]}
                             >
-                              <Card.Header>
-                                <YStack gap="$3">
-                                  <XStack gap="$3" alignItems="center">
-                                    <InputText name={`options.${index}.name`} />
-                                    <Button
-                                      icon={X}
-                                      theme="red"
-                                      size="$2"
-                                      circular
-                                      onPress={() => fieldArray.remove(index)}
-                                    />
-                                  </XStack>
+                              {([isShownOnMenuCard]) => (
+                                <Card
+                                  backgroundColor="$background025"
+                                  borderWidth={1}
+                                  borderColor={
+                                    isShownOnMenuCard
+                                      ? '$blue7'
+                                      : '$borderColor'
+                                  }
+                                >
+                                  <Card.Header>
+                                    <YStack gap="$3">
+                                      <XStack gap="$3" alignItems="center">
+                                        <InputText
+                                          name={`options.${index}.name`}
+                                        />
+                                        <Button
+                                          icon={X}
+                                          theme="red"
+                                          size="$2"
+                                          circular
+                                          onPress={() =>
+                                            fieldArray.remove(index)
+                                          }
+                                        />
+                                      </XStack>
 
-                                  <FieldArray
-                                    control={form.control}
-                                    name={`options.${index}.values`}
-                                    keyName="key"
-                                  >
-                                    {(optionValueFieldArray) => (
-                                      <YStack gap="$3">
-                                        <XStack
-                                          gap="$3"
-                                          justifyContent="space-between"
-                                          alignItems="center"
+                                      <XStack gap="$2" alignItems="center">
+                                        <Switch
+                                          size="$2"
+                                          backgroundColor={
+                                            isShownOnMenuCard
+                                              ? '$blue9'
+                                              : undefined
+                                          }
+                                          name={`options.${index}.showOnMenuCard`}
+                                          id={`options.${index}.showOnMenuCard`}
+                                        />
+                                        <Label
+                                          size="$3"
+                                          htmlFor={`options.${index}.showOnMenuCard`}
                                         >
-                                          <Paragraph>Values</Paragraph>
+                                          Show on menu card
+                                        </Label>
+                                      </XStack>
 
-                                          <Button
-                                            size="$2"
-                                            icon={Plus}
-                                            onPress={() => {
-                                              optionValueFieldArray.append({
-                                                name: 'New Value',
-                                              });
-                                            }}
-                                          />
-                                        </XStack>
-
-                                        {optionValueFieldArray.fields.map(
-                                          (field, indexValue) => (
+                                      <FieldArray
+                                        control={form.control}
+                                        name={`options.${index}.values`}
+                                        keyName="key"
+                                      >
+                                        {(optionValueFieldArray) => (
+                                          <YStack gap="$3">
                                             <XStack
                                               gap="$3"
+                                              justifyContent="space-between"
                                               alignItems="center"
-                                              key={field.key}
                                             >
-                                              <InputText
-                                                name={`options.${index}.values.${indexValue}.name`}
-                                              />
+                                              <Paragraph>Values</Paragraph>
+
                                               <Button
                                                 size="$2"
-                                                icon={X}
-                                                circular
-                                                theme="red"
-                                                onPress={() =>
-                                                  optionValueFieldArray.remove(
-                                                    indexValue
-                                                  )
-                                                }
+                                                icon={Plus}
+                                                onPress={() => {
+                                                  optionValueFieldArray.append({
+                                                    name: 'New Value',
+                                                  });
+                                                }}
                                               />
                                             </XStack>
-                                          )
+
+                                            {optionValueFieldArray.fields.map(
+                                              (field, indexValue) => (
+                                                <XStack
+                                                  gap="$3"
+                                                  alignItems="center"
+                                                  key={field.key}
+                                                >
+                                                  <InputText
+                                                    name={`options.${index}.values.${indexValue}.name`}
+                                                  />
+                                                  <Button
+                                                    size="$2"
+                                                    icon={X}
+                                                    circular
+                                                    theme="red"
+                                                    onPress={() =>
+                                                      optionValueFieldArray.remove(
+                                                        indexValue
+                                                      )
+                                                    }
+                                                  />
+                                                </XStack>
+                                              )
+                                            )}
+                                          </YStack>
                                         )}
-                                      </YStack>
-                                    )}
-                                  </FieldArray>
-                                </YStack>
-                              </Card.Header>
-                            </Card>
+                                      </FieldArray>
+                                    </YStack>
+                                  </Card.Header>
+                                </Card>
+                              )}
+                            </FieldWatch>
                           ))}
                         </XStack>
                       </YStack>

@@ -22,6 +22,7 @@ const mockProductManyOptions: Product = {
         { id: 103, name: 'Quinoa' },
         { id: 104, name: 'Salad Greens' },
       ],
+      showOnMenuCard: false,
     },
     {
       id: 2,
@@ -32,6 +33,7 @@ const mockProductManyOptions: Product = {
         { id: 203, name: 'Tofu' },
         { id: 204, name: 'Salmon' },
       ],
+      showOnMenuCard: false,
     },
     {
       id: 3,
@@ -42,6 +44,7 @@ const mockProductManyOptions: Product = {
         { id: 303, name: 'Spicy Mayo' },
         { id: 304, name: 'Sesame' },
       ],
+      showOnMenuCard: false,
     },
     {
       id: 4,
@@ -52,6 +55,7 @@ const mockProductManyOptions: Product = {
         { id: 403, name: 'Seaweed' },
         { id: 404, name: 'Sesame Seeds' },
       ],
+      showOnMenuCard: false,
     },
     {
       id: 5,
@@ -61,6 +65,7 @@ const mockProductManyOptions: Product = {
         { id: 502, name: 'Medium' },
         { id: 503, name: 'Hot' },
       ],
+      showOnMenuCard: false,
     },
     {
       id: 6,
@@ -69,6 +74,7 @@ const mockProductManyOptions: Product = {
         { id: 601, name: 'Regular' },
         { id: 602, name: 'Large' },
       ],
+      showOnMenuCard: false,
     },
   ],
 };
