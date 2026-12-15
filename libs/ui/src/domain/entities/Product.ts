@@ -31,6 +31,7 @@ export type Option = {
   id: number;
   name: string;
   values: OptionValue[];
+  showOnMenuCard: boolean;
 };
 
 export type OptionValue = {
@@ -51,6 +52,7 @@ export type ProductForm = {
       id?: number;
       name: string;
     }[];
+    showOnMenuCard: boolean;
   }[];
   saleType: 'purchase' | 'rental';
   status: ProductStatus;

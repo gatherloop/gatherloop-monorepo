@@ -75,7 +75,13 @@ test.describe.serial('Table Ordering', () => {
       imageUrl: '',
       saleType: 'purchase',
       status: 'published',
-      options: [{ name: 'Ukuran', values: [{ name: 'Reguler' }, { name: 'Besar' }] }],
+      options: [
+        {
+          name: 'Ukuran',
+          values: [{ name: 'Reguler' }, { name: 'Besar' }],
+          showOnMenuCard: true,
+        },
+      ],
     })).data;
     decoyProduct = (await productCreate({
       categoryId: decoyCategory.id,
@@ -134,6 +140,22 @@ test.describe.serial('Table Ordering', () => {
     await expect(
       sel.menuList.startingPrice(page, PRODUCT_NAME, formatRupiah(REGULAR_PRICE))
     ).toBeVisible();
+  });
+
+  test('the product card lists the values of options shown on the menu card', async ({
+    page,
+  }) => {
+    await page.goto(`t/${table.code}`);
+
+    const card = sel.menuList.productCard(page, PRODUCT_NAME);
+    await expect(card).toBeVisible();
+    await expect(card.getByText('Ukuran', { exact: true })).toBeVisible();
+    await expect(card.getByText('Reguler', { exact: true })).toBeVisible();
+    await expect(card.getByText('Besar', { exact: true })).toBeVisible();
+
+    const decoyCard = sel.menuList.productCard(page, DECOY_PRODUCT_NAME);
+    await expect(decoyCard).toBeVisible();
+    await expect(decoyCard.getByText('Ukuran', { exact: true })).toBeHidden();
   });
 
   test('searching the menu filters to matching products', async ({ page }) => {

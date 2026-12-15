@@ -137,6 +137,37 @@ describe('ProductUpdateHandler', () => {
       expect(mockRouterPush).toHaveBeenCalledWith('/products');
     });
 
+    it('should submit the menu card visibility toggled on an option', async () => {
+      const updateProductSpy = jest.spyOn(
+        MockProductRepository.prototype,
+        'updateProduct'
+      );
+      const user = userEvent.setup();
+      render(<ProductUpdateHandler {...createProps({ preloaded: true })} />);
+
+      const menuCardSwitch = screen.getByRole('switch', {
+        name: 'Show on menu card',
+      });
+      expect(menuCardSwitch.getAttribute('aria-checked')).toBe('false');
+
+      await user.click(menuCardSwitch);
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(updateProductSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          options: [
+            expect.objectContaining({ name: 'Size', showOnMenuCard: true }),
+          ],
+        }),
+        1
+      );
+      updateProductSpy.mockRestore();
+    });
+
     it('should not navigate when update fails', async () => {
       const user = userEvent.setup();
       const productRepo = new MockProductRepository();

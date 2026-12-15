@@ -128,6 +128,7 @@ export const mockProduct: Product = {
         { id: 1, name: 'Iced' },
         { id: 2, name: 'Hot' },
       ],
+      showOnMenuCard: false,
     },
     {
       id: 2,
@@ -136,6 +137,7 @@ export const mockProduct: Product = {
         { id: 4, name: 'Regular' },
         { id: 5, name: 'Large' },
       ],
+      showOnMenuCard: false,
     },
   ],
   saleType: 'purchase',

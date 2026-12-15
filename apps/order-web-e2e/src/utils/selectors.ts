@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import { e2eWhatsappNumber } from './whatsappNumber';
 
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 
 export const tableResolve = {
   tableLabel: (page: Page, label: string) =>
@@ -14,7 +17,9 @@ export const menuList = {
   categoryChip: (page: Page, name: string) =>
     page.getByRole('button', { name, exact: true }),
   productCard: (page: Page, name: string) =>
-    page.getByRole('button', { name, exact: true }),
+    page.getByRole('button', {
+      name: new RegExp(`^${escapeRegExp(name)}(\\. .+)?$`),
+    }),
   soldOutBadge: (page: Page, name: string) =>
     menuList.productCard(page, name).getByText('Habis', { exact: true }),
   startingPrice: (page: Page, productName: string, formattedPrice: string) =>

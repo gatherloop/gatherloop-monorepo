@@ -67,14 +67,67 @@ export const Populated: Story = {
         {
           name: 'Temperature',
           values: [{ name: 'Iced' }, { name: 'Hot' }],
+          showOnMenuCard: false,
         },
         {
           name: 'Size',
           values: [{ name: 'Regular' }, { name: 'Large' }],
+          showOnMenuCard: false,
         },
       ],
     },
     variants: mockVariants,
+  },
+};
+
+export const OptionsOnMenuCard: Story = {
+  args: {
+    ...Loaded.args,
+    defaultValues: {
+      ...defaultValues,
+      name: 'Es Kopi Susu',
+      imageUrl: 'https://placehold.jp/120x120.png',
+      availabilityTracking: 'variant',
+      options: [
+        {
+          name: 'Flavour',
+          values: [
+            { name: 'Original' },
+            { name: 'Gula Aren' },
+            { name: 'Pandan' },
+            { name: 'Hazelnut' },
+          ],
+          showOnMenuCard: true,
+        },
+        {
+          name: 'Temperature',
+          values: [{ name: 'Iced' }, { name: 'Hot' }],
+          showOnMenuCard: false,
+        },
+      ],
+    },
+  },
+};
+
+export const OptionsAllHiddenFromMenuCard: Story = {
+  args: {
+    ...OptionsOnMenuCard.args,
+    defaultValues: {
+      ...defaultValues,
+      name: 'Es Kopi Susu',
+      options: [
+        {
+          name: 'Flavour',
+          values: [{ name: 'Original' }, { name: 'Gula Aren' }],
+          showOnMenuCard: false,
+        },
+        {
+          name: 'Temperature',
+          values: [{ name: 'Iced' }, { name: 'Hot' }],
+          showOnMenuCard: false,
+        },
+      ],
+    },
   },
 };
 

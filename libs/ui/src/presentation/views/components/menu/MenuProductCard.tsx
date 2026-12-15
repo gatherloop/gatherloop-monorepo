@@ -3,6 +3,12 @@ import { Product } from '../../../../domain/entities/Product';
 import { formatRupiah } from '../../../../utils/currency';
 import { ProductTagBadges } from '../tags/ProductTagBadges';
 import { MenuItemThumbnail } from './MenuItemThumbnail';
+import {
+  MENU_OPTION_SUMMARY_MAX_VALUES,
+  MenuOptionSummary,
+  describeMenuCardOptions,
+  getMenuCardOptions,
+} from './MenuOptionSummary';
 
 export type MenuProductCardProps = {
   product: Product;
@@ -48,6 +54,21 @@ export const MenuProductCard = ({
   onPress,
 }: MenuProductCardProps) => {
   const isSellable = product.isSellable;
+  const menuCardOptions = getMenuCardOptions(product.options);
+  const valueNamesOnCard = new Set(
+    menuCardOptions.flatMap((option) =>
+      option.values
+        .slice(0, MENU_OPTION_SUMMARY_MAX_VALUES)
+        .map((value) => value.name.toLowerCase())
+    )
+  );
+  const matchedLabelsOnCard = (matchedLabels ?? []).filter((label) =>
+    valueNamesOnCard.has(label.toLowerCase())
+  );
+  const matchedLabelsOffCard = (matchedLabels ?? []).filter(
+    (label) => !valueNamesOnCard.has(label.toLowerCase())
+  );
+  const optionsDescription = describeMenuCardOptions(product.options);
 
   return (
     <XStack
@@ -61,7 +82,11 @@ export const MenuProductCard = ({
       onPress={isSellable ? onPress : undefined}
       cursor={isSellable ? 'pointer' : 'not-allowed'}
       accessibilityRole="button"
-      accessibilityLabel={product.name}
+      accessibilityLabel={
+        optionsDescription
+          ? `${product.name}. ${optionsDescription}`
+          : product.name
+      }
       accessibilityState={{ disabled: !isSellable }}
     >
       <MenuItemThumbnail
@@ -80,24 +105,33 @@ export const MenuProductCard = ({
           {!isSellable && <SoldOutBadge />}
         </XStack>
 
+        {product.description ? (
+          <Paragraph
+            size="$2"
+            color="$color10"
+            numberOfLines={menuCardOptions.length > 0 ? 1 : 2}
+          >
+            {product.description}
+          </Paragraph>
+        ) : null}
+
         <ProductTagBadges
           tags={product.tags}
           variantNameById={variantNameById}
         />
 
-        {matchedLabels && matchedLabels.length > 0 && (
+        <MenuOptionSummary
+          options={menuCardOptions}
+          highlightedValueNames={matchedLabelsOnCard}
+        />
+
+        {matchedLabelsOffCard.length > 0 && (
           <XStack gap="$1" flexWrap="wrap">
-            {matchedLabels.map((label) => (
+            {matchedLabelsOffCard.map((label) => (
               <MatchedLabelChip key={label} label={label} />
             ))}
           </XStack>
         )}
-
-        {product.description ? (
-          <Paragraph size="$2" color="$color10" numberOfLines={2}>
-            {product.description}
-          </Paragraph>
-        ) : null}
 
         {startingPrice !== null && <Text>{formatRupiah(startingPrice)}</Text>}
       </YStack>

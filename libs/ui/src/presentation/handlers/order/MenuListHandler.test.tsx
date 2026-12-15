@@ -351,6 +351,82 @@ describe('MenuListHandler', () => {
     expect(screen.queryByText('Nasi Goreng')).toBeNull();
   });
 
+  describe('options on the product card', () => {
+    const buildMenuRepositoryWithCardOptions = () => {
+      const menuRepository = new MockMenuRepository();
+      const [esKopiSusu, ...rest] = menuRepository.products;
+      menuRepository.products = [
+        {
+          ...esKopiSusu,
+          options: [
+            {
+              id: 1,
+              name: 'Ukuran',
+              values: [
+                { id: 1, name: 'Regular' },
+                { id: 2, name: 'Large' },
+              ],
+              showOnMenuCard: false,
+            },
+            {
+              id: 9,
+              name: 'Rasa',
+              values: [
+                { id: 91, name: 'Original' },
+                { id: 92, name: 'Gula Aren' },
+              ],
+              showOnMenuCard: true,
+            },
+          ],
+        },
+        ...rest,
+      ];
+      return menuRepository;
+    };
+
+    it('lists the values of options switched on for the menu card, and not the hidden ones', async () => {
+      renderHandler({ menuRepository: buildMenuRepositoryWithCardOptions() });
+      await settle();
+
+      const card = screen.getByRole('button', {
+        name: 'Es Kopi Susu. Rasa: Original, Gula Aren',
+      });
+      expect(within(card).getByText('Rasa')).toBeTruthy();
+      expect(within(card).getByText('Gula Aren')).toBeTruthy();
+      expect(within(card).queryByText('Ukuran')).toBeNull();
+      expect(within(card).queryByText('Large')).toBeNull();
+    });
+
+    it('shows no options on a card whose options are all switched off', async () => {
+      renderHandler();
+      await settle();
+
+      const card = screen.getByRole('button', { name: 'Es Kopi Susu' });
+      expect(within(card).queryByText('Ukuran')).toBeNull();
+      expect(within(card).queryByText('Regular')).toBeNull();
+    });
+
+    it('highlights a searched value in place instead of repeating it as a separate chip', async () => {
+      const user = userEvent.setup();
+      renderHandler({ menuRepository: buildMenuRepositoryWithCardOptions() });
+      await settle();
+
+      await user.type(
+        screen.getByPlaceholderText('Cari menu atau varian'),
+        'gula'
+      );
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 650));
+      });
+      await settle();
+
+      const card = screen.getByRole('button', {
+        name: 'Es Kopi Susu. Rasa: Original, Gula Aren',
+      });
+      expect(within(card).getAllByText('Gula Aren')).toHaveLength(1);
+    });
+  });
+
   it('shows the cart bar once the cart is non-empty, and navigates to the cart route on press', async () => {
     const user = userEvent.setup();
     const cartRepository = new MockCartRepository();

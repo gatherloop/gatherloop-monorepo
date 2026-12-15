@@ -60,6 +60,7 @@ describe('TransactionItemSelectUsecase', () => {
             id: 10,
             name: 'Size',
             values: [{ id: 10, name: 'One Size' }],
+            showOnMenuCard: false,
           },
         ],
       };

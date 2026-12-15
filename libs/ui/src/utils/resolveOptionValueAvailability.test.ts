@@ -16,6 +16,7 @@ const flavorOption = {
     { id: 2, name: 'Banana' },
     { id: 3, name: 'Hazelnut' },
   ],
+  showOnMenuCard: false,
 };
 
 const esKopiSusu: Product = {

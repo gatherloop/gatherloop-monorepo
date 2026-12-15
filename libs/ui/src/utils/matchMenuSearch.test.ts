@@ -22,6 +22,7 @@ const rasaOption = {
     { id: 1, name: 'Earl Grey' },
     { id: 2, name: 'Jasmine' },
   ],
+  showOnMenuCard: false,
 };
 
 const ukuranOption = {
@@ -31,6 +32,7 @@ const ukuranOption = {
     { id: 3, name: 'Reguler' },
     { id: 4, name: 'Besar' },
   ],
+  showOnMenuCard: false,
 };
 
 const teh: Product = {

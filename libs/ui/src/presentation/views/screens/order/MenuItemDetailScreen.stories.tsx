@@ -31,6 +31,7 @@ const esKopiSusu = {
         { id: 1, name: 'Regular' },
         { id: 2, name: 'Large' },
       ],
+      showOnMenuCard: false,
     },
   ],
   createdAt: '2024-03-20T00:00:00.000Z',
@@ -51,6 +52,7 @@ const esKopiSusuDenganEs = {
         { id: 3, name: 'Normal' },
         { id: 4, name: 'Less Ice' },
       ],
+      showOnMenuCard: false,
     },
   ],
 };
@@ -87,6 +89,7 @@ const softCookies = {
         { id: 5, name: 'Choco' },
         { id: 6, name: 'Red Velvet' },
       ],
+      showOnMenuCard: false,
     },
   ],
   createdAt: '2024-03-22T00:00:00.000Z',
