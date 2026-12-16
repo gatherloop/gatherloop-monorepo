@@ -6,3 +6,7 @@ body,
   overflow: hidden;
   overscroll-behavior: none;
 }
+
+:root {
+  color-scheme: only light;
+}
