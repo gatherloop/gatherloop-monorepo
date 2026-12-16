@@ -106,6 +106,8 @@ export const QrisPaymentView = ({
         <QRCode
           value={qrContent}
           size={QR_SIZE}
+          color="#000000"
+          backgroundColor="#FFFFFF"
           getRef={(ref) => {
             qrRef.current = ref;
           }}
