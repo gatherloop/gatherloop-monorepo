@@ -21,7 +21,8 @@ export type AvailabilityUpdateAction =
   | { type: 'SUBMIT'; values: AvailabilityForm }
   | { type: 'SUBMIT_SUCCESS'; products: AvailabilityProduct[] }
   | { type: 'SUBMIT_ERROR'; errorMessage: string }
-  | { type: 'SUBMIT_CANCEL' };
+  | { type: 'SUBMIT_CANCEL' }
+  | { type: 'SUBMIT_RESET' };
 
 export class AvailabilityUpdateUsecase extends Usecase<
   AvailabilityUpdateState,
@@ -78,6 +79,10 @@ export class AvailabilityUpdateUsecase extends Usecase<
         [{ type: 'submitError' }, { type: 'SUBMIT_CANCEL' }],
         ([state]) => ({ ...state, type: 'loaded' })
       )
+      .with(
+        [{ type: 'submitSuccess' }, { type: 'SUBMIT_RESET' }],
+        ([state]) => ({ ...state, type: 'loaded' })
+      )
       .otherwise(() => state);
   }
 
@@ -94,6 +99,7 @@ export class AvailabilityUpdateUsecase extends Usecase<
             dispatch({ type: 'SUBMIT_ERROR', errorMessage: 'Submit failed' })
           );
       })
+      .with({ type: 'submitSuccess' }, () => dispatch({ type: 'SUBMIT_RESET' }))
       .otherwise(() => {
         // noop
       });

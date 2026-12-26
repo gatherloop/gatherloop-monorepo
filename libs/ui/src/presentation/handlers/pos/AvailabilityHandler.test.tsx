@@ -99,6 +99,37 @@ describe('AvailabilityHandler', () => {
     expect(mockToastShow).toHaveBeenCalledWith('Update Availability Success');
   });
 
+  it('allows a second save after a successful save', async () => {
+    const { props, availabilityRepository } = createProps();
+    const updateSpy = jest.spyOn(availabilityRepository, 'updateAvailability');
+    const user = userEvent.setup();
+
+    render(<AvailabilityHandler {...props} />);
+    await act(async () => {
+      await flushPromises();
+    });
+
+    await user.click(screen.getAllByRole('switch', { name: 'Vanilla' })[0]);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await act(async () => {
+      await flushPromises();
+    });
+
+    await user.click(screen.getAllByRole('switch', { name: 'Choco' })[0]);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await act(async () => {
+      await flushPromises();
+    });
+
+    expect(updateSpy).toHaveBeenCalledTimes(2);
+    expect(updateSpy.mock.calls[1][0].variants).toHaveLength(1);
+    expect(updateSpy.mock.calls[1][0].variants[0]).not.toEqual(
+      updateSpy.mock.calls[0][0].variants[0]
+    );
+    expect(mockToastShow).toHaveBeenCalledTimes(2);
+    expect(mockToastShow).toHaveBeenNthCalledWith(2, 'Update Availability Success');
+  });
+
   it('shows an error toast and message when a save fails', async () => {
     const { props, availabilityRepository } = createProps();
     const user = userEvent.setup();
