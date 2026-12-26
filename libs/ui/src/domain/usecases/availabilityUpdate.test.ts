@@ -8,7 +8,7 @@ import { UsecaseTester, flushPromises } from '../../utils/usecase';
 
 describe('AvailabilityUpdateUsecase', () => {
   describe('success flow', () => {
-    it('should transition loaded -> submitting -> submitSuccess', async () => {
+    it('should transition loaded -> submitting -> submitSuccess -> loaded', async () => {
       const repository = new MockAvailabilityRepository();
       const usecase = new AvailabilityUpdateUsecase(repository);
       const tester = new UsecaseTester<
@@ -30,7 +30,48 @@ describe('AvailabilityUpdateUsecase', () => {
       expect(tester.state.type).toBe('submitting');
 
       await flushPromises();
-      expect(tester.state.type).toBe('submitSuccess');
+      expect(tester.state.type).toBe('loaded');
+      expect(
+        tester.state.products.find((p) => p.productId === 1)?.isAvailable
+      ).toBe(false);
+    });
+
+    it('should accept another submit after a successful one', async () => {
+      const repository = new MockAvailabilityRepository();
+      const usecase = new AvailabilityUpdateUsecase(repository);
+      const tester = new UsecaseTester<
+        AvailabilityUpdateUsecase,
+        AvailabilityUpdateState,
+        AvailabilityUpdateAction,
+        undefined
+      >(usecase);
+
+      tester.dispatch({
+        type: 'SUBMIT',
+        values: {
+          products: [{ productId: 1, isAvailable: false }],
+          variants: [],
+        },
+      });
+      await flushPromises();
+      expect(tester.state.type).toBe('loaded');
+
+      tester.dispatch({
+        type: 'SUBMIT',
+        values: {
+          products: [{ productId: 2, isAvailable: false }],
+          variants: [],
+        },
+      });
+      expect(tester.state.type).toBe('submitting');
+
+      await flushPromises();
+      expect(tester.state.type).toBe('loaded');
+      expect(
+        tester.state.products
+          .filter((p) => p.productId === 1 || p.productId === 2)
+          .map((p) => p.isAvailable)
+      ).toEqual([false, false]);
     });
   });
 

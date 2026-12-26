@@ -59,7 +59,7 @@ export const AvailabilityHandler = ({
   }, [availabilityUpdate.state.type, toast]);
 
   const products =
-    availabilityUpdate.state.type === 'submitSuccess'
+    availabilityUpdate.state.products.length > 0
       ? availabilityUpdate.state.products
       : availabilityList.state.products;
 
