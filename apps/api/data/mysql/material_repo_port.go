@@ -83,10 +83,10 @@ func (repo Repository) GetMaterialsWeeklyUsage(ctx context.Context, ids []int64)
 		Table("materials").
 		Select(`
 			materials.id,
-			SUM(variant_materials.amount * transaction_items.amount) / 2 AS amount
+			SUM(effective_materials.amount * transaction_items.amount) / 2 AS amount
 		`).
-		Joins("JOIN variant_materials ON materials.id = variant_materials.material_id").
-		Joins("JOIN transaction_items ON variant_materials.variant_id = transaction_items.variant_id").
+		Joins("JOIN (?) AS effective_materials ON materials.id = effective_materials.material_id", effectiveVariantMaterialsQuery(db, ids)).
+		Joins("JOIN transaction_items ON effective_materials.variant_id = transaction_items.variant_id").
 		Joins("JOIN transactions ON transaction_items.transaction_id = transactions.id").
 		Where("transactions.created_at BETWEEN ? AND ?", startDate, endDate).
 		Where("materials.id IN ?", ids).
@@ -228,4 +228,20 @@ func replaceSuppliers(db *gorm.DB, materialId int64, payload []domain.MaterialSu
 	return db.Table("material_suppliers").
 		Where("material_id = ? AND deleted_at IS NULL", materialId).
 		Update("deleted_at", now).Error
+}
+
+func effectiveVariantMaterialsQuery(db *gorm.DB, materialIds []int64) *gorm.DB {
+	variantRows := db.Session(&gorm.Session{NewDB: true}).
+		Table("variant_materials").
+		Select("variant_materials.variant_id, variant_materials.material_id, variant_materials.amount").
+		Where("variant_materials.material_id IN ?", materialIds)
+
+	inheritedProductRows := db.Session(&gorm.Session{NewDB: true}).
+		Table("product_materials").
+		Select("variants.id AS variant_id, product_materials.material_id, product_materials.amount").
+		Joins("JOIN variants ON variants.product_id = product_materials.product_id").
+		Where("product_materials.material_id IN ?", materialIds).
+		Where("NOT EXISTS (SELECT 1 FROM variant_materials AS overrides WHERE overrides.variant_id = variants.id AND overrides.material_id = product_materials.material_id)")
+
+	return db.Session(&gorm.Session{NewDB: true}).Raw("? UNION ALL ?", variantRows, inheritedProductRows)
 }

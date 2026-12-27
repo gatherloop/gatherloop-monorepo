@@ -15,6 +15,7 @@ func ToPublicApiProduct(product domain.Product) apiContract.Product {
 func ToPublicApiVariant(variant domain.Variant) apiContract.Variant {
 	apiVariant := ToApiVariant(variant)
 	apiVariant.Materials = []apiContract.VariantMaterial{}
+	apiVariant.EffectiveMaterials = []apiContract.EffectiveMaterial{}
 	apiVariant.PricingTiers = []apiContract.PricingTier{}
 	apiVariant.Recipe = nil
 	apiVariant.Product.Recipe = nil

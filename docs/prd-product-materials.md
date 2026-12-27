@@ -102,14 +102,18 @@ is the variant edit form, which sits behind the product form and shows prices an
 - **D4: The data migration moves only exact consensus.** For each product with at least two live
   variants, a material moves to the product when every live variant has exactly one row for it with
   the same amount. It is then deleted from those variants. Effective materials are therefore
-  identical before and after for every variant, so food cost and weekly usage don't change. A
-  material that some variants lack, or have in different amounts, stays where it is. Single-variant
-  products are left alone.
+  identical before and after for every live variant, so food cost doesn't change. A material that
+  some live variants lack, or have in different amounts, stays where it is. Single-variant products
+  are left alone. Deleted variants don't count towards consensus, so one that lacked a moved
+  material now inherits it. Deleted variants can't be sold, so this only shifts weekly usage for
+  transactions in the last 14 days on variants deleted within that window. Accepted in review.
+  _Alternative rejected:_ requiring deleted variants to agree too. It keeps every total exact,
+  but one deleted variant with an old recipe would block moving that material for its whole product.
   _Alternative rejected:_ moving the most common amount and adding variant overrides for the
   others. It is more aggressive and gives the same totals, but it rewrites rows the operator never
   thought of as shared.
 - **D5: The migration is reversible.** down copies each product material back into every live
-  variant that has no row for that material, then drops `product_materials`. This restores the
+  variant that has no row for that material, then empties `product_materials`. This restores the
   pre-migration effective lists, though not the original row ids.
 - **D6: The move ships in the same phase as the consumers that read product materials (P2).** If
   the move shipped first, food cost and weekly usage would drop for every moved material until the
@@ -121,6 +125,11 @@ is the variant edit form, which sits behind the product form and shows prices an
   learn a new menu item before it is published.
 - **D9: The public API exposes neither materials nor effective materials.** `public_transformer.go`
   already blanks `Variant.materials`. It also blanks `effectiveMaterials` and `Product.materials`.
+- **D10: `effectiveMaterials` has its own `EffectiveMaterial` schema (refines D2).** Its fields are
+  `materialId`, `material`, `amount` and `source`, which is one of `product`, `variant` or `override`.
+  An inherited row has no `variant_materials` id to report, so reusing `VariantMaterial` would mean
+  inventing one. `source` is exactly what the Recipes page tags each row with (FR-7), so the client
+  does not re-derive D1.
 
 ## Phased plan
 

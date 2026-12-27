@@ -57,6 +57,15 @@ func ToApiVariantMaterial(variantMaterial domain.VariantMaterial) apiContract.Va
 	}
 }
 
+func ToApiEffectiveMaterial(effectiveMaterial domain.EffectiveMaterial) apiContract.EffectiveMaterial {
+	return apiContract.EffectiveMaterial{
+		MaterialId: effectiveMaterial.MaterialId,
+		Material:   ToApiMaterial(effectiveMaterial.Material),
+		Amount:     effectiveMaterial.Amount,
+		Source:     string(effectiveMaterial.Source),
+	}
+}
+
 func ToApiPricingTier(tier domain.PricingTier) apiContract.PricingTier {
 	return apiContract.PricingTier{
 		UpToMinutes: tier.UpToMinutes,
@@ -93,25 +102,31 @@ func ToApiVariant(variant domain.Variant) apiContract.Variant {
 		apiTags = append(apiTags, ToApiVariantTag(variantTag))
 	}
 
+	apiEffectiveMaterials := []apiContract.EffectiveMaterial{}
+	for _, effectiveMaterial := range variant.EffectiveMaterials() {
+		apiEffectiveMaterials = append(apiEffectiveMaterials, ToApiEffectiveMaterial(effectiveMaterial))
+	}
+
 	return apiContract.Variant{
-		Id:                variant.Id,
-		Name:              variant.Name,
-		Price:             variant.Price,
-		ProductId:         variant.ProductId,
-		Product:           ToApiProduct(variant.Product),
-		Materials:         apiMaterials,
-		DeletedAt:         variant.DeletedAt,
-		CreatedAt:         variant.CreatedAt,
-		Description:       variant.Description,
-		Recipe:            variant.Recipe,
-		ImageUrl:          variant.ImageUrl,
-		Values:            apiVariantValues,
-		PricingTiers:      apiPricingTiers,
-		Tags:              apiTags,
-		IsAvailable:       variant.IsAvailable,
-		AvailableQuantity: ToApiQuantity(variant.AvailableQuantity),
-		IsSellable:        variant.IsSellable(),
-		SellableQuantity:  ToApiQuantity(variant.SellableQuantity()),
+		Id:                 variant.Id,
+		Name:               variant.Name,
+		Price:              variant.Price,
+		ProductId:          variant.ProductId,
+		Product:            ToApiProduct(variant.Product),
+		Materials:          apiMaterials,
+		EffectiveMaterials: apiEffectiveMaterials,
+		DeletedAt:          variant.DeletedAt,
+		CreatedAt:          variant.CreatedAt,
+		Description:        variant.Description,
+		Recipe:             variant.Recipe,
+		ImageUrl:           variant.ImageUrl,
+		Values:             apiVariantValues,
+		PricingTiers:       apiPricingTiers,
+		Tags:               apiTags,
+		IsAvailable:        variant.IsAvailable,
+		AvailableQuantity:  ToApiQuantity(variant.AvailableQuantity),
+		IsSellable:         variant.IsSellable(),
+		SellableQuantity:   ToApiQuantity(variant.SellableQuantity()),
 	}
 }
 

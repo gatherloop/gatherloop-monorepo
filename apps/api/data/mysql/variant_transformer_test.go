@@ -88,3 +88,20 @@ func TestVariantTransformer_ToVariantDBNeverCarriesTags(t *testing.T) {
 
 	assert.Empty(t, mysql.ToVariantDB(variant).Tags)
 }
+
+func TestVariantTransformer_CarriesProductMaterialsIntoEffectiveMaterials(t *testing.T) {
+	dbVariant := mysql.ToVariantDB(domain.Variant{
+		Product: domain.Product{
+			Materials: []domain.ProductMaterial{{Id: 1, MaterialId: 10, Amount: 18}},
+		},
+		Materials: []domain.VariantMaterial{{Id: 2, MaterialId: 12, Amount: 20}},
+	})
+	dbVariant.Product.Materials = []mysql.ProductMaterial{{Id: 1, MaterialId: 10, Amount: 18}}
+
+	effective := mysql.ToVariantDomain(dbVariant).EffectiveMaterials()
+
+	assert.Len(t, effective, 2)
+	assert.Equal(t, domain.EffectiveMaterialSourceProduct, effective[0].Source)
+	assert.Equal(t, int64(10), effective[0].MaterialId)
+	assert.Equal(t, domain.EffectiveMaterialSourceVariant, effective[1].Source)
+}

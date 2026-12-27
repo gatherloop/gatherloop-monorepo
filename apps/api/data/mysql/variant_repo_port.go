@@ -30,6 +30,8 @@ func (repo Repository) GetVariantList(ctx context.Context, query string, sortBy 
 		Preload("Product.Category").
 		Preload("Materials").
 		Preload("Materials.Material").
+		Preload("Product.Materials").
+		Preload("Product.Materials.Material").
 		Preload("VariantValues").
 		Preload("VariantValues.OptionValue").
 		Preload("PricingTiers", preloadVariantPricingTiers).
@@ -86,6 +88,8 @@ func (repo Repository) GetVariantById(ctx context.Context, id int64) (domain.Var
 		Preload("Product.Options").
 		Preload("Materials").
 		Preload("Materials.Material").
+		Preload("Product.Materials").
+		Preload("Product.Materials.Material").
 		Preload("VariantValues").
 		Preload("VariantValues.OptionValue").
 		Preload("PricingTiers", preloadVariantPricingTiers).
@@ -123,6 +127,8 @@ func (repo Repository) CreateVariant(ctx context.Context, variant domain.Variant
 		Preload("Product.Category").
 		Preload("Materials").
 		Preload("Materials.Material").
+		Preload("Product.Materials").
+		Preload("Product.Materials.Material").
 		Preload("VariantValues").
 		Preload("VariantValues.OptionValue").
 		Preload("PricingTiers", preloadVariantPricingTiers).
@@ -193,6 +199,8 @@ func (repo Repository) UpdateVariantById(ctx context.Context, variant domain.Var
 		Preload("Product.Category").
 		Preload("Materials").
 		Preload("Materials.Material").
+		Preload("Product.Materials").
+		Preload("Product.Materials.Material").
 		Preload("VariantValues").
 		Preload("VariantValues.OptionValue").
 		Preload("PricingTiers", preloadVariantPricingTiers).

@@ -402,15 +402,9 @@ func (service PaymentService) PayTransaction(ctx context.Context, transaction Tr
 		return err
 	}
 
-	variantMaterials := []VariantMaterial{}
-
-	for _, item := range transaction.TransactionItems {
-		variantMaterials = append(variantMaterials, item.Variant.Materials...)
-	}
-
 	var foodCost float32
-	for _, variantMaterial := range variantMaterials {
-		foodCost += variantMaterial.Amount * variantMaterial.Material.Price
+	for _, item := range transaction.TransactionItems {
+		foodCost += item.Variant.FoodCost()
 	}
 
 	totalIncome := transaction.Total - paymentCost - foodCost

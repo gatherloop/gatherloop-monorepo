@@ -3757,6 +3757,7 @@ components:
         - isAvailable
         - isSellable
         - tags
+        - effectiveMaterials
       properties:
         id:
           type: integer
@@ -3784,6 +3785,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/VariantMaterial'
+        effectiveMaterials:
+          type: array
+          readOnly: true
+          items:
+            $ref: '#/components/schemas/EffectiveMaterial'
         deletedAt:
           type: string
           format: date-time
@@ -3876,6 +3882,24 @@ components:
         createdAt:
           type: string
           format: date-time
+    EffectiveMaterial:
+      type: object
+      required:
+        - materialId
+        - material
+        - amount
+        - source
+      properties:
+        materialId:
+          type: integer
+          format: int64
+        material:
+          $ref: '#/components/schemas/Material'
+        amount:
+          type: number
+        source:
+          type: string
+          enum: [product, variant, override]
     VariantMaterialRequest:
       type: object
       required:

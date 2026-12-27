@@ -117,3 +117,43 @@ func TestToPublicApiVariant_HidesProductMaterials(t *testing.T) {
 	assert.NotNil(t, apiVariant.Product.Materials)
 	assert.Empty(t, apiVariant.Product.Materials)
 }
+
+func TestToApiVariant_EffectiveMaterials(t *testing.T) {
+	apiVariant := restapi.ToApiVariant(domain.Variant{
+		Product: domain.Product{
+			Materials: []domain.ProductMaterial{
+				{MaterialId: 10, Material: domain.Material{Id: 10, Name: "Espresso", Unit: "ml"}, Amount: 18},
+				{MaterialId: 11, Material: domain.Material{Id: 11, Name: "Fresh Milk", Unit: "ml"}, Amount: 150},
+			},
+		},
+		Materials: []domain.VariantMaterial{
+			{Id: 5, MaterialId: 11, Material: domain.Material{Id: 11, Name: "Fresh Milk", Unit: "ml"}, Amount: 220},
+			{Id: 6, MaterialId: 12, Material: domain.Material{Id: 12, Name: "Vanilla Syrup", Unit: "ml"}, Amount: 20},
+		},
+	})
+
+	assert.Len(t, apiVariant.Materials, 2)
+	assert.Equal(t, []apiContract.EffectiveMaterial{
+		{MaterialId: 10, Material: restapi.ToApiMaterial(domain.Material{Id: 10, Name: "Espresso", Unit: "ml"}), Amount: 18, Source: "product"},
+		{MaterialId: 11, Material: restapi.ToApiMaterial(domain.Material{Id: 11, Name: "Fresh Milk", Unit: "ml"}), Amount: 220, Source: "override"},
+		{MaterialId: 12, Material: restapi.ToApiMaterial(domain.Material{Id: 12, Name: "Vanilla Syrup", Unit: "ml"}), Amount: 20, Source: "variant"},
+	}, apiVariant.EffectiveMaterials)
+}
+
+func TestToApiVariant_EffectiveMaterialsDefaultToEmptyArray(t *testing.T) {
+	apiVariant := restapi.ToApiVariant(domain.Variant{})
+
+	assert.NotNil(t, apiVariant.EffectiveMaterials)
+	assert.Empty(t, apiVariant.EffectiveMaterials)
+}
+
+func TestToPublicApiVariant_HidesEffectiveMaterials(t *testing.T) {
+	apiVariant := restapi.ToPublicApiVariant(domain.Variant{
+		Product: domain.Product{
+			Materials: []domain.ProductMaterial{{MaterialId: 10, Amount: 18}},
+		},
+	})
+
+	assert.NotNil(t, apiVariant.EffectiveMaterials)
+	assert.Empty(t, apiVariant.EffectiveMaterials)
+}
