@@ -8,6 +8,7 @@ import (
 func ToPublicApiProduct(product domain.Product) apiContract.Product {
 	apiProduct := ToApiProduct(product)
 	apiProduct.Recipe = nil
+	apiProduct.Materials = []apiContract.ProductMaterial{}
 	return apiProduct
 }
 
@@ -17,6 +18,7 @@ func ToPublicApiVariant(variant domain.Variant) apiContract.Variant {
 	apiVariant.PricingTiers = []apiContract.PricingTier{}
 	apiVariant.Recipe = nil
 	apiVariant.Product.Recipe = nil
+	apiVariant.Product.Materials = []apiContract.ProductMaterial{}
 	return apiVariant
 }
 

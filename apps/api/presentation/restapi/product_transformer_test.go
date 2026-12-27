@@ -45,3 +45,75 @@ func TestToPublicApiProduct_KeepsOptionShowOnMenuCard(t *testing.T) {
 
 	assert.True(t, apiProduct.Options[0].ShowOnMenuCard)
 }
+
+func TestToProduct_MaterialsOmittedStaysNil(t *testing.T) {
+	product := restapi.ToProduct(apiContract.ProductRequest{})
+
+	assert.Nil(t, product.Materials)
+}
+
+func TestToProduct_MaterialsEmptyIsNotNil(t *testing.T) {
+	product := restapi.ToProduct(apiContract.ProductRequest{Materials: []apiContract.ProductMaterialRequest{}})
+
+	assert.NotNil(t, product.Materials)
+	assert.Empty(t, product.Materials)
+}
+
+func TestToProduct_MaterialsMapIdMaterialAndAmount(t *testing.T) {
+	existingId := int64(3)
+
+	product := restapi.ToProduct(apiContract.ProductRequest{
+		Materials: []apiContract.ProductMaterialRequest{
+			{Id: &existingId, MaterialId: 10, Amount: 18},
+			{MaterialId: 11, Amount: 150},
+		},
+	})
+
+	assert.Equal(t, []domain.ProductMaterial{
+		{Id: 3, MaterialId: 10, Amount: 18},
+		{Id: 0, MaterialId: 11, Amount: 150},
+	}, product.Materials)
+}
+
+func TestToApiProduct_MaterialsDefaultToEmptyArray(t *testing.T) {
+	apiProduct := restapi.ToApiProduct(domain.Product{})
+
+	assert.NotNil(t, apiProduct.Materials)
+	assert.Empty(t, apiProduct.Materials)
+}
+
+func TestToApiProduct_Materials(t *testing.T) {
+	apiProduct := restapi.ToApiProduct(domain.Product{
+		Id: 1,
+		Materials: []domain.ProductMaterial{
+			{Id: 3, ProductId: 1, MaterialId: 10, Material: domain.Material{Id: 10, Name: "Espresso", Unit: "ml"}, Amount: 18},
+		},
+	})
+
+	assert.Len(t, apiProduct.Materials, 1)
+	assert.Equal(t, int64(3), apiProduct.Materials[0].Id)
+	assert.Equal(t, int64(1), apiProduct.Materials[0].ProductId)
+	assert.Equal(t, int64(10), apiProduct.Materials[0].MaterialId)
+	assert.Equal(t, "Espresso", apiProduct.Materials[0].Material.Name)
+	assert.Equal(t, float32(18), apiProduct.Materials[0].Amount)
+}
+
+func TestToPublicApiProduct_HidesMaterials(t *testing.T) {
+	apiProduct := restapi.ToPublicApiProduct(domain.Product{
+		Materials: []domain.ProductMaterial{{Id: 3, MaterialId: 10, Amount: 18}},
+	})
+
+	assert.NotNil(t, apiProduct.Materials)
+	assert.Empty(t, apiProduct.Materials)
+}
+
+func TestToPublicApiVariant_HidesProductMaterials(t *testing.T) {
+	apiVariant := restapi.ToPublicApiVariant(domain.Variant{
+		Product: domain.Product{
+			Materials: []domain.ProductMaterial{{Id: 3, MaterialId: 10, Amount: 18}},
+		},
+	})
+
+	assert.NotNil(t, apiVariant.Product.Materials)
+	assert.Empty(t, apiVariant.Product.Materials)
+}

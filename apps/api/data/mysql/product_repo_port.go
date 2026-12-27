@@ -18,7 +18,7 @@ func (repo Repository) GetProductList(ctx context.Context, query string, sortBy 
 	db := GetDbFromCtx(ctx, repo.db)
 
 	var products []Product
-	result := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Variants", "deleted_at IS NULL").Preload("Variants.Tags").Preload("Variants.Tags.Tag").Preload("Variants.Product").Where("deleted_at", nil).Order(fmt.Sprintf("%s %s", ToSortByColumn(sortBy), ToOrderColumn(order)))
+	result := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Materials").Preload("Materials.Material").Preload("Variants", "deleted_at IS NULL").Preload("Variants.Tags").Preload("Variants.Tags.Tag").Preload("Variants.Product").Where("deleted_at", nil).Order(fmt.Sprintf("%s %s", ToSortByColumn(sortBy), ToOrderColumn(order)))
 
 	result = applyProductSearchFilter(result, query)
 
@@ -86,7 +86,7 @@ func (repo Repository) GetProductListTotal(ctx context.Context, query string, sa
 func (repo Repository) GetProductById(ctx context.Context, id int64) (domain.Product, *domain.Error) {
 	db := GetDbFromCtx(ctx, repo.db)
 	var product Product
-	result := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Variants").Preload("Variants.Tags").Preload("Variants.Product").Where("id = ?", id).First(&product)
+	result := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Materials").Preload("Materials.Material").Preload("Variants").Preload("Variants.Tags").Preload("Variants.Product").Where("id = ?", id).First(&product)
 	return ToProductDomain(product), ToErrorCtx(ctx, result.Error, "GetProductById")
 }
 
@@ -98,7 +98,7 @@ func (repo Repository) CreateProduct(ctx context.Context, product domain.Product
 	}
 
 	var createdProduct Product
-	fetchResult := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Variants").Preload("Variants.Tags").Preload("Variants.Product").Where("id = ?", payload.Id).First(&createdProduct)
+	fetchResult := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Materials").Preload("Materials.Material").Preload("Variants").Preload("Variants.Tags").Preload("Variants.Product").Where("id = ?", payload.Id).First(&createdProduct)
 	return ToProductDomain(createdProduct), ToErrorCtx(ctx, fetchResult.Error, "CreateProduct")
 }
 
@@ -107,6 +107,13 @@ func (repo Repository) UpdateProductById(ctx context.Context, product domain.Pro
 	product.Id = id
 
 	productPayload := ToProductDB(product)
+
+	if productPayload.Materials != nil {
+		if err := deleteProductMaterialsNotIn(db, id, productPayload.Materials); err != nil {
+			return domain.Product{}, ToErrorCtx(ctx, err, "UpdateProductById")
+		}
+	}
+
 	if result := db.Session(&gorm.Session{FullSaveAssociations: true}).Table("products").Where("id = ?", id).Updates(&productPayload); result.Error != nil {
 		return domain.Product{}, ToErrorCtx(ctx, result.Error, "UpdateProductById")
 	}
@@ -145,7 +152,7 @@ func (repo Repository) UpdateProductById(ctx context.Context, product domain.Pro
 	}
 
 	var updatedProduct Product
-	fetchResult := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Variants").Preload("Variants.Tags").Preload("Variants.Product").Where("id = ?", id).First(&updatedProduct)
+	fetchResult := db.Table("products").Preload("Category").Preload("Options").Preload("Options.Values").Preload("Materials").Preload("Materials.Material").Preload("Variants").Preload("Variants.Tags").Preload("Variants.Product").Where("id = ?", id).First(&updatedProduct)
 	return ToProductDomain(updatedProduct), ToErrorCtx(ctx, fetchResult.Error, "UpdateProductById")
 }
 
@@ -214,4 +221,19 @@ func tokenizeSearchQuery(query string) []string {
 	}
 
 	return tokens
+}
+
+func deleteProductMaterialsNotIn(db *gorm.DB, productId int64, materialsToKeep []ProductMaterial) error {
+	idsToKeep := []int64{}
+	for _, productMaterial := range materialsToKeep {
+		if productMaterial.Id > 0 {
+			idsToKeep = append(idsToKeep, productMaterial.Id)
+		}
+	}
+
+	query := db.Table("product_materials").Where("product_id = ?", productId)
+	if len(idsToKeep) > 0 {
+		query = query.Where("id NOT IN ?", idsToKeep)
+	}
+	return query.Delete(&ProductMaterial{}).Error
 }
