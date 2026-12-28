@@ -1,9 +1,13 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, CategoryCreateUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  CategoryCreateUsecase,
+  ProfileFindUsecase,
+} from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   CategoryCreateScreen,
   CategoryCreateScreenProps,
@@ -11,14 +15,17 @@ import {
 
 export type CategoryCreateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   categoryCreateUsecase: CategoryCreateUsecase;
 };
 
 export const CategoryCreateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   categoryCreateUsecase,
 }: CategoryCreateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const categoryCreate = useUsecase(categoryCreateUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -35,6 +42,7 @@ export const CategoryCreateHandler = ({
   return (
     <CategoryCreateScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       defaultValues={categoryCreate.state.values}
       isSubmitDisabled={
         categoryCreate.state.type === 'submitting' ||

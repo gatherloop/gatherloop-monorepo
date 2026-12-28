@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TableCreateHandler } from './TableCreateHandler';
-import { MockAuthRepository, MockTableRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, TableCreateUsecase } from '../../../domain';
+import { MockAuthRepository, MockTableRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, TableCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -21,6 +21,7 @@ const createProps = (options: { shouldFail?: boolean } = {}) => {
   if (options.shouldFail) tableRepo.setShouldFail(true);
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     tableCreateUsecase: new TableCreateUsecase(tableRepo),
   };
 };

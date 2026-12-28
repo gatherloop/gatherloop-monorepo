@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CategoryUpdateHandler } from './CategoryUpdateHandler';
-import { MockAuthRepository, MockCategoryRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, CategoryUpdateUsecase } from '../../../domain';
+import { MockAuthRepository, MockCategoryRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, CategoryUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -31,6 +31,7 @@ const createProps = (options: {
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     categoryUpdateUsecase: new CategoryUpdateUsecase(categoryRepo, {
       categoryId,
       category: preloadedCategory,
@@ -132,6 +133,7 @@ describe('CategoryUpdateHandler', () => {
       render(
         <CategoryUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           categoryUpdateUsecase={new CategoryUpdateUsecase(categoryRepo, {
             categoryId: preloadedCategory.id,
             category: preloadedCategory,
@@ -165,6 +167,7 @@ describe('CategoryUpdateHandler', () => {
       render(
         <CategoryUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           categoryUpdateUsecase={categoryUpdateUsecase}
         />
       );
@@ -222,6 +225,7 @@ describe('CategoryUpdateHandler', () => {
       render(
         <CategoryUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           categoryUpdateUsecase={new CategoryUpdateUsecase(categoryRepo, {
             categoryId: preloadedCategory.id,
             category: preloadedCategory,
@@ -273,6 +277,7 @@ describe('CategoryUpdateHandler', () => {
       render(
         <CategoryUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           categoryUpdateUsecase={categoryUpdateUsecase}
         />
       );
@@ -304,6 +309,7 @@ describe('CategoryUpdateHandler', () => {
       render(
         <CategoryUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           categoryUpdateUsecase={categoryUpdateUsecase}
         />
       );
@@ -335,6 +341,7 @@ describe('CategoryUpdateHandler', () => {
       render(
         <CategoryUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           categoryUpdateUsecase={new CategoryUpdateUsecase(categoryRepo, {
             categoryId: 1,
             category: null,

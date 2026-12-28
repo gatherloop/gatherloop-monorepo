@@ -2,11 +2,12 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TicketListHandler } from './TicketListHandler';
-import { MockAuthRepository, MockTicketRepository } from '../../../data/mock';
+import { MockAuthRepository, MockTicketRepository, MockProfileRepository } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   TicketDeleteUsecase,
   TicketListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -29,6 +30,7 @@ const createProps = (
   const authRepo = options.authRepo ?? new MockAuthRepository();
   return {
     authLogoutUsecase: new AuthLogoutUsecase(authRepo),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     ticketListUsecase: new TicketListUsecase(ticketRepo, { tickets: [] }),
     ticketDeleteUsecase: new TicketDeleteUsecase(ticketRepo),
   };

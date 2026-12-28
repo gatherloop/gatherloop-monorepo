@@ -96,6 +96,8 @@ describe('ProfileUpdateHandler', () => {
     expect(profileRepository.profile.username).toBe('newadmin');
     expect(profileRepository.profile.name).toBe('New Admin');
     expect(mockToastShow).toHaveBeenCalledWith('Update Profile Success');
+    expect(screen.getByText('New Admin')).toBeTruthy();
+    expect(screen.getByText('newadmin')).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'Save' }).hasAttribute('disabled')
     ).toBe(false);

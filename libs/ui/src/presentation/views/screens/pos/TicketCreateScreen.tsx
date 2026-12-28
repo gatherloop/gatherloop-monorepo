@@ -4,10 +4,11 @@ import {
   TicketFormViewProps,
   Layout,
 } from '../../components';
-import { TicketForm } from '../../../../domain';
+import { TicketForm, Profile } from '../../../../domain';
 
 export type TicketCreateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: TicketForm;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
@@ -21,6 +22,7 @@ export const TicketCreateScreen = ({
   isSubmitDisabled,
   isSubmitting,
   onLogoutPress,
+  currentProfile,
   onSubmit,
   variant,
   serverError,
@@ -28,6 +30,7 @@ export const TicketCreateScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Create Ticket"
       showBackButton
     >

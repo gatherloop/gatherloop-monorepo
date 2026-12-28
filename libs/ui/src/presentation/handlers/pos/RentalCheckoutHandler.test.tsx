@@ -6,11 +6,13 @@ import {
   MockAuthRepository,
   MockRentalListQueryRepository,
   MockRentalRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   RentalCheckoutUsecase,
   RentalListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -35,6 +37,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     rentalCheckoutUsecase: new RentalCheckoutUsecase(rentalRepo),
     rentalListUsecase: new RentalListUsecase(
       rentalRepo,
@@ -141,6 +144,7 @@ describe('RentalCheckoutHandler', () => {
       render(
         <RentalCheckoutHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           rentalCheckoutUsecase={new RentalCheckoutUsecase(rentalRepo)}
           rentalListUsecase={new RentalListUsecase(
             rentalRepo,
@@ -203,6 +207,7 @@ describe('RentalCheckoutHandler', () => {
       render(
         <RentalCheckoutHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           rentalCheckoutUsecase={new RentalCheckoutUsecase(rentalRepo)}
           rentalListUsecase={new RentalListUsecase(
             rentalRepo,
@@ -242,6 +247,7 @@ describe('RentalCheckoutHandler', () => {
       render(
         <RentalCheckoutHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           rentalCheckoutUsecase={new RentalCheckoutUsecase(rentalRepo)}
           rentalListUsecase={new RentalListUsecase(
             rentalRepo,

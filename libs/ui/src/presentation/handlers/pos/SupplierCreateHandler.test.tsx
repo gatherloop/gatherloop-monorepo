@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SupplierCreateHandler } from './SupplierCreateHandler';
-import { MockAuthRepository, MockSupplierRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, SupplierCreateUsecase } from '../../../domain';
+import { MockAuthRepository, MockSupplierRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, SupplierCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -21,6 +21,7 @@ const createProps = (options: { shouldFail?: boolean } = {}) => {
   if (options.shouldFail) supplierRepo.setShouldFail(true);
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     supplierCreateUsecase: new SupplierCreateUsecase(supplierRepo),
   };
 };

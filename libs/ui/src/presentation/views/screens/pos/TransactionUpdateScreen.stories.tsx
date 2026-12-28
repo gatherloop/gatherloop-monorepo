@@ -22,6 +22,7 @@ const UpdateStory = () => {
       isSubmitting={false}
       isSubmitSuccess={false}
       onLogoutPress={fn()}
+      currentProfile={null}
       transactionItemSelect={{
         amount: 1,
         currentPage: 1,

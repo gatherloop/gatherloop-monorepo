@@ -4,10 +4,11 @@ import {
   TagFormViewProps,
   Layout,
 } from '../../components';
-import { TagForm } from '../../../../domain';
+import { TagForm, Profile } from '../../../../domain';
 
 export type TagUpdateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: TagForm;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
@@ -21,6 +22,7 @@ export const TagUpdateScreen = ({
   isSubmitDisabled,
   isSubmitting,
   onLogoutPress,
+  currentProfile,
   onSubmit,
   variant,
   serverError,
@@ -28,6 +30,7 @@ export const TagUpdateScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Update Tag"
       showBackButton
     >

@@ -3,11 +3,12 @@ import {
   AuthLogoutUsecase,
   TableRegenerateCodeUsecase,
   TableUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   TableUpdateScreen,
   TableUpdateScreenProps,
@@ -15,16 +16,19 @@ import {
 
 export type TableUpdateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   tableUpdateUsecase: TableUpdateUsecase;
   tableRegenerateCodeUsecase: TableRegenerateCodeUsecase;
 };
 
 export const TableUpdateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   tableUpdateUsecase,
   tableRegenerateCodeUsecase,
 }: TableUpdateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const tableUpdate = useUsecase(tableUpdateUsecase);
   const tableRegenerateCode = useUsecase(tableRegenerateCodeUsecase);
   const router = useRouter();
@@ -56,6 +60,7 @@ export const TableUpdateHandler = ({
   return (
     <TableUpdateScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       defaultValues={tableUpdate.state.values}
       isSubmitDisabled={
         tableUpdate.state.type === 'submitting' ||

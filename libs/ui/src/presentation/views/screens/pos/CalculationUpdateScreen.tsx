@@ -4,10 +4,11 @@ import {
   CalculationFormViewProps,
   Layout,
 } from '../../components';
-import { CalculationForm } from '../../../../domain';
+import { CalculationForm, Profile } from '../../../../domain';
 
 export type CalculationUpdateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: CalculationForm;
   getTotalWallet: (totalWallet: number, walletId: number) => number;
   isSubmitDisabled: boolean;
@@ -23,6 +24,7 @@ export type CalculationUpdateScreenProps = {
 
 export const CalculationUpdateScreen = ({
   onLogoutPress,
+  currentProfile,
   defaultValues,
   getTotalWallet,
   isSubmitDisabled,
@@ -35,6 +37,7 @@ export const CalculationUpdateScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Update Calculation"
       showBackButton
     >

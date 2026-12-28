@@ -5,6 +5,7 @@ import {
   ApiTagRepository,
   ApiVariantRepository,
   UrlMaterialListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
@@ -13,6 +14,7 @@ import {
   TagListUsecase,
   VariantUpdateParams,
   VariantUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { VariantUpdateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -36,6 +38,9 @@ export function VariantUpdate({
 
   const tagListUsecase = new TagListUsecase(tagRepository, { tags: [] });
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const materialListUsecase = new MaterialListUsecase(
     materialRepository,
     materialListQueryRepository,
@@ -53,6 +58,7 @@ export function VariantUpdate({
       materialListUsecase={materialListUsecase}
       tagListUsecase={tagListUsecase}
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
     />
   );
 }

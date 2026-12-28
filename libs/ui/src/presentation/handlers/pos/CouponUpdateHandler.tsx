@@ -1,9 +1,9 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, CouponUpdateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, CouponUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   CouponUpdateScreen,
   CouponUpdateScreenProps,
@@ -11,14 +11,17 @@ import {
 
 export type CouponUpdateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   couponUpdateUsecase: CouponUpdateUsecase;
 };
 
 export const CouponUpdateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   couponUpdateUsecase,
 }: CouponUpdateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const couponUpdate = useUsecase(couponUpdateUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -35,6 +38,7 @@ export const CouponUpdateHandler = ({
   return (
     <CouponUpdateScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       defaultValues={couponUpdate.state.values}
       isSubmitDisabled={
         couponUpdate.state.type === 'submitting' ||

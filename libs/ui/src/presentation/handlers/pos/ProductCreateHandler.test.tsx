@@ -8,8 +8,9 @@ import {
   MockMaterialListQueryRepository,
   MockMaterialRepository,
   MockProductRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
-import { AuthLogoutUsecase, MaterialListUsecase, ProductCreateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, MaterialListUsecase, ProductCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -38,6 +39,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     productCreateUsecase: new ProductCreateUsecase(productRepo, categoryRepo, { categories }),
     materialListUsecase: new MaterialListUsecase(
       new MockMaterialRepository(),
@@ -136,6 +138,7 @@ describe('ProductCreateHandler', () => {
       render(
         <ProductCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           productCreateUsecase={new ProductCreateUsecase(productRepo, categoryRepo, {
             categories: preloadedCategories,
           })}

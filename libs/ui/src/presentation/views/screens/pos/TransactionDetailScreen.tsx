@@ -11,6 +11,7 @@ import {
   TransactionCoupon,
   TransactionItem,
   TransactionSource,
+  Profile,
 } from '../../../../domain';
 
 export type TransactionDetailScreenProps = {
@@ -29,6 +30,7 @@ export type TransactionDetailScreenProps = {
   walletName?: string;
   paidAmount: number;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onCompleteButtonPress: () => void;
   onUncompleteButtonPress: () => void;
   isCompleteModalOpen: boolean;
@@ -46,6 +48,7 @@ export const TransactionDetailScreen = (
       title="Detail Transaction"
       showBackButton
       onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
     >
       <ScrollView>
         <TransactionDetail

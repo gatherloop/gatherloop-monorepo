@@ -2,9 +2,11 @@ import { Printer } from '@tamagui/lucide-icons';
 import { Button } from 'tamagui';
 import { Layout, PurchaseListView, PurchaseListViewProps } from '../../components';
 import { PurchaseTypeFilter } from '../../../../domain/entities/Material';
+import { Profile } from '../../../../domain';
 
 export type PurchaseListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onRetryButtonPress: () => void;
   variant: PurchaseListViewProps['variant'];
   isRevalidating?: boolean;
@@ -16,6 +18,7 @@ export type PurchaseListScreenProps = {
 
 export const PurchaseListScreen = ({
   onLogoutPress,
+  currentProfile,
   onRetryButtonPress,
   variant,
   isRevalidating,
@@ -27,6 +30,7 @@ export const PurchaseListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Purchase List"
       rightActionItem={
         <Button

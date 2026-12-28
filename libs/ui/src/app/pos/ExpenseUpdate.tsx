@@ -3,11 +3,13 @@ import {
   ApiBudgetRepository,
   ApiExpenseRepository,
   ApiWalletRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
   ExpenseUpdateParams,
   ExpenseUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { ExpenseUpdateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -26,6 +28,9 @@ export function ExpenseUpdate({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const expenseUpdateUsecase = new ExpenseUpdateUsecase(
     expenseRepository,
     budgetRepository,
@@ -36,6 +41,7 @@ export function ExpenseUpdate({
   return (
     <ExpenseUpdateHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       expenseUpdateUsecase={expenseUpdateUsecase}
     />
   );

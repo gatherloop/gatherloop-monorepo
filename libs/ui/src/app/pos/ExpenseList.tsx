@@ -4,12 +4,14 @@ import {
   ApiExpenseRepository,
   ApiWalletRepository,
   UrlExpenseListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   ExpenseListUsecase,
   ExpenseDeleteUsecase,
   AuthLogoutUsecase,
   ExpenseListParams,
+  ProfileFindUsecase,
 } from '../../domain';
 import { ExpenseListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -27,6 +29,9 @@ export function ExpenseList({ expenseListParams }: ExpenseListProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const expenseDeleteUsecase = new ExpenseDeleteUsecase(expenseRepository);
   const expenseListUsecase = new ExpenseListUsecase(
     expenseRepository,
@@ -39,6 +44,7 @@ export function ExpenseList({ expenseListParams }: ExpenseListProps) {
   return (
     <ExpenseListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       expenseListUsecase={expenseListUsecase}
       expenseDeleteUsecase={expenseDeleteUsecase}
     />

@@ -7,10 +7,11 @@ import {
 } from '../../components';
 import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
-import { Budget, Expense, Wallet } from '../../../../domain';
+import { Budget, Expense, Wallet, Profile } from '../../../../domain';
 
 export type ExpenseListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (expense: Expense) => void;
   onDeleteMenuPress: (expense: Expense) => void;
   onItemPress: (expense: Expense) => void;
@@ -41,6 +42,7 @@ export type ExpenseListScreenProps = {
 
 export const ExpenseListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onDeleteMenuPress,
   onItemPress,
@@ -71,6 +73,7 @@ export const ExpenseListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Expenses"
       rightActionItem={
         <Link href="/expenses/create">

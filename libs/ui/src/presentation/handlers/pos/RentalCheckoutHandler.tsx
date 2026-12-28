@@ -3,12 +3,18 @@ import { useEffect, useRef } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { match, P } from 'ts-pattern';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useRentalList } from '../hooks';
+import {
+  useUsecase,
+  useAuthLogout,
+  useRentalList,
+  useCurrentProfile,
+} from '../hooks';
 import {
   AuthLogoutUsecase,
   Rental,
   RentalCheckoutUsecase,
   RentalListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { RentalCheckoutForm } from '../../../domain';
 import {
@@ -20,16 +26,19 @@ export type RentalCheckoutHandlerProps = {
   rentalCheckoutUsecase: RentalCheckoutUsecase;
   rentalListUsecase: RentalListUsecase;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
 };
 
 export const RentalCheckoutHandler = ({
   rentalCheckoutUsecase,
   rentalListUsecase,
   authLogoutUsecase,
+  profileFindUsecase,
 }: RentalCheckoutHandlerProps) => {
   const router = useRouter();
 
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const rentalCheckout = useUsecase(rentalCheckoutUsecase);
   const rentalList = useRentalList(rentalListUsecase);
   const toast = useToastController();
@@ -102,6 +111,7 @@ export const RentalCheckoutHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       formRef={formRef}
       rentalList={{
         searchValue: rentalList.state.query,

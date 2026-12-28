@@ -3,9 +3,11 @@ import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
 import { Layout } from '../../components/base';
 import { BudgetList, BudgetListItemProps, BudgetListProps } from '../../components';
+import { Profile } from '../../../../domain';
 
 export type BudgetListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onRetryButtonPress: () => void;
   onEditMenuPress: (budget: BudgetListItemProps) => void;
   onItemPress: (budget: BudgetListItemProps) => void;
@@ -16,6 +18,7 @@ export type BudgetListScreenProps = {
 
 export const BudgetListScreen = ({
   onLogoutPress,
+  currentProfile,
   onRetryButtonPress,
   onEditMenuPress,
   onItemPress,
@@ -27,6 +30,7 @@ export const BudgetListScreen = ({
     <Layout
       title="Budgets"
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       rightActionItem={
         <Link href="/budgets/create">
           <Button size="$3" icon={Plus} variant="outlined" disabled />

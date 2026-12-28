@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TicketCreateHandler } from './TicketCreateHandler';
-import { MockAuthRepository, MockTicketRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, TicketCreateUsecase } from '../../../domain';
+import { MockAuthRepository, MockTicketRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, TicketCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -21,6 +21,7 @@ const createProps = (options: { shouldFail?: boolean } = {}) => {
   if (options.shouldFail) ticketRepo.setShouldFail(true);
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     ticketCreateUsecase: new TicketCreateUsecase(ticketRepo),
   };
 };

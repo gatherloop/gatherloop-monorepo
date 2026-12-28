@@ -5,25 +5,29 @@ import {
   MaterialDeleteUsecase,
   MaterialListUsecase,
   MaterialStockCheckStatus,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { MaterialListScreen, MaterialListScreenProps } from '../../views/screens/pos/MaterialListScreen';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useMaterialList } from '../hooks';
+import { useUsecase, useAuthLogout, useMaterialList, useCurrentProfile } from '../hooks';
 
 export type MaterialListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   materialListUsecase: MaterialListUsecase;
   materialDeleteUsecase: MaterialDeleteUsecase;
 };
 
 export const MaterialListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   materialListUsecase,
   materialDeleteUsecase,
 }: MaterialListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const materialList = useMaterialList(materialListUsecase);
   const materialDelete = useUsecase(materialDeleteUsecase);
   const router = useRouter();
@@ -46,6 +50,7 @@ export const MaterialListHandler = ({
   return (
     <MaterialListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(material: Material) =>
         router.push(`/materials/${material.id}`)
       }

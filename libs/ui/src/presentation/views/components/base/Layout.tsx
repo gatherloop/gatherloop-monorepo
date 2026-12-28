@@ -2,6 +2,7 @@ import { PortalProvider, XStack, YStack } from 'tamagui';
 import { Sidebar } from './Sidebar';
 import { Navbar } from './Navbar/Navbar';
 import { ReactNode } from 'react';
+import { Profile } from '../../../../domain';
 
 export type LayoutProps = {
   children: React.ReactNode;
@@ -9,6 +10,7 @@ export type LayoutProps = {
   showBackButton?: boolean;
   rightActionItem?: ReactNode;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
 };
 
 export const Layout = ({
@@ -17,11 +19,15 @@ export const Layout = ({
   showBackButton,
   rightActionItem,
   onLogoutPress,
+  currentProfile,
 }: LayoutProps) => {
   return (
     <PortalProvider shouldAddRootHost>
       <XStack flex={1}>
-        <Sidebar onLogoutPress={onLogoutPress} />
+        <Sidebar
+          onLogoutPress={onLogoutPress}
+          currentProfile={currentProfile}
+        />
         <YStack flex={1}>
           <Navbar
             title={title}

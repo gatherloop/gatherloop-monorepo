@@ -6,11 +6,13 @@ import {
   MockAuthRepository,
   MockMaterialRepository,
   MockVariantRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   RecipeDetailUsecase,
   Variant,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -61,6 +63,7 @@ const renderHandler = (
   render(
     <RecipeDetailHandler
       authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+      profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
       recipeDetailUsecase={
         new RecipeDetailUsecase(variantRepo, { variantId, variant })
       }

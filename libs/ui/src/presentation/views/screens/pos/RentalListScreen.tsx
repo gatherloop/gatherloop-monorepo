@@ -2,10 +2,11 @@ import { Button, XStack } from 'tamagui';
 import { Layout, RentalList, RentalDeleteAlert } from '../../components';
 import { Link } from 'solito/link';
 import { Check, Plus } from '@tamagui/lucide-icons';
-import { CheckoutStatus, Rental } from '../../../../domain';
+import { CheckoutStatus, Rental, Profile } from '../../../../domain';
 
 export type RentalListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onDeleteMenuPress: (rental: Rental) => void;
   onRetryButtonPress: () => void;
   variant: { type: 'loading' } | { type: 'loaded' } | { type: 'error' };
@@ -29,6 +30,7 @@ export type RentalListScreenProps = {
 
 export const RentalListScreen = ({
   onLogoutPress,
+  currentProfile,
   onDeleteMenuPress,
   onRetryButtonPress,
   variant,
@@ -52,6 +54,7 @@ export const RentalListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Rentals"
       rightActionItem={
         <XStack gap="$3">

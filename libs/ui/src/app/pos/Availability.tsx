@@ -1,10 +1,15 @@
-import { ApiAuthRepository, ApiAvailabilityRepository } from '../../data';
+import {
+  ApiAuthRepository,
+  ApiAvailabilityRepository,
+  ApiProfileRepository,
+} from '../../data';
 import {
   AuthLogoutUsecase,
   AvailabilityListUsecase,
   AvailabilityListParams,
   AvailabilityMovementListUsecase,
   AvailabilityUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { AvailabilityHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -19,6 +24,9 @@ export function Availability({ availabilityListParams }: AvailabilityProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const availabilityListUsecase = new AvailabilityListUsecase(
     availabilityRepository,
     availabilityListParams
@@ -33,6 +41,7 @@ export function Availability({ availabilityListParams }: AvailabilityProps) {
   return (
     <AvailabilityHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       availabilityListUsecase={availabilityListUsecase}
       availabilityUpdateUsecase={availabilityUpdateUsecase}
       availabilityMovementListUsecase={availabilityMovementListUsecase}

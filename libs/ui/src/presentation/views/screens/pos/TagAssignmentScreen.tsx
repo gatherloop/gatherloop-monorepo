@@ -6,9 +6,11 @@ import {
   TagAssignmentList,
   TagAssignmentListProps,
 } from '../../components';
+import { Profile } from '../../../../domain';
 
 export type TagAssignmentScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   tagName?: string;
   searchValue: string;
   onSearchValueChange: (value: string) => void;
@@ -25,6 +27,7 @@ export type TagAssignmentScreenProps = {
 
 export const TagAssignmentScreen = ({
   onLogoutPress,
+  currentProfile,
   tagName,
   searchValue,
   onSearchValueChange,
@@ -41,6 +44,7 @@ export const TagAssignmentScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title={tagName ? `Assign "${tagName}"` : 'Assign Tag'}
       showBackButton
     >

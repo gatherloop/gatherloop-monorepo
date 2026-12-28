@@ -4,25 +4,29 @@ import {
   Ticket,
   TicketDeleteUsecase,
   TicketListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { TicketListScreen, TicketListScreenProps } from '../../views/screens/pos/TicketListScreen';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useTicketList } from '../hooks';
+import { useUsecase, useAuthLogout, useTicketList, useCurrentProfile } from '../hooks';
 
 export type TicketListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   ticketListUsecase: TicketListUsecase;
   ticketDeleteUsecase: TicketDeleteUsecase;
 };
 
 export const TicketListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   ticketListUsecase,
   ticketDeleteUsecase,
 }: TicketListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const ticketList = useTicketList(ticketListUsecase);
   const ticketDelete = useUsecase(ticketDeleteUsecase);
   const router = useRouter();
@@ -45,6 +49,7 @@ export const TicketListHandler = ({
   return (
     <TicketListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(ticket: Ticket) => router.push(`/tickets/${ticket.id}`)}
       onItemPress={(ticket: Ticket) => router.push(`/tickets/${ticket.id}`)}
       onDeleteMenuPress={(ticket: Ticket) =>

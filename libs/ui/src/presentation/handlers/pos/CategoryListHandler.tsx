@@ -4,26 +4,30 @@ import {
   Category,
   CategoryDeleteUsecase,
   CategoryListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { CategoryListScreen, CategoryListScreenProps } from '../../views/screens/pos/CategoryListScreen';
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type CategoryListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   categoryListUsecase: CategoryListUsecase;
   categoryDeleteUsecase: CategoryDeleteUsecase;
 };
 
 export const CategoryListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   categoryListUsecase,
   categoryDeleteUsecase,
 }: CategoryListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const categoryList = useUsecase(categoryListUsecase);
   const categoryDelete = useUsecase(categoryDeleteUsecase);
   const router = useRouter();
@@ -52,6 +56,7 @@ export const CategoryListHandler = ({
   return (
     <CategoryListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(category: Category) =>
         router.push(`/categories/${category.id}`)
       }

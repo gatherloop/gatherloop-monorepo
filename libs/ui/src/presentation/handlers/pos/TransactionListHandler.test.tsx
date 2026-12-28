@@ -6,6 +6,7 @@ import {
   MockTransactionRepository,
   MockTransactionListQueryRepository,
   MockWalletRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
@@ -16,6 +17,7 @@ import {
   TransactionPayUsecase,
   TransactionUnpayUsecase,
   TransactionVerificationUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import type { TransactionListScreenProps } from '../../views/screens/pos/TransactionListScreen';
 
@@ -155,6 +157,7 @@ const authLogoutCtrl = {
 };
 
 jest.mock('../hooks', () => ({
+  useCurrentProfile: () => null,
   useTransactionPay: () => ({
     state: transactionPayCtrl.state,
     dispatch: transactionPayCtrl.dispatch,
@@ -197,6 +200,7 @@ jest.mock('../hooks', () => ({
 
 const createProps = () => ({
   authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+  profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
   transactionListUsecase: new TransactionListUsecase(
     new MockTransactionRepository(),
     new MockTransactionListQueryRepository(),

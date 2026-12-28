@@ -2,12 +2,18 @@ import { useRouter } from 'solito/router';
 import { useEffect } from 'react';
 import { match, P } from 'ts-pattern';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useMaterialList } from '../hooks';
+import {
+  useUsecase,
+  useAuthLogout,
+  useMaterialList,
+  useCurrentProfile,
+} from '../hooks';
 import {
   AuthLogoutUsecase,
   MaterialListUsecase,
   TagListUsecase,
   VariantCreateUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import {
   VariantCreateScreen,
@@ -19,6 +25,7 @@ export type VariantCreateHandlerProps = {
   materialListUsecase: MaterialListUsecase;
   tagListUsecase: TagListUsecase;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
 };
 
 export const VariantCreateHandler = ({
@@ -26,12 +33,14 @@ export const VariantCreateHandler = ({
   materialListUsecase,
   tagListUsecase,
   authLogoutUsecase,
+  profileFindUsecase,
 }: VariantCreateHandlerProps) => {
   const router = useRouter();
   const variantCreate = useUsecase(variantCreateUsecase);
   const materialList = useMaterialList(materialListUsecase);
   const tagList = useUsecase(tagListUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const toast = useToastController();
 
   useEffect(() => {
@@ -63,6 +72,7 @@ export const VariantCreateHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       variant={match(variantCreate.state)
         .returnType<VariantCreateScreenProps['variant']>()
         .with({ type: P.union('idle', 'loading') }, () => ({

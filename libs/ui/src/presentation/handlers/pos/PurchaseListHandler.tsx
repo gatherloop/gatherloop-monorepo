@@ -4,24 +4,28 @@ import {
   AuthLogoutUsecase,
   PurchaseList,
   PurchaseListGetUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import {
   PurchaseListScreen,
   PurchaseListScreenProps,
 } from '../../views/screens/pos/PurchaseListScreen';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import { usePrinter, useFocusEffect } from '../../../utils';
 
 export type PurchaseListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   purchaseListGetUsecase: PurchaseListGetUsecase;
 };
 
 export const PurchaseListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   purchaseListGetUsecase,
 }: PurchaseListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const purchaseListGet = useUsecase(purchaseListGetUsecase);
 
   useFocusEffect(
@@ -49,6 +53,7 @@ export const PurchaseListHandler = ({
   return (
     <PurchaseListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onRetryButtonPress={() => purchaseListGet.dispatch({ type: 'FETCH' })}
       isRevalidating={purchaseListGet.state.type === 'revalidating'}
       getMaterialEditUrl={(materialId) => `/materials/${materialId}`}

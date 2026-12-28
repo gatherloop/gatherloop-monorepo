@@ -9,12 +9,14 @@ import {
   MockRentalRepository,
   MockTicketRepository,
   MockVariantRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   RentalCheckinUsecase,
   TicketListUsecase,
   TransactionItemSelectUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -43,6 +45,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     rentalCheckinUsecase: new RentalCheckinUsecase(rentalRepo),
     transactionItemSelectUsecase: new TransactionItemSelectUsecase(
       productRepo,
@@ -541,6 +544,7 @@ describe('RentalCheckinHandler', () => {
       render(
         <RentalCheckinHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           rentalCheckinUsecase={new RentalCheckinUsecase(new MockRentalRepository())}
           transactionItemSelectUsecase={new TransactionItemSelectUsecase(
             productRepo,
@@ -591,6 +595,7 @@ describe('RentalCheckinHandler', () => {
       render(
         <RentalCheckinHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           rentalCheckinUsecase={new RentalCheckinUsecase(new MockRentalRepository())}
           transactionItemSelectUsecase={new TransactionItemSelectUsecase(
             productRepo,

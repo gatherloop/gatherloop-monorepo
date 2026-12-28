@@ -1,9 +1,9 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, TicketCreateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, TicketCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   TicketCreateScreen,
   TicketCreateScreenProps,
@@ -11,14 +11,17 @@ import {
 
 export type TicketCreateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   ticketCreateUsecase: TicketCreateUsecase;
 };
 
 export const TicketCreateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   ticketCreateUsecase,
 }: TicketCreateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const ticketCreate = useUsecase(ticketCreateUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -35,6 +38,7 @@ export const TicketCreateHandler = ({
   return (
     <TicketCreateScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       defaultValues={ticketCreate.state.values}
       isSubmitDisabled={
         ticketCreate.state.type === 'submitting' ||

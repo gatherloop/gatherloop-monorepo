@@ -4,10 +4,11 @@ import {
   TicketFormViewProps,
   Layout,
 } from '../../components';
-import { TicketForm } from '../../../../domain';
+import { TicketForm, Profile } from '../../../../domain';
 
 export type TicketUpdateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: TicketForm;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
@@ -21,6 +22,7 @@ export const TicketUpdateScreen = ({
   isSubmitDisabled,
   isSubmitting,
   onLogoutPress,
+  currentProfile,
   onSubmit,
   variant,
   serverError,
@@ -28,6 +30,7 @@ export const TicketUpdateScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Update Ticket"
       showBackButton
     >

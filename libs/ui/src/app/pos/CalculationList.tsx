@@ -1,10 +1,11 @@
-import { ApiAuthRepository, ApiCalculationRepository } from '../../data';
+import { ApiAuthRepository, ApiCalculationRepository, ApiProfileRepository } from '../../data';
 import {
   CalculationListUsecase,
   CalculationDeleteUsecase,
   AuthLogoutUsecase,
   CalculationListParams,
   CalculationCompleteUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { CalculationListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -29,10 +30,14 @@ export function CalculationList({ calculationListParams }: CalculationListProps)
     calculationListParams
   );
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
 
   return (
     <CalculationListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       calculationListUsecase={calculationListUsecase}
       calculationDeleteUsecase={calculationDeleteUsecase}
       calculationCompleteUsecase={calculationCompleteUsecase}

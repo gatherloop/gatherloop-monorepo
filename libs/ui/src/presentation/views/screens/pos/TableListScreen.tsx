@@ -3,10 +3,11 @@ import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
 import { TableDeleteAlert, TableList, Layout } from '../../components';
 import type { TableListProps } from '../../components';
-import { Table } from '../../../../domain';
+import { Table, Profile } from '../../../../domain';
 
 export type TableListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (table: Table) => void;
   onDeleteMenuPress: (table: Table) => void;
   onItemPress: (table: Table) => void;
@@ -22,6 +23,7 @@ export type TableListScreenProps = {
 
 export const TableListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onDeleteMenuPress,
   onItemPress,
@@ -37,6 +39,7 @@ export const TableListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Tables"
       rightActionItem={
         <Link href="/tables/create">

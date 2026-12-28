@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SupplierUpdateHandler } from './SupplierUpdateHandler';
-import { MockAuthRepository, MockSupplierRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, SupplierUpdateUsecase } from '../../../domain';
+import { MockAuthRepository, MockSupplierRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, SupplierUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -34,6 +34,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     supplierUpdateUsecase: new SupplierUpdateUsecase(supplierRepo, {
       supplierId,
       supplier: preloadedSupplier,
@@ -121,6 +122,7 @@ describe('SupplierUpdateHandler', () => {
       render(
         <SupplierUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           supplierUpdateUsecase={new SupplierUpdateUsecase(supplierRepo, {
             supplierId: 1,
             supplier: null,
@@ -178,6 +180,7 @@ describe('SupplierUpdateHandler', () => {
       render(
         <SupplierUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           supplierUpdateUsecase={supplierUpdateUsecase}
         />
       );
@@ -236,6 +239,7 @@ describe('SupplierUpdateHandler', () => {
       render(
         <SupplierUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           supplierUpdateUsecase={supplierUpdateUsecase}
         />
       );
@@ -267,6 +271,7 @@ describe('SupplierUpdateHandler', () => {
       render(
         <SupplierUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           supplierUpdateUsecase={supplierUpdateUsecase}
         />
       );

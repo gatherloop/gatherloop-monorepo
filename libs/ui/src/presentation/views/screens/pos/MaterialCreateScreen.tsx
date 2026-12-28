@@ -1,6 +1,6 @@
 import { ScrollView } from 'tamagui';
 import { MaterialFormView, MaterialFormViewProps, Layout } from '../../components';
-import { MaterialForm, Supplier } from '../../../../domain';
+import { MaterialForm, Supplier, Profile } from '../../../../domain';
 
 export type MaterialCreateScreenProps = {
   defaultValues: MaterialForm;
@@ -8,6 +8,7 @@ export type MaterialCreateScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   variant: MaterialFormViewProps['variant'];
   serverError?: string;
   suppliers: Supplier[];
@@ -20,6 +21,7 @@ export const MaterialCreateScreen = (props: MaterialCreateScreenProps) => {
       title="Create Material"
       showBackButton
       onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
     >
       <ScrollView>
         <MaterialFormView

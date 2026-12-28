@@ -6,11 +6,13 @@ import {
   MockAuthRepository,
   MockRentalListQueryRepository,
   MockRentalRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   RentalDeleteUsecase,
   RentalListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -35,6 +37,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     rentalListUsecase: new RentalListUsecase(
       rentalRepo,
       new MockRentalListQueryRepository(),

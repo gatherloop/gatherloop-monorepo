@@ -1,9 +1,14 @@
-import { ApiAuthRepository, ApiTableRepository } from '../../data';
+import {
+  ApiAuthRepository,
+  ApiTableRepository,
+  ApiProfileRepository,
+} from '../../data';
 import {
   TableListUsecase,
   TableDeleteUsecase,
   AuthLogoutUsecase,
   TableListParams,
+  ProfileFindUsecase,
 } from '../../domain';
 import { TableListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -18,6 +23,9 @@ export function TableList({ tableListParams }: TableListProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const tableDeleteUsecase = new TableDeleteUsecase(tableRepository);
   const tableListUsecase = new TableListUsecase(
     tableRepository,
@@ -27,6 +35,7 @@ export function TableList({ tableListParams }: TableListProps) {
   return (
     <TableListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       tableListUsecase={tableListUsecase}
       tableDeleteUsecase={tableDeleteUsecase}
     />

@@ -1,8 +1,9 @@
-import { ApiAuthRepository, ApiCategoryRepository } from '../../data';
+import { ApiAuthRepository, ApiCategoryRepository, ApiProfileRepository } from '../../data';
 import {
   AuthLogoutUsecase,
   CategoryUpdateParams,
   CategoryUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { CategoryUpdateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -19,6 +20,9 @@ export function CategoryUpdate({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const categoryUpdateUsecase = new CategoryUpdateUsecase(
     categoryRepository,
     categoryUpdateParams
@@ -27,6 +31,7 @@ export function CategoryUpdate({
   return (
     <CategoryUpdateHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       categoryUpdateUsecase={categoryUpdateUsecase}
     />
   );

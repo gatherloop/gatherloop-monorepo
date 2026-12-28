@@ -4,26 +4,30 @@ import {
   StockCheck,
   StockCheckDeleteUsecase,
   StockCheckListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { StockCheckListScreen, StockCheckListScreenProps } from '../../views/screens/pos/StockCheckListScreen';
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
 import { useFocusEffect } from '../../../utils';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 
 export type StockCheckListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   stockCheckListUsecase: StockCheckListUsecase;
   stockCheckDeleteUsecase: StockCheckDeleteUsecase;
 };
 
 export const StockCheckListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   stockCheckListUsecase,
   stockCheckDeleteUsecase,
 }: StockCheckListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const stockCheckList = useUsecase(stockCheckListUsecase);
   const stockCheckDelete = useUsecase(stockCheckDeleteUsecase);
   const router = useRouter();
@@ -52,6 +56,7 @@ export const StockCheckListHandler = ({
   return (
     <StockCheckListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onViewMenuPress={(stockCheck: StockCheck) =>
         router.push(`/stock-checks/${stockCheck.id}/edit`)
       }

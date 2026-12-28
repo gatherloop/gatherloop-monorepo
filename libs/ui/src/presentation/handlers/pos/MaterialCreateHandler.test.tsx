@@ -7,11 +7,13 @@ import {
   MockMaterialRepository,
   MockSupplierRepository,
   MockSupplierListQueryRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   MaterialCreateUsecase,
   SupplierListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -32,6 +34,7 @@ const createProps = (options: { shouldFail?: boolean } = {}) => {
   const supplierListQueryRepo = new MockSupplierListQueryRepository();
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     materialCreateUsecase: new MaterialCreateUsecase(materialRepo),
     supplierListUsecase: new SupplierListUsecase(
       supplierRepo,
@@ -105,6 +108,7 @@ describe('MaterialCreateHandler', () => {
       render(
         <MaterialCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           materialCreateUsecase={new MaterialCreateUsecase(materialRepo)}
           supplierListUsecase={new SupplierListUsecase(
             new MockSupplierRepository(),
@@ -136,6 +140,7 @@ describe('MaterialCreateHandler', () => {
       render(
         <MaterialCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           materialCreateUsecase={new MaterialCreateUsecase(materialRepo)}
           supplierListUsecase={new SupplierListUsecase(
             new MockSupplierRepository(),

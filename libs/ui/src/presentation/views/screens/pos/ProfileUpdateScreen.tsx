@@ -1,6 +1,6 @@
 import { ScrollView } from 'tamagui';
 import { ProfileFormView, ProfileFormViewProps, Layout } from '../../components';
-import { ProfileForm } from '../../../../domain';
+import { Profile, ProfileForm } from '../../../../domain';
 
 export type ProfileUpdateScreenProps = {
   defaultValues: ProfileForm;
@@ -8,13 +8,18 @@ export type ProfileUpdateScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   variant: ProfileFormViewProps['variant'];
   serverError?: string;
 };
 
 export const ProfileUpdateScreen = (props: ProfileUpdateScreenProps) => {
   return (
-    <Layout title="Profile" onLogoutPress={props.onLogoutPress}>
+    <Layout
+      title="Profile"
+      onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
+    >
       <ScrollView>
         <ProfileFormView
           defaultValues={props.defaultValues}

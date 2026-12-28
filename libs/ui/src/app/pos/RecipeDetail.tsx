@@ -1,8 +1,13 @@
-import { ApiAuthRepository, ApiVariantRepository } from '../../data';
+import {
+  ApiAuthRepository,
+  ApiVariantRepository,
+  ApiProfileRepository,
+} from '../../data';
 import {
   AuthLogoutUsecase,
   RecipeDetailParams,
   RecipeDetailUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { RecipeDetailHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -18,10 +23,14 @@ export function RecipeDetail({ recipeDetailParams }: RecipeDetailProps) {
     recipeDetailParams
   );
   const authLogoutUsecase = new AuthLogoutUsecase(new ApiAuthRepository());
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
 
   return (
     <RecipeDetailHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       recipeDetailUsecase={recipeDetailUsecase}
     />
   );

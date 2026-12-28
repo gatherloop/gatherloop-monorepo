@@ -4,10 +4,11 @@ import {
   CouponFormViewProps,
   Layout,
 } from '../../components';
-import { CouponForm } from '../../../../domain';
+import { CouponForm, Profile } from '../../../../domain';
 
 export type CouponUpdateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: CouponForm;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
@@ -21,6 +22,7 @@ export const CouponUpdateScreen = ({
   isSubmitDisabled,
   isSubmitting,
   onLogoutPress,
+  currentProfile,
   onSubmit,
   variant,
   serverError,
@@ -28,6 +30,7 @@ export const CouponUpdateScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Update Coupon"
       showBackButton
     >

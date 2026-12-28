@@ -9,12 +9,14 @@ import {
   MockExpenseStatisticListQueryRepository,
   MockTransactionRepository,
   MockTransactionStatisticListQueryRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   BudgetListUsecase,
   ExpenseStatisticListUsecase,
   TransactionStatisticListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -33,6 +35,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(authRepo),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     transactionStatisticListUsecase: new TransactionStatisticListUsecase(
       new MockTransactionRepository(),
       new MockTransactionStatisticListQueryRepository(),

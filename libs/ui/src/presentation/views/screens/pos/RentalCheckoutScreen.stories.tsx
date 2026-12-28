@@ -17,6 +17,7 @@ const CheckoutStory = () => {
       isSubmitting={false}
       isSubmitSuccess={false}
       onLogoutPress={fn()}
+      currentProfile={null}
       rentalList={{
         searchValue: '',
         onSearchValueChange: fn(),

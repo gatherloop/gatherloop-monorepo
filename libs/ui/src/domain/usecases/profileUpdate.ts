@@ -6,6 +6,7 @@ import { Usecase } from './IUsecase';
 type Context = {
   errorMessage: string | null;
   values: ProfileForm;
+  profile: Profile | null;
 };
 
 export type ProfileUpdateState = (
@@ -21,7 +22,7 @@ export type ProfileUpdateState = (
 
 export type ProfileUpdateAction =
   | { type: 'FETCH' }
-  | { type: 'FETCH_SUCCESS'; values: ProfileForm }
+  | { type: 'FETCH_SUCCESS'; profile: Profile }
   | { type: 'FETCH_ERROR'; errorMessage: string }
   | { type: 'SUBMIT'; values: ProfileForm }
   | { type: 'SUBMIT_SUCCESS' }
@@ -51,6 +52,7 @@ export class ProfileUpdateUsecase extends Usecase<
     return {
       type: this.params.profile !== null ? 'loaded' : 'idle',
       errorMessage: null,
+      profile: this.params.profile,
       values: {
         username: this.params.profile?.username ?? '',
         name: this.params.profile?.name ?? '',
@@ -74,10 +76,11 @@ export class ProfileUpdateUsecase extends Usecase<
       }))
       .with(
         [{ type: 'loading' }, { type: 'FETCH_SUCCESS' }],
-        ([state, { values }]) => ({
+        ([state, { profile }]) => ({
           ...state,
           type: 'loaded',
-          values,
+          profile,
+          values: { username: profile.username, name: profile.name },
         })
       )
       .with(
@@ -109,6 +112,7 @@ export class ProfileUpdateUsecase extends Usecase<
         ([state]) => ({
           ...state,
           type: 'submitSuccess',
+          profile: state.profile && { ...state.profile, ...state.values },
         })
       )
       .with(
@@ -147,12 +151,7 @@ export class ProfileUpdateUsecase extends Usecase<
       .with({ type: 'loading' }, () => {
         this.repository
           .fetchProfile()
-          .then((profile) =>
-            dispatch({
-              type: 'FETCH_SUCCESS',
-              values: { username: profile.username, name: profile.name },
-            })
-          )
+          .then((profile) => dispatch({ type: 'FETCH_SUCCESS', profile }))
           .catch(() =>
             dispatch({
               type: 'FETCH_ERROR',

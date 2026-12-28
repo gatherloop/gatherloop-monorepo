@@ -6,11 +6,13 @@ import {
   MockAuthRepository,
   MockVariantRepository,
   MockVariantListQueryRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   VariantDeleteUsecase,
   VariantListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -33,6 +35,7 @@ const createProps = (
   const authRepo = options.authRepo ?? new MockAuthRepository();
   return {
     authLogoutUsecase: new AuthLogoutUsecase(authRepo),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     variantListUsecase: new VariantListUsecase(
       variantRepo,
       new MockVariantListQueryRepository(),

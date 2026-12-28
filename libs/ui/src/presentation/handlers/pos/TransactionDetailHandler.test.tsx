@@ -2,11 +2,12 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TransactionDetailHandler } from './TransactionDetailHandler';
-import { MockAuthRepository, MockTransactionRepository } from '../../../data/mock';
+import { MockAuthRepository, MockTransactionRepository, MockProfileRepository } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   TransactionCompleteUsecase,
   TransactionDetailUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -36,6 +37,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     transactionDetailUsecase: new TransactionDetailUsecase(transactionRepo, {
       transactionId,
       transaction: preloadedTransaction,

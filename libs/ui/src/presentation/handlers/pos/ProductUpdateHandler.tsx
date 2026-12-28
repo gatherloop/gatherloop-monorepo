@@ -5,6 +5,7 @@ import {
   ProductUpdateUsecase,
   VariantDeleteUsecase,
   Variant,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
@@ -14,6 +15,7 @@ import {
   useAuthLogout,
   useMaterialList,
   useVariantDelete,
+  useCurrentProfile,
 } from '../hooks';
 import {
   ProductUpdateScreen,
@@ -22,6 +24,7 @@ import {
 
 export type ProductUpdateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   productUpdateUsecase: ProductUpdateUsecase;
   variantDeleteUsecase: VariantDeleteUsecase;
   materialListUsecase: MaterialListUsecase;
@@ -29,11 +32,13 @@ export type ProductUpdateHandlerProps = {
 
 export const ProductUpdateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   productUpdateUsecase,
   variantDeleteUsecase,
   materialListUsecase,
 }: ProductUpdateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const productUpdate = useUsecase(productUpdateUsecase);
   const variantDelete = useVariantDelete(variantDeleteUsecase);
   const materialList = useMaterialList(materialListUsecase);
@@ -129,6 +134,7 @@ export const ProductUpdateHandler = ({
           variantDelete.state.type === 'deletingSuccess',
       }}
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       materialList={{
         currentPage: materialList.state.page,
         itemPerPage: materialList.state.itemPerPage,

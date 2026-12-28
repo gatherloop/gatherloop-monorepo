@@ -3,10 +3,11 @@ import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
 import { TicketDeleteAlert, TicketList, Layout } from '../../components';
 import type { TicketListProps } from '../../components';
-import { Ticket } from '../../../../domain';
+import { Ticket, Profile } from '../../../../domain';
 
 export type TicketListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (ticket: Ticket) => void;
   onDeleteMenuPress: (ticket: Ticket) => void;
   onItemPress: (ticket: Ticket) => void;
@@ -22,6 +23,7 @@ export type TicketListScreenProps = {
 
 export const TicketListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onDeleteMenuPress,
   onItemPress,
@@ -37,6 +39,7 @@ export const TicketListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Tickets"
       rightActionItem={
         <Link href="/tickets/create">

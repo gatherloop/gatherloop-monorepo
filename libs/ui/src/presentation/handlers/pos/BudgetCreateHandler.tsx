@@ -1,22 +1,25 @@
 import { useRouter } from 'solito/router';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
-import { AuthLogoutUsecase, BudgetCreateUsecase } from '../../../domain';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { AuthLogoutUsecase, BudgetCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { BudgetCreateScreen } from '../../views/screens/pos/BudgetCreateScreen';
 
 export type BudgetCreateHandlerProps = {
   budgetCreateUsecase: BudgetCreateUsecase;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
 };
 
 export const BudgetCreateHandler = ({
   budgetCreateUsecase,
   authLogoutUsecase,
+  profileFindUsecase,
 }: BudgetCreateHandlerProps) => {
   const router = useRouter();
   const budgetCreate = useUsecase(budgetCreateUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const toast = useToastController();
 
   useEffect(() => {
@@ -45,6 +48,7 @@ export const BudgetCreateHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
     />
   );
 };

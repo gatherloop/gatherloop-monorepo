@@ -4,10 +4,11 @@ import {
   CalculationFormViewProps,
   Layout,
 } from '../../components';
-import { CalculationForm } from '../../../../domain';
+import { CalculationForm, Profile } from '../../../../domain';
 
 export type CalculationCreateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: CalculationForm;
   getTotalWallet: (totalWallet: number, walletId: number) => number;
   isSubmitDisabled: boolean;
@@ -27,6 +28,7 @@ export const CalculationCreateScreen = ({
   isSubmitDisabled,
   isSubmitting,
   onLogoutPress,
+  currentProfile,
   onSubmit,
   variant,
   walletSelectOptions,
@@ -35,6 +37,7 @@ export const CalculationCreateScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Create Calculation"
       showBackButton
     >

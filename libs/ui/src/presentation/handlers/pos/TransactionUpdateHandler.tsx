@@ -9,6 +9,7 @@ import {
   useTransactionItemSelect,
   useTransactionPay,
   useCouponList,
+  useCurrentProfile,
 } from '../hooks';
 import {
   AuthLogoutUsecase,
@@ -18,6 +19,7 @@ import {
   CouponListUsecase,
   Variant,
   TransactionForm,
+  ProfileFindUsecase,
 } from '../../../domain';
 import {
   TransactionUpdateScreen,
@@ -39,6 +41,7 @@ export type TransactionUpdateHandlerProps = {
   transactionPayUsecase: TransactionPayUsecase;
   couponListUsecase: CouponListUsecase;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
 };
 
 export const TransactionUpdateHandler = ({
@@ -47,6 +50,7 @@ export const TransactionUpdateHandler = ({
   transactionPayUsecase,
   couponListUsecase,
   authLogoutUsecase,
+  profileFindUsecase,
 }: TransactionUpdateHandlerProps) => {
   const router = useRouter();
   const { print } = usePrinter();
@@ -59,6 +63,7 @@ export const TransactionUpdateHandler = ({
   const transactionPay = useTransactionPay(transactionPayUsecase);
   const couponList = useCouponList(couponListUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
 
   const formRef = useRef<UseFormReturn<TransactionForm> | null>(null);
 
@@ -287,6 +292,7 @@ export const TransactionUpdateHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       formRef={formRef}
       couponList={{
         onRetryButtonPress: () => couponList.dispatch({ type: 'FETCH' }),

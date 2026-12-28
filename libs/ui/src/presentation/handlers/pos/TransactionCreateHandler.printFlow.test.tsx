@@ -121,6 +121,7 @@ jest.mock('../hooks', () => ({
   useTransactionPay: () => transactionPayCtrl,
   useCouponList: () => couponListCtrl,
   useAuthLogout: () => authLogoutCtrl,
+  useCurrentProfile: () => null,
   useUsecase: () => transactionCreateCtrl,
 }));
 
@@ -130,6 +131,7 @@ const usecaseProps = {
   transactionPayUsecase: {} as never,
   couponListUsecase: {} as never,
   authLogoutUsecase: {} as never,
+  profileFindUsecase: {} as never,
 };
 
 const confirmLatestPrompt = async (title: string) => {

@@ -8,10 +8,11 @@ import {
 } from '../../components';
 import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
-import { Calculation } from '../../../../domain';
+import { Calculation, Profile } from '../../../../domain';
 
 export type CalculationListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (calculation: Calculation) => void;
   onDeleteMenuPress: (calculation: Calculation) => void;
   onCompleteMenuPress: (calculation: Calculation) => void;
@@ -34,6 +35,7 @@ export type CalculationListScreenProps = {
 
 export const CalculationListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onDeleteMenuPress,
   onCompleteMenuPress,
@@ -54,6 +56,7 @@ export const CalculationListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Calculations"
       rightActionItem={
         <Link href="/calculations/create">

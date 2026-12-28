@@ -7,10 +7,11 @@ import {
   Layout,
   CategoryListProps,
 } from '../../components';
-import { Category } from '../../../../domain';
+import { Category, Profile } from '../../../../domain';
 
 export type CategoryListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (category: Category) => void;
   onDeleteMenuPress: (category: Category) => void;
   onItemPress: (category: Category) => void;
@@ -26,6 +27,7 @@ export type CategoryListScreenProps = {
 
 export const CategoryListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onDeleteMenuPress,
   onItemPress,
@@ -41,6 +43,7 @@ export const CategoryListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Categories"
       rightActionItem={
         <Link href="/categories/create">

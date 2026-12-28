@@ -7,8 +7,9 @@ import {
   MockBudgetRepository,
   MockExpenseRepository,
   MockWalletRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
-import { AuthLogoutUsecase, ExpenseCreateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, ExpenseCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -42,6 +43,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     expenseCreateUsecase: new ExpenseCreateUsecase(
       expenseRepo,
       budgetRepo,

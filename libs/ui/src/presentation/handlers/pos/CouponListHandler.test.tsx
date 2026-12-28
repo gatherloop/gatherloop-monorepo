@@ -2,11 +2,12 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CouponListHandler } from './CouponListHandler';
-import { MockAuthRepository, MockCouponRepository } from '../../../data/mock';
+import { MockAuthRepository, MockCouponRepository, MockProfileRepository } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   CouponDeleteUsecase,
   CouponListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -29,6 +30,7 @@ const createProps = (
   const authRepo = options.authRepo ?? new MockAuthRepository();
   return {
     authLogoutUsecase: new AuthLogoutUsecase(authRepo),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     couponListUsecase: new CouponListUsecase(couponRepo, { coupons: [] }),
     couponDeleteUsecase: new CouponDeleteUsecase(couponRepo),
   };

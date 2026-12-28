@@ -7,10 +7,11 @@ import {
   Layout,
   ProductListProps,
 } from '../../components';
-import { Product, SaleType, StatusFilter } from '../../../../domain';
+import { Product, SaleType, StatusFilter, Profile } from '../../../../domain';
 
 export type ProductListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (product: Product) => void;
   onDeleteMenuPress: (product: Product) => void;
   onItemPress: (product: Product) => void;
@@ -38,6 +39,7 @@ export type ProductListScreenProps = {
 
 export const ProductListScreen = ({
   onLogoutPress,
+  currentProfile,
   onDeleteMenuPress,
   onEditMenuPress,
   onItemPress,
@@ -65,6 +67,7 @@ export const ProductListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Products"
       rightActionItem={
         <Link href="/products/create">

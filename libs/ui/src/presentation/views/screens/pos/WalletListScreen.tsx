@@ -2,10 +2,11 @@ import { Button } from 'tamagui';
 import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
 import { WalletList, Layout } from '../../components';
-import { Wallet } from '../../../../domain';
+import { Wallet, Profile } from '../../../../domain';
 
 export type WalletListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (wallet: Wallet) => void;
   onItemPress: (wallet: Wallet) => void;
   onTransferMenuPress: (wallet: Wallet) => void;
@@ -17,6 +18,7 @@ export type WalletListScreenProps = {
 
 export const WalletListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onItemPress,
   onTransferMenuPress,
@@ -28,6 +30,7 @@ export const WalletListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Wallets"
       rightActionItem={
         <Link href="/wallets/create">

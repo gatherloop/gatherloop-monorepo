@@ -2,12 +2,14 @@ import {
   ApiAuthRepository,
   ApiStockCheckRepository,
   UrlStockCheckListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   StockCheckListUsecase,
   StockCheckDeleteUsecase,
   AuthLogoutUsecase,
   StockCheckListParams,
+  ProfileFindUsecase,
 } from '../../domain';
 import { StockCheckListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -23,6 +25,9 @@ export function StockCheckList({ stockCheckListParams }: StockCheckListProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const stockCheckDeleteUsecase = new StockCheckDeleteUsecase(stockCheckRepository);
   const stockCheckListUsecase = new StockCheckListUsecase(
     stockCheckRepository,
@@ -33,6 +38,7 @@ export function StockCheckList({ stockCheckListParams }: StockCheckListProps) {
   return (
     <StockCheckListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       stockCheckListUsecase={stockCheckListUsecase}
       stockCheckDeleteUsecase={stockCheckDeleteUsecase}
     />

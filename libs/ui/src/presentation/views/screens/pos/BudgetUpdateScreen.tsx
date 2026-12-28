@@ -1,6 +1,6 @@
 import { ScrollView } from 'tamagui';
 import { BudgetFormView, BudgetFormViewProps, Layout } from '../../components';
-import { BudgetForm } from '../../../../domain';
+import { BudgetForm, Profile } from '../../../../domain';
 
 export type BudgetUpdateScreenProps = {
   defaultValues: BudgetForm;
@@ -8,13 +8,14 @@ export type BudgetUpdateScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   variant: BudgetFormViewProps['variant'];
   serverError?: string;
 };
 
 export const BudgetUpdateScreen = (props: BudgetUpdateScreenProps) => {
   return (
-    <Layout title="Update Budget" showBackButton onLogoutPress={props.onLogoutPress}>
+    <Layout title="Update Budget" showBackButton onLogoutPress={props.onLogoutPress} currentProfile={props.currentProfile}>
       <ScrollView>
         <BudgetFormView
           defaultValues={props.defaultValues}

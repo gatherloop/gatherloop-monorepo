@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CouponUpdateHandler } from './CouponUpdateHandler';
-import { MockAuthRepository, MockCouponRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, CouponUpdateUsecase } from '../../../domain';
+import { MockAuthRepository, MockCouponRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, CouponUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -33,6 +33,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     couponUpdateUsecase: new CouponUpdateUsecase(couponRepo, {
       couponId,
       coupon: preloadedCoupon,
@@ -123,6 +124,7 @@ describe('CouponUpdateHandler', () => {
       render(
         <CouponUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           couponUpdateUsecase={couponUpdateUsecase}
         />
       );
@@ -181,6 +183,7 @@ describe('CouponUpdateHandler', () => {
       render(
         <CouponUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           couponUpdateUsecase={couponUpdateUsecase}
         />
       );
@@ -212,6 +215,7 @@ describe('CouponUpdateHandler', () => {
       render(
         <CouponUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           couponUpdateUsecase={couponUpdateUsecase}
         />
       );
@@ -243,6 +247,7 @@ describe('CouponUpdateHandler', () => {
       render(
         <CouponUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           couponUpdateUsecase={new CouponUpdateUsecase(couponRepo, {
             couponId: 1,
             coupon: null,

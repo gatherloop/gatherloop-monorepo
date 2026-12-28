@@ -1,9 +1,14 @@
-import { ApiAuthRepository, ApiCouponRepository } from '../../data';
+import {
+  ApiAuthRepository,
+  ApiCouponRepository,
+  ApiProfileRepository,
+} from '../../data';
 import {
   CouponListUsecase,
   CouponDeleteUsecase,
   AuthLogoutUsecase,
   CouponListParams,
+  ProfileFindUsecase,
 } from '../../domain';
 import { CouponListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -18,6 +23,9 @@ export function CouponList({ couponListParams }: CouponListProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const couponDeleteUsecase = new CouponDeleteUsecase(couponRepository);
   const couponListUsecase = new CouponListUsecase(
     couponRepository,
@@ -27,6 +35,7 @@ export function CouponList({ couponListParams }: CouponListProps) {
   return (
     <CouponListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       couponListUsecase={couponListUsecase}
       couponDeleteUsecase={couponDeleteUsecase}
     />

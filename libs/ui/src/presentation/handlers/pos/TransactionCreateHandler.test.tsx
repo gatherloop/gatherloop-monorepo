@@ -10,6 +10,7 @@ import {
   MockTransactionRepository,
   MockVariantRepository,
   MockWalletRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
@@ -17,6 +18,7 @@ import {
   TransactionCreateUsecase,
   TransactionItemSelectUsecase,
   TransactionPayUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -52,6 +54,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     transactionCreateUsecase: new TransactionCreateUsecase(transactionRepo),
     transactionItemSelectUsecase: new TransactionItemSelectUsecase(
       productRepo,
@@ -206,6 +209,7 @@ describe('TransactionCreateHandler', () => {
       render(
         <TransactionCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           transactionCreateUsecase={new TransactionCreateUsecase(transactionRepo)}
           transactionItemSelectUsecase={new TransactionItemSelectUsecase(
             productRepo,
@@ -285,6 +289,7 @@ describe('TransactionCreateHandler', () => {
       render(
         <TransactionCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           transactionCreateUsecase={new TransactionCreateUsecase(transactionRepo)}
           transactionItemSelectUsecase={new TransactionItemSelectUsecase(
             new MockProductRepository(),

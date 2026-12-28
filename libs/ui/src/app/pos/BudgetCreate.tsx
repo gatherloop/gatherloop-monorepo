@@ -1,5 +1,13 @@
-import { ApiAuthRepository, ApiBudgetRepository } from '../../data';
-import { AuthLogoutUsecase, BudgetCreateUsecase } from '../../domain';
+import {
+  ApiAuthRepository,
+  ApiBudgetRepository,
+  ApiProfileRepository,
+} from '../../data';
+import {
+  AuthLogoutUsecase,
+  BudgetCreateUsecase,
+  ProfileFindUsecase,
+} from '../../domain';
 import { BudgetCreateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
 
@@ -10,11 +18,15 @@ export function BudgetCreate() {
 
   const budgetCreateUsecase = new BudgetCreateUsecase(budgetRepository);
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
 
   return (
     <BudgetCreateHandler
       budgetCreateUsecase={budgetCreateUsecase}
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
     />
   );
 }

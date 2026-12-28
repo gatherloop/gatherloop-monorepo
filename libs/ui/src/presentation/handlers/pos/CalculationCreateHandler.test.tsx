@@ -6,8 +6,9 @@ import {
   MockAuthRepository,
   MockCalculationRepository,
   MockWalletRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
-import { AuthLogoutUsecase, CalculationCreateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, CalculationCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -35,6 +36,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     calculationCreateUsecase: new CalculationCreateUsecase(
       calculationRepo,
       walletRepo,
@@ -90,6 +92,7 @@ describe('CalculationCreateHandler', () => {
       render(
         <CalculationCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           calculationCreateUsecase={new CalculationCreateUsecase(
             calculationRepo,
             walletRepo,
@@ -144,6 +147,7 @@ describe('CalculationCreateHandler', () => {
       render(
         <CalculationCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           calculationCreateUsecase={new CalculationCreateUsecase(
             calculationRepo,
             walletRepo,
@@ -174,6 +178,7 @@ describe('CalculationCreateHandler', () => {
       render(
         <CalculationCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           calculationCreateUsecase={new CalculationCreateUsecase(
             calculationRepo,
             walletRepo,
@@ -208,6 +213,7 @@ describe('CalculationCreateHandler', () => {
       render(
         <CalculationCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           calculationCreateUsecase={new CalculationCreateUsecase(
             calculationRepo,
             walletRepo,

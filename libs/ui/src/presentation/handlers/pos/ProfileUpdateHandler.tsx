@@ -44,6 +44,7 @@ export const ProfileUpdateHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={profileUpdate.state.profile}
       variant={match(profileUpdate.state)
         .returnType<ProfileUpdateScreenProps['variant']>()
         .with({ type: P.union('idle', 'loading') }, () => ({

@@ -2,11 +2,13 @@ import {
   ApiAuthRepository,
   ApiTagRepository,
   ApiVariantRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
   TagAssignmentParams,
   TagAssignmentUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { TagAssignmentHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -22,6 +24,9 @@ export function TagAssignment({ tagAssignmentParams }: TagAssignmentProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const tagAssignmentUsecase = new TagAssignmentUsecase(
     tagRepository,
     variantRepository,
@@ -31,6 +36,7 @@ export function TagAssignment({ tagAssignmentParams }: TagAssignmentProps) {
   return (
     <TagAssignmentHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       tagAssignmentUsecase={tagAssignmentUsecase}
     />
   );

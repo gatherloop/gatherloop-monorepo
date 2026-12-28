@@ -5,7 +5,11 @@ import {
   AvailabilityMovementHistorySheetProps,
   Layout,
 } from '../../components';
-import { AvailabilityForm, AvailabilityProduct } from '../../../../domain';
+import {
+  AvailabilityForm,
+  AvailabilityProduct,
+  Profile,
+} from '../../../../domain';
 import { AvailabilityViewHistoryPress } from '../../components/availability/AvailabilityVariantRow';
 
 export type AvailabilityScreenProps = {
@@ -16,6 +20,7 @@ export type AvailabilityScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   serverError?: string;
   onViewHistoryPress: AvailabilityViewHistoryPress;
   historySheet: AvailabilityMovementHistorySheetProps;
@@ -23,7 +28,11 @@ export type AvailabilityScreenProps = {
 
 export const AvailabilityScreen = (props: AvailabilityScreenProps) => {
   return (
-    <Layout title="Availability" onLogoutPress={props.onLogoutPress}>
+    <Layout
+      title="Availability"
+      onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
+    >
       <AvailabilityFormView
         variant={props.variant}
         products={props.products}

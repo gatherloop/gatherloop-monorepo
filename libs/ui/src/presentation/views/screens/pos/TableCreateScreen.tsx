@@ -1,9 +1,10 @@
 import { ScrollView } from 'tamagui';
 import { TableFormView, TableFormViewProps, Layout } from '../../components';
-import { TableForm } from '../../../../domain';
+import { TableForm, Profile } from '../../../../domain';
 
 export type TableCreateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: TableForm;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
@@ -17,12 +18,18 @@ export const TableCreateScreen = ({
   isSubmitDisabled,
   isSubmitting,
   onLogoutPress,
+  currentProfile,
   onSubmit,
   variant,
   serverError,
 }: TableCreateScreenProps) => {
   return (
-    <Layout onLogoutPress={onLogoutPress} title="Create Table" showBackButton>
+    <Layout
+      onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
+      title="Create Table"
+      showBackButton
+    >
       <ScrollView>
         <TableFormView
           defaultValues={defaultValues}

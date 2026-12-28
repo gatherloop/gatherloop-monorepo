@@ -4,7 +4,7 @@ import {
   WalletTransferFormViewProps,
   Layout,
 } from '../../components';
-import { WalletTransferForm } from '../../../../domain';
+import { WalletTransferForm, Profile } from '../../../../domain';
 
 export type WalletTransferCreateScreenProps = {
   defaultValues: WalletTransferForm;
@@ -12,6 +12,7 @@ export type WalletTransferCreateScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   variant: WalletTransferFormViewProps['variant'];
   walletSelectOptions: Array<{ label: string; value: number }>;
   serverError?: string;
@@ -19,7 +20,7 @@ export type WalletTransferCreateScreenProps = {
 
 export const WalletTransferCreateScreen = (props: WalletTransferCreateScreenProps) => {
   return (
-    <Layout title="Create Transfer" showBackButton onLogoutPress={props.onLogoutPress}>
+    <Layout title="Create Transfer" showBackButton onLogoutPress={props.onLogoutPress} currentProfile={props.currentProfile}>
       <ScrollView>
         <WalletTransferFormView
           defaultValues={props.defaultValues}

@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StockCheckCreateHandler } from './StockCheckCreateHandler';
-import { MockAuthRepository, MockStockCheckRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, StockCheckCreateUsecase } from '../../../domain';
+import { MockAuthRepository, MockStockCheckRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, StockCheckCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -30,6 +30,7 @@ const createProps = (options: { shouldFail?: boolean } = {}) => {
   if (options.shouldFail) stockCheckRepo.shouldFail = true;
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     stockCheckCreateUsecase: new StockCheckCreateUsecase(stockCheckRepo, {
       items,
     }),

@@ -20,9 +20,11 @@ import {
 } from 'tamagui';
 import { useSidebarState } from './Sidebar.state';
 import { Link } from 'solito/link';
+import { Profile } from '../../../../../domain';
 
 export type SidebarProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
 };
 
 export const Sidebar = (props: SidebarProps) => {
@@ -164,13 +166,28 @@ export const Sidebar = (props: SidebarProps) => {
                 padding="$1"
                 borderWidth={1}
                 borderColor="$borderColor"
-                width={180}
+                width={200}
                 enterStyle={{ y: 10, opacity: 0 }}
                 exitStyle={{ y: 10, opacity: 0 }}
                 elevate
                 animation={['quick', { opacity: { overshootClamping: true } }]}
               >
                 <YGroup width="100%">
+                  {props.currentProfile && (
+                    <YStack
+                      paddingHorizontal="$3"
+                      paddingVertical="$2"
+                      borderBottomWidth={1}
+                      borderBottomColor="$borderColor"
+                    >
+                      <Paragraph fontWeight="bold" numberOfLines={1}>
+                        {props.currentProfile.name}
+                      </Paragraph>
+                      <Paragraph size="$2" color="$gray10" numberOfLines={1}>
+                        {props.currentProfile.username}
+                      </Paragraph>
+                    </YStack>
+                  )}
                   <YGroup.Item>
                     <ListItem
                       icon={User}

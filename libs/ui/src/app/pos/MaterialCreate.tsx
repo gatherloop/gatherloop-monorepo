@@ -3,12 +3,14 @@ import {
   ApiMaterialRepository,
   ApiSupplierRepository,
   UrlSupplierListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
   MaterialCreateUsecase,
   SupplierListParams,
   SupplierListUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { MaterialCreateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -25,6 +27,9 @@ export function MaterialCreate({ supplierListParams }: MaterialCreateProps) {
   const supplierListQueryRepository = new UrlSupplierListQueryRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const materialCreateUsecase = new MaterialCreateUsecase(materialRepository);
   const supplierListUsecase = new SupplierListUsecase(
     supplierRepository,
@@ -35,6 +40,7 @@ export function MaterialCreate({ supplierListParams }: MaterialCreateProps) {
   return (
     <MaterialCreateHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       materialCreateUsecase={materialCreateUsecase}
       supplierListUsecase={supplierListUsecase}
     />

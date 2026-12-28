@@ -2,10 +2,11 @@ import { Button } from 'tamagui';
 import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
 import { VariantDeleteAlert, VariantList, Layout } from '../../components';
-import { Variant } from '../../../../domain';
+import { Variant, Profile } from '../../../../domain';
 
 export type VariantListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (variant: Variant) => void;
   onDeleteMenuPress: (variant: Variant) => void;
   onItemPress: (variant: Variant) => void;
@@ -28,6 +29,7 @@ export type VariantListScreenProps = {
 
 export const VariantListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onDeleteMenuPress,
   onItemPress,
@@ -50,6 +52,7 @@ export const VariantListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Variants"
       rightActionItem={
         <Link href="/variants/create">

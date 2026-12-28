@@ -2,12 +2,14 @@ import {
   ApiAuthRepository,
   ApiVariantRepository,
   UrlVariantListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   VariantListUsecase,
   VariantDeleteUsecase,
   AuthLogoutUsecase,
   VariantListParams,
+  ProfileFindUsecase,
 } from '../../domain';
 import { VariantListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -24,6 +26,9 @@ export function VariantList({ variantListParams }: VariantListProps) {
 
   const variantDeleteUsecase = new VariantDeleteUsecase(variantRepository);
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const variantListUsecase = new VariantListUsecase(
     variantRepository,
     variantListQueryRepository,
@@ -33,6 +38,7 @@ export function VariantList({ variantListParams }: VariantListProps) {
   return (
     <VariantListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       variantListUsecase={variantListUsecase}
       variantDeleteUsecase={variantDeleteUsecase}
     />

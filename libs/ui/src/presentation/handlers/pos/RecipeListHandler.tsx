@@ -1,9 +1,13 @@
 import { useCallback } from 'react';
 import { useRouter } from 'solito/router';
 import { match, P } from 'ts-pattern';
-import { AuthLogoutUsecase, VariantListUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  VariantListUsecase,
+  ProfileFindUsecase,
+} from '../../../domain';
 import { useFocusEffect } from '../../../utils';
-import { useAuthLogout, useUsecase } from '../hooks';
+import { useAuthLogout, useUsecase, useCurrentProfile } from '../hooks';
 import {
   RecipeListScreen,
   RecipeListScreenProps,
@@ -11,14 +15,17 @@ import {
 
 export type RecipeListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   variantListUsecase: VariantListUsecase;
 };
 
 export const RecipeListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   variantListUsecase,
 }: RecipeListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const variantList = useUsecase(variantListUsecase);
   const router = useRouter();
 
@@ -33,6 +40,7 @@ export const RecipeListHandler = ({
   return (
     <RecipeListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onItemPress={(variant) => router.push(`/recipes/${variant.id}`)}
       onRetryButtonPress={() => variantList.dispatch({ type: 'FETCH' })}
       isRevalidating={variantList.state.type === 'revalidating'}

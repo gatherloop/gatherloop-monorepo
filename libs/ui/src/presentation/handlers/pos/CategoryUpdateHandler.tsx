@@ -1,9 +1,13 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, CategoryUpdateUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  CategoryUpdateUsecase,
+  ProfileFindUsecase,
+} from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   CategoryUpdateScreen,
   CategoryUpdateScreenProps,
@@ -11,14 +15,17 @@ import {
 
 export type CategoryUpdateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   categoryUpdateUsecase: CategoryUpdateUsecase;
 };
 
 export const CategoryUpdateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   categoryUpdateUsecase,
 }: CategoryUpdateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const categoryUpdate = useUsecase(categoryUpdateUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -35,6 +42,7 @@ export const CategoryUpdateHandler = ({
   return (
     <CategoryUpdateScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       defaultValues={categoryUpdate.state.values}
       isSubmitDisabled={
         categoryUpdate.state.type === 'submitting' ||

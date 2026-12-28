@@ -2,12 +2,14 @@ import {
   ApiAuthRepository,
   ApiRentalRepository,
   UrlRentalListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   RentalListUsecase,
   RentalDeleteUsecase,
   AuthLogoutUsecase,
   RentalListParams,
+  ProfileFindUsecase,
 } from '../../domain';
 import { RentalListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -23,6 +25,9 @@ export function RentalList({ rentalListParams }: RentalListProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const rentalListUsecase = new RentalListUsecase(
     rentalRepository,
     rentalListQueryRepository,
@@ -33,6 +38,7 @@ export function RentalList({ rentalListParams }: RentalListProps) {
   return (
     <RentalListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       rentalListUsecase={rentalListUsecase}
       rentalDeleteUsecase={rentalDeleteUsecase}
     />

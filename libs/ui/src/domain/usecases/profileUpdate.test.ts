@@ -30,6 +30,7 @@ describe('ProfileUpdateUsecase', () => {
       username: repository.profile.username,
       name: repository.profile.name,
     });
+    expect(tester.state.profile).toEqual(repository.profile);
   });
 
   it('starts loaded when the profile is preloaded', () => {
@@ -58,6 +59,10 @@ describe('ProfileUpdateUsecase', () => {
     expect(tester.state.type).toBe('loaded');
     expect(repository.profile.username).toBe('newadmin');
     expect(repository.profile.name).toBe('New Admin');
+    expect(tester.state.profile).toMatchObject({
+      username: 'newadmin',
+      name: 'New Admin',
+    });
   });
 
   it('accepts another submit after a successful one', async () => {
@@ -115,6 +120,7 @@ describe('ProfileUpdateUsecase', () => {
     await flushPromises();
     expect(tester.state.type).toBe('submitError');
     expect(tester.state.errorMessage).toBe('Submit failed');
+    expect(tester.state.profile).toMatchObject({ username: 'admin' });
 
     tester.dispatch({ type: 'SUBMIT_CANCEL' });
     expect(tester.state.type).toBe('loaded');

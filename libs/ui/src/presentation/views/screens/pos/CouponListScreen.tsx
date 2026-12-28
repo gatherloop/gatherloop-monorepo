@@ -3,10 +3,11 @@ import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
 import { CouponDeleteAlert, CouponList, Layout } from '../../components';
 import type { CouponListProps } from '../../components';
-import { Coupon } from '../../../../domain';
+import { Coupon, Profile } from '../../../../domain';
 
 export type CouponListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (coupon: Coupon) => void;
   onDeleteMenuPress: (coupon: Coupon) => void;
   onItemPress: (coupon: Coupon) => void;
@@ -22,6 +23,7 @@ export type CouponListScreenProps = {
 
 export const CouponListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onDeleteMenuPress,
   onItemPress,
@@ -37,6 +39,7 @@ export const CouponListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Coupons"
       rightActionItem={
         <Link href="/coupons/create">

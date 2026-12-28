@@ -1,24 +1,27 @@
 import { useRouter } from 'solito/router';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
-import { AuthLogoutUsecase, WalletTransferCreateUsecase } from '../../../domain';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { AuthLogoutUsecase, WalletTransferCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { WalletTransferCreateScreen } from '../../views/screens/pos/WalletTransferCreateScreen';
 
 export type WalletTransferCreateHandlerProps = {
   walletId: number;
   walletTransferCreateUsecase: WalletTransferCreateUsecase;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
 };
 
 export const WalletTransferCreateHandler = ({
   walletId,
   walletTransferCreateUsecase,
   authLogoutUsecase,
+  profileFindUsecase,
 }: WalletTransferCreateHandlerProps) => {
   const router = useRouter();
   const walletTransferCreate = useUsecase(walletTransferCreateUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const toast = useToastController();
 
   useEffect(() => {
@@ -44,6 +47,7 @@ export const WalletTransferCreateHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       variant={{ type: 'loaded' }}
       walletSelectOptions={walletTransferCreate.state.wallets
         .filter(

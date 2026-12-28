@@ -2,11 +2,12 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WalletTransferListHandler } from './WalletTransferListHandler';
-import { MockAuthRepository, MockWalletRepository } from '../../../data/mock';
+import { MockAuthRepository, MockWalletRepository, MockProfileRepository } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   WalletDetailUsecase,
   WalletTransferListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -33,6 +34,7 @@ const createProps = (
   return {
     walletId,
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     walletDetailUsecase: new WalletDetailUsecase(walletRepo, {
       walletId,
       wallet: null,

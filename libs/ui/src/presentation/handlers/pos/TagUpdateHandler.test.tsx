@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TagUpdateHandler } from './TagUpdateHandler';
-import { MockAuthRepository, MockTagRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, TagUpdateUsecase } from '../../../domain';
+import { MockAuthRepository, MockTagRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, TagUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -31,6 +31,7 @@ const createProps = (options: {
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     tagUpdateUsecase: new TagUpdateUsecase(tagRepo, {
       tagId,
       tag: preloadedTag,
@@ -135,6 +136,7 @@ describe('TagUpdateHandler', () => {
       render(
         <TagUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           tagUpdateUsecase={new TagUpdateUsecase(tagRepo, {
             tagId: preloadedTag.id,
             tag: preloadedTag,
@@ -168,6 +170,7 @@ describe('TagUpdateHandler', () => {
       render(
         <TagUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           tagUpdateUsecase={tagUpdateUsecase}
         />
       );
@@ -225,6 +228,7 @@ describe('TagUpdateHandler', () => {
       render(
         <TagUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           tagUpdateUsecase={new TagUpdateUsecase(tagRepo, {
             tagId: preloadedTag.id,
             tag: preloadedTag,
@@ -276,6 +280,7 @@ describe('TagUpdateHandler', () => {
       render(
         <TagUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           tagUpdateUsecase={tagUpdateUsecase}
         />
       );
@@ -307,6 +312,7 @@ describe('TagUpdateHandler', () => {
       render(
         <TagUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           tagUpdateUsecase={tagUpdateUsecase}
         />
       );
@@ -338,6 +344,7 @@ describe('TagUpdateHandler', () => {
       render(
         <TagUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           tagUpdateUsecase={new TagUpdateUsecase(tagRepo, {
             tagId: 1,
             tag: null,

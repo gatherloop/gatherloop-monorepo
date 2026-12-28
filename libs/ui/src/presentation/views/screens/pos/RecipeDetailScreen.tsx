@@ -10,10 +10,15 @@ import {
 } from 'tamagui';
 import { match } from 'ts-pattern';
 import { ErrorView, Layout, LoadingView, Markdown } from '../../components';
-import { EffectiveMaterial, EffectiveMaterialSource } from '../../../../domain';
+import {
+  EffectiveMaterial,
+  EffectiveMaterialSource,
+  Profile,
+} from '../../../../domain';
 
 export type RecipeDetailScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onRetryButtonPress: () => void;
   variant:
     | { type: 'loading' }
@@ -49,7 +54,12 @@ const formatAmount = (amount: number) =>
 
 export const RecipeDetailScreen = (props: RecipeDetailScreenProps) => {
   return (
-    <Layout title="Recipe" showBackButton onLogoutPress={props.onLogoutPress}>
+    <Layout
+      title="Recipe"
+      showBackButton
+      onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
+    >
       {match(props.variant)
         .with({ type: 'loading' }, () => (
           <LoadingView title="Fetching Recipe..." />

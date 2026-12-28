@@ -2,10 +2,11 @@ import { Button } from 'tamagui';
 import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
 import { SupplierDeleteAlert, SupplierList, Layout } from '../../components';
-import { Supplier } from '../../../../domain';
+import { Supplier, Profile } from '../../../../domain';
 
 export type SupplierListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onDeleteMenuPress: (supplier: Supplier) => void;
   onOpenMapMenuPress: (supplier: Supplier) => void;
   onEditMenuPress: (supplier: Supplier) => void;
@@ -31,6 +32,7 @@ export type SupplierListScreenProps = {
 
 export const SupplierListScreen = ({
   onLogoutPress,
+  currentProfile,
   onDeleteMenuPress,
   onOpenMapMenuPress,
   onEditMenuPress,
@@ -56,6 +58,7 @@ export const SupplierListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Suppliers"
       rightActionItem={
         <Link href="/suppliers/create">

@@ -7,11 +7,13 @@ import {
   MockMaterialRepository,
   MockSupplierRepository,
   MockSupplierListQueryRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   MaterialUpdateUsecase,
   SupplierListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -50,6 +52,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     materialUpdateUsecase: new MaterialUpdateUsecase(materialRepo, {
       materialId,
       material: preloadedMaterial,
@@ -154,6 +157,7 @@ describe('MaterialUpdateHandler', () => {
       render(
         <MaterialUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           materialUpdateUsecase={new MaterialUpdateUsecase(materialRepo, {
             materialId: excludedMaterial.id,
             material: excludedMaterial,
@@ -179,6 +183,7 @@ describe('MaterialUpdateHandler', () => {
       render(
         <MaterialUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           materialUpdateUsecase={new MaterialUpdateUsecase(materialRepo, {
             materialId: 1,
             material: null,
@@ -214,6 +219,7 @@ describe('MaterialUpdateHandler', () => {
       render(
         <MaterialUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           materialUpdateUsecase={new MaterialUpdateUsecase(materialRepo, {
             materialId: 1,
             material: null,
@@ -264,6 +270,7 @@ describe('MaterialUpdateHandler', () => {
       render(
         <MaterialUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           materialUpdateUsecase={new MaterialUpdateUsecase(materialRepo, {
             materialId: preloadedMaterial.id,
             material: preloadedMaterial,
@@ -297,6 +304,7 @@ describe('MaterialUpdateHandler', () => {
       render(
         <MaterialUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           materialUpdateUsecase={materialUpdateUsecase}
           supplierListUsecase={createSupplierListUsecase()}
         />
@@ -356,6 +364,7 @@ describe('MaterialUpdateHandler', () => {
       render(
         <MaterialUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           materialUpdateUsecase={materialUpdateUsecase}
           supplierListUsecase={createSupplierListUsecase()}
         />
@@ -388,6 +397,7 @@ describe('MaterialUpdateHandler', () => {
       render(
         <MaterialUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           materialUpdateUsecase={materialUpdateUsecase}
           supplierListUsecase={createSupplierListUsecase()}
         />

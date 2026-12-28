@@ -8,8 +8,13 @@ import {
   MockVariantRepository,
   createMenuVariants,
   mockTags,
+  MockProfileRepository,
 } from '../../../data/mock';
-import { AuthLogoutUsecase, TagAssignmentUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  TagAssignmentUsecase,
+  ProfileFindUsecase,
+} from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -45,6 +50,7 @@ const createProps = (
     tagRepo,
     props: {
       authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+      profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
       tagAssignmentUsecase: new TagAssignmentUsecase(tagRepo, variantRepo, {
         tagId: mockTags[0].id,
       }),

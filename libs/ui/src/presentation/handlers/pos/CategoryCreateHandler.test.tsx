@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CategoryCreateHandler } from './CategoryCreateHandler';
-import { MockAuthRepository, MockCategoryRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, CategoryCreateUsecase } from '../../../domain';
+import { MockAuthRepository, MockCategoryRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, CategoryCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -21,6 +21,7 @@ const createProps = (options: { shouldFail?: boolean } = {}) => {
   if (options.shouldFail) categoryRepo.setShouldFail(true);
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     categoryCreateUsecase: new CategoryCreateUsecase(categoryRepo),
   };
 };
@@ -71,6 +72,7 @@ describe('CategoryCreateHandler', () => {
       render(
         <CategoryCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           categoryCreateUsecase={new CategoryCreateUsecase(categoryRepo)}
         />
       );
@@ -151,6 +153,7 @@ describe('CategoryCreateHandler', () => {
       render(
         <CategoryCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           categoryCreateUsecase={new CategoryCreateUsecase(categoryRepo)}
         />
       );

@@ -15,6 +15,7 @@ import {
   RentalCheckinForm,
   Ticket,
   Variant,
+  Profile,
 } from '../../../../domain';
 
 export type RentalCheckinScreenProps = {
@@ -25,6 +26,7 @@ export type RentalCheckinScreenProps = {
   isSubmitting: boolean;
   isSubmitSuccess: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   formRef?: MutableRefObject<UseFormReturn<RentalCheckinForm> | null>;
   tickets: Ticket[];
   rentalItemSelect: {
@@ -96,6 +98,7 @@ export const RentalCheckinScreen = (props: RentalCheckinScreenProps) => {
       title="Checkin Rental"
       showBackButton
       onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
     >
       {isCompactLayout ? (
         <YStack flex={1}>{formView}</YStack>

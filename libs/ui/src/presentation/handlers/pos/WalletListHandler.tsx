@@ -1,22 +1,25 @@
 import { useRouter } from 'solito/router';
 import { match, P } from 'ts-pattern';
 import { useCallback } from 'react';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import { useFocusEffect } from '../../../utils';
-import { AuthLogoutUsecase, WalletListUsecase } from '../../../domain';
+import { AuthLogoutUsecase, WalletListUsecase, ProfileFindUsecase } from '../../../domain';
 import { Wallet } from '../../../domain';
 import { WalletListScreen, WalletListScreenProps } from '../../views/screens/pos/WalletListScreen';
 
 export type WalletListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   walletListUsecase: WalletListUsecase;
 };
 
 export const WalletListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   walletListUsecase,
 }: WalletListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const walletList = useUsecase(walletListUsecase);
   const router = useRouter();
 
@@ -29,6 +32,7 @@ export const WalletListHandler = ({
   return (
     <WalletListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(wallet: Wallet) =>
         router.push(`/wallets/${wallet.id}`)
       }

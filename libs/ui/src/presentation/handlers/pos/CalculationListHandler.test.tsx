@@ -2,12 +2,13 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CalculationListHandler } from './CalculationListHandler';
-import { MockAuthRepository, MockCalculationRepository } from '../../../data/mock';
+import { MockAuthRepository, MockCalculationRepository, MockProfileRepository } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   CalculationCompleteUsecase,
   CalculationDeleteUsecase,
   CalculationListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -29,6 +30,7 @@ const createProps = (
   const calculationRepo = options.calculationRepo ?? new MockCalculationRepository();
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     calculationListUsecase: new CalculationListUsecase(calculationRepo, {
       calculations: [],
     }),
