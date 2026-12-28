@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  Material,
   MaterialAmount,
   MaterialAmountForm,
   materialAmountFormSchema,
@@ -70,3 +71,57 @@ export const variantFormSchema = z.object({
   ),
   tagIds: z.array(z.number()),
 });
+
+export type EffectiveMaterialSource = 'product' | 'variant' | 'override';
+
+export type EffectiveMaterial = {
+  materialId: number;
+  amount: number;
+  material: Material;
+  source: EffectiveMaterialSource;
+};
+
+type MaterialAmountLike = Pick<
+  MaterialAmountForm,
+  'materialId' | 'amount' | 'material'
+>;
+
+export const getEffectiveMaterials = (
+  productMaterials: MaterialAmountLike[],
+  variantMaterials: MaterialAmountLike[]
+): EffectiveMaterial[] => {
+  const variantMaterialIds = new Set(
+    variantMaterials.map(({ materialId }) => materialId)
+  );
+  const productMaterialIds = new Set(
+    productMaterials.map(({ materialId }) => materialId)
+  );
+
+  const inherited = productMaterials
+    .filter(({ materialId }) => !variantMaterialIds.has(materialId))
+    .map(({ materialId, amount, material }) => ({
+      materialId,
+      amount,
+      material,
+      source: 'product' as const,
+    }));
+
+  const ownMaterials = variantMaterials.map(
+    ({ materialId, amount, material }) => ({
+      materialId,
+      amount,
+      material,
+      source: productMaterialIds.has(materialId)
+        ? ('override' as const)
+        : ('variant' as const),
+    })
+  );
+
+  return [...inherited, ...ownMaterials];
+};
+
+export const getFoodCost = (materials: MaterialAmountLike[]): number =>
+  materials.reduce(
+    (total, { material, amount }) => total + material.price * amount,
+    0
+  );

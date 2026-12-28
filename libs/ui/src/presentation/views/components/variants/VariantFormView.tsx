@@ -33,8 +33,11 @@ import {
   Product,
   Tag,
   VariantForm,
+  getEffectiveMaterials,
+  getFoodCost,
   variantFormSchema,
 } from '../../../../domain';
+import { VariantInheritedMaterials } from './VariantInheritedMaterials';
 
 const variantFormResolver = zodResolver(variantFormSchema, {}, { raw: true });
 
@@ -52,6 +55,9 @@ export type VariantFormViewProps = {
 
 export const VariantFormView = (props: VariantFormViewProps) => {
   const isRental = props.product?.saleType === 'rental';
+  const productMaterials = props.product?.materials ?? [];
+  const getVariantFoodCost = (materials: VariantForm['materials']) =>
+    getFoodCost(getEffectiveMaterials(productMaterials, materials));
 
   return (
     <FormView
@@ -139,13 +145,7 @@ export const VariantFormView = (props: VariantFormViewProps) => {
                       {([materials]) => (
                         <H4>
                           Rp.{' '}
-                          {materials
-                            .reduce(
-                              (prev, curr) =>
-                                prev + curr.material.price * curr.amount,
-                              0
-                            )
-                            .toLocaleString('id')}
+                          {getVariantFoodCost(materials).toLocaleString('id')}
                         </H4>
                       )}
                     </FieldWatch>
@@ -162,13 +162,7 @@ export const VariantFormView = (props: VariantFormViewProps) => {
                       {([price, materials]) => (
                         <H4>
                           {(price > 0
-                            ? (materials.reduce(
-                                (prev, curr) =>
-                                  prev + curr.material.price * curr.amount,
-                                0
-                              ) /
-                                price) *
-                              100
+                            ? (getVariantFoodCost(materials) / price) * 100
                             : 0
                           ).toFixed(1)}
                           %
@@ -291,11 +285,30 @@ export const VariantFormView = (props: VariantFormViewProps) => {
                   value: 'materials',
                   label: 'Materials',
                   content: (
-                    <MaterialAmountFieldArray
-                      title="Materials"
-                      sheetDescription="Material will automatically added to variant"
-                      MaterialList={props.MaterialList}
-                    />
+                    <YStack gap="$5">
+                      <FieldWatch control={form.control} name={['materials']}>
+                        {([materials]) => (
+                          <VariantInheritedMaterials
+                            productMaterials={productMaterials}
+                            variantMaterials={materials}
+                          />
+                        )}
+                      </FieldWatch>
+                      <MaterialAmountFieldArray
+                        title={
+                          productMaterials.length > 0
+                            ? 'Variant Materials'
+                            : 'Materials'
+                        }
+                        description={
+                          productMaterials.length > 0
+                            ? 'Only what this variant adds on top of the product materials, or a product material with a different amount.'
+                            : undefined
+                        }
+                        sheetDescription="Material will automatically added to variant"
+                        MaterialList={props.MaterialList}
+                      />
+                    </YStack>
                   ),
                 },
                 {

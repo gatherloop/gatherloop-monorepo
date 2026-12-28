@@ -6,8 +6,26 @@ import type { VariantForm } from '../../../../domain';
 import {
   mockProduct,
   mockMaterial,
+  mockMaterials,
   mockTags,
 } from '../../../../../.storybook/mocks/mockData';
+
+const [coffeeBean, freshMilk] = mockMaterials;
+const vanillaSyrup = {
+  ...mockMaterial,
+  id: 99,
+  name: 'Vanilla Syrup',
+  price: 120000,
+  unit: 'liter',
+};
+
+const productWithMaterials = {
+  ...mockProduct,
+  materials: [
+    { id: 1, materialId: coffeeBean.id, amount: 0.018, material: coffeeBean },
+    { id: 2, materialId: freshMilk.id, amount: 0.15, material: freshMilk },
+  ],
+};
 
 const defaultValues: VariantForm = {
   name: '',
@@ -62,6 +80,35 @@ export const Populated: Story = {
       values: [{ optionValueId: 1 }],
       pricingTiers: [],
       tagIds: [2],
+    },
+  },
+};
+
+export const InheritedFromProduct: Story = {
+  args: {
+    ...Populated.args,
+    product: productWithMaterials,
+    defaultValues: {
+      ...defaultValues,
+      name: 'Iced Coffee Latte - Vanilla',
+      price: 35000,
+      materials: [
+        { materialId: vanillaSyrup.id, amount: 0.015, material: vanillaSyrup },
+      ],
+    },
+  },
+};
+
+export const OverridesProductMaterial: Story = {
+  args: {
+    ...InheritedFromProduct.args,
+    defaultValues: {
+      ...defaultValues,
+      name: 'Iced Coffee Latte - Large',
+      price: 42000,
+      materials: [
+        { materialId: freshMilk.id, amount: 0.25, material: freshMilk },
+      ],
     },
   },
 };

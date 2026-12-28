@@ -283,6 +283,54 @@ describe('VariantCreateHandler', () => {
     });
   });
 
+  describe('inherited product materials', () => {
+    it('should show the product materials as inherited once the product is fetched', async () => {
+      const productRepo = new MockProductRepository();
+      const materialRepo = new MockMaterialRepository();
+      const [materialOne] = materialRepo.materials;
+      productRepo.products[0] = {
+        ...productRepo.products[0],
+        options: [],
+        materials: [{ id: 1, materialId: materialOne.id, amount: 18, material: materialOne }],
+      };
+
+      render(
+        <VariantCreateHandler
+          authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          variantCreateUsecase={new VariantCreateUsecase(new MockVariantRepository(), productRepo, {
+            productId: productRepo.products[0].id,
+            product: null,
+          })}
+          tagListUsecase={new TagListUsecase(new MockTagRepository(), { tags: [] })}
+          materialListUsecase={new MaterialListUsecase(
+            materialRepo,
+            new MockMaterialListQueryRepository(),
+            { materials: [], totalItem: 0 }
+          )}
+        />
+      );
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(screen.getByText('From Product')).toBeTruthy();
+      expect(screen.getByLabelText('Inherited Material 1')).toBeTruthy();
+      expect(screen.getByText('Variant Materials')).toBeTruthy();
+    });
+
+    it('should not show the inherited section when the product has no materials', async () => {
+      render(<VariantCreateHandler {...createProps({ preloaded: true })} />);
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(screen.queryByText('From Product')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Add Materials' })).toBeTruthy();
+    });
+  });
+
   describe('tags', () => {
     const taggedAt = '2024-03-20T00:00:00.000Z';
 

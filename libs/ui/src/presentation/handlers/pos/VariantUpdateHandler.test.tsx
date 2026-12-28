@@ -302,6 +302,105 @@ describe('VariantUpdateHandler', () => {
     });
   });
 
+  describe('inherited product materials', () => {
+    const renderWithProductMaterials = (
+      variantMaterials: { materialId: number; amount: number }[]
+    ) => {
+      const variantRepo = new MockVariantRepository();
+      const productRepo = new MockProductRepository();
+      const materialRepo = new MockMaterialRepository();
+      const [materialOne, materialTwo] = materialRepo.materials;
+      const toMaterial = (materialId: number) =>
+        materialId === materialOne.id ? materialOne : materialTwo;
+      const product = {
+        ...productRepo.products[0],
+        options: [],
+        materials: [
+          { id: 1, materialId: materialOne.id, amount: 18, material: materialOne },
+          { id: 2, materialId: materialTwo.id, amount: 2, material: materialTwo },
+        ],
+      };
+      const variant = {
+        ...variantRepo.variants[0],
+        price: 10000,
+        product,
+        materials: variantMaterials.map(({ materialId, amount }, index) => ({
+          id: index + 1,
+          materialId,
+          amount,
+          material: toMaterial(materialId),
+        })),
+      };
+
+      render(
+        <VariantUpdateHandler
+          authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          variantUpdateUsecase={new VariantUpdateUsecase(variantRepo, productRepo, {
+            variantId: variant.id,
+            productId: product.id,
+            variant,
+            product,
+          })}
+          tagListUsecase={new TagListUsecase(new MockTagRepository(), { tags: [] })}
+          materialListUsecase={new MaterialListUsecase(
+            materialRepo,
+            new MockMaterialListQueryRepository(),
+            { materials: [], totalItem: 0 }
+          )}
+        />
+      );
+
+      return variantRepo;
+    };
+
+    const textContentMatches = (pattern: RegExp) => (_: string, element: Element | null) =>
+      element?.tagName !== 'SCRIPT' &&
+      pattern.test(element?.textContent ?? '') &&
+      Array.from(element?.children ?? []).every((child) => !pattern.test(child.textContent ?? ''));
+
+    it('should list the product materials as inherited and count them in the food cost', async () => {
+      renderWithProductMaterials([]);
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(screen.getByText('From Product')).toBeTruthy();
+      expect(screen.getByLabelText('Inherited Material 1')).toBeTruthy();
+      expect(screen.getByLabelText('Inherited Material 2')).toBeTruthy();
+      expect(screen.getByText(textContentMatches(/^Rp\.\s*2\.200$/))).toBeTruthy();
+      expect(screen.getByText(textContentMatches(/^22\.0\s*%$/))).toBeTruthy();
+    });
+
+    it('should mark an inherited material overridden and use the variant amount in the food cost', async () => {
+      renderWithProductMaterials([{ materialId: 2, amount: 5 }]);
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(screen.getByText(textContentMatches(/^Overridden on this variant: 5\s*ml$/))).toBeTruthy();
+      expect(screen.getByText(textContentMatches(/^Rp\.\s*2\.800$/))).toBeTruthy();
+    });
+
+    it('should submit only the variant materials, not the inherited ones', async () => {
+      const user = userEvent.setup();
+      const variantRepo = renderWithProductMaterials([{ materialId: 2, amount: 5 }]);
+
+      await act(async () => {
+        await flushPromises();
+      });
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(variantRepo.lastSubmittedValues?.materials).toEqual([
+        expect.objectContaining({ materialId: 2, amount: 5 }),
+      ]);
+    });
+  });
+
   describe('tags', () => {
     const renderWithTaggedVariant = (taggedTagIds: number[]) => {
       const variantRepo = new MockVariantRepository();
