@@ -1,4 +1,6 @@
 // eslint-disable-next-line @nx/enforce-module-boundaries
+import { VariantSortBy } from '../../domain/entities';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { VariantListQueryRepository } from '../../domain/repositories/variantListQuery';
 import { getQueryParam, setQueryParam } from '../../utils/queryParam';
 import { createStringUnionParser } from '../../utils/stringUnionParser';
@@ -54,5 +56,8 @@ export class UrlVariantListQueryRepository
   };
 }
 
-const toSortBy = createStringUnionParser<'created_at'[]>(['created_at']);
+const toSortBy = createStringUnionParser<VariantSortBy[]>([
+  'created_at',
+  'name',
+]);
 const toOrderBy = createStringUnionParser<('asc' | 'desc')[]>(['asc', 'desc']);

@@ -1,11 +1,16 @@
-import { ProductSaleType, Variant, VariantForm } from '../entities';
+import {
+  ProductSaleType,
+  Variant,
+  VariantForm,
+  VariantSortBy,
+} from '../entities';
 
 export interface VariantRepository {
   getVariantList: (params: {
     page: number;
     itemPerPage: number;
     query: string;
-    sortBy: 'created_at';
+    sortBy: VariantSortBy;
     orderBy: 'asc' | 'desc';
     productId?: number;
     optionValueIds: number[];
@@ -19,7 +24,7 @@ export interface VariantRepository {
     page: number;
     itemPerPage: number;
     query: string;
-    sortBy: 'created_at';
+    sortBy: VariantSortBy;
     orderBy: 'asc' | 'desc';
     productId?: number;
     optionValueIds: number[];

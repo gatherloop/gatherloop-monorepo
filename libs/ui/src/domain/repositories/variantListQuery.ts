@@ -1,3 +1,5 @@
+import { VariantSortBy } from '../entities';
+
 export interface VariantListQueryRepository {
   getPage: () => number;
   setPage: (page: number) => void;
@@ -8,8 +10,8 @@ export interface VariantListQueryRepository {
   getSearchQuery: () => string;
   setSearchQuery: (query: string) => void;
 
-  getSortBy: () => 'created_at';
-  setSortBy: (sortBy: 'created_at') => void;
+  getSortBy: () => VariantSortBy;
+  setSortBy: (sortBy: VariantSortBy) => void;
 
   getOrderBy: () => 'asc' | 'desc';
   setOrderBy: (orderBy: 'asc' | 'desc') => void;

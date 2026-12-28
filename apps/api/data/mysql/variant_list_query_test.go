@@ -58,6 +58,17 @@ func TestGetVariantList_ExcludesVariantsOfDeletedProductsWithoutFilters(t *testi
 	assert.Contains(t, sql, "ORDER BY variants.created_at desc")
 }
 
+func TestGetVariantList_SortsByProductThenVariantName(t *testing.T) {
+	recorder := &sqlRecorder{Interface: logger.Discard}
+	repo := mysql.NewVariantRepoPort(newDryRunDb(t).Session(&gorm.Session{Logger: recorder}))
+
+	repo.GetVariantList(context.Background(), "", domain.Name, domain.Ascending, 0, 10, nil, nil, nil)
+
+	require.NotEmpty(t, recorder.statements)
+	assert.Contains(t, recorder.statements[0], liveProductJoin)
+	assert.Contains(t, recorder.statements[0], "ORDER BY products.name asc, variants.name asc")
+}
+
 func TestGetVariantList_FiltersByProductSaleType(t *testing.T) {
 	sql := variantListStatement(t, "", saleTypePtr(domain.SaleTypePurchase))
 

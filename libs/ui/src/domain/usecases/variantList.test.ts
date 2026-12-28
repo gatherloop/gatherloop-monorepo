@@ -219,6 +219,21 @@ describe('VariantListUsecase', () => {
       );
     });
 
+    it('should send the requested sort instead of the URL one', async () => {
+      const { tester, fetchVariantList } = createTester({
+        variants: [],
+        totalItem: 0,
+        sortBy: 'name',
+        orderBy: 'asc',
+      });
+
+      await flushPromises();
+      expect(tester.state).toMatchObject({ sortBy: 'name', orderBy: 'asc' });
+      expect(fetchVariantList).toHaveBeenLastCalledWith(
+        expect.objectContaining({ sortBy: 'name', orderBy: 'asc' })
+      );
+    });
+
     it('should not filter by sale type unless asked', async () => {
       const { fetchVariantList } = createTester({ variants: [], totalItem: 0 });
 

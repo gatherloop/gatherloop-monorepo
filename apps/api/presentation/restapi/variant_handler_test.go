@@ -48,6 +48,15 @@ func TestVariantHandler_GetVariantList(t *testing.T) {
 			expectedStatus: http.StatusOK,
 		},
 		{
+			name: "passes the name sort",
+			url:  "/variants?sortBy=name&order=asc",
+			setupMock: func(r *mock.MockVariantRepoPort) {
+				r.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), domain.Name, domain.Ascending, gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return([]domain.Variant{{Id: 1}}, nil)
+				r.EXPECT().GetVariantListTotal(gomock.Any(), gomock.Any(), gomock.Any()).Return(int64(1), nil)
+			},
+			expectedStatus: http.StatusOK,
+		},
+		{
 			name: "no sale type filter by default",
 			url:  "/variants",
 			setupMock: func(r *mock.MockVariantRepoPort) {

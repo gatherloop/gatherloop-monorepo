@@ -29,8 +29,8 @@ export const getServerSideProps: GetServerSideProps<RecipeListProps> = async (
   const variantListQueryRepository = new UrlVariantListQueryRepository();
   const page = variantListQueryRepository.getPage(url);
   const itemPerPage = variantListQueryRepository.getItemPerPage(url);
-  const sortBy = variantListQueryRepository.getSortBy(url);
-  const orderBy = variantListQueryRepository.getOrderBy(url);
+  const sortBy = 'name';
+  const orderBy = 'asc';
   const query = variantListQueryRepository.getSearchQuery(url);
   const { variants, totalItem } = await variantRepository.fetchVariantList(
     {

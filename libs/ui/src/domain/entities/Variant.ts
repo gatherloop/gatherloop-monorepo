@@ -13,6 +13,8 @@ export type PricingTier = {
   price: number;
 };
 
+export type VariantSortBy = 'created_at' | 'name';
+
 export type Variant = {
   id: number;
   name: string;

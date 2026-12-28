@@ -1,10 +1,10 @@
 import { match, P } from 'ts-pattern';
-import { ProductSaleType, Variant } from '../entities';
+import { ProductSaleType, Variant, VariantSortBy } from '../entities';
 import { VariantRepository, VariantListQueryRepository } from '../repositories';
 import { createDebounce } from '../../utils';
 import { Usecase } from './IUsecase';
 
-type SortBy = 'created_at';
+type SortBy = VariantSortBy;
 
 type OrderBy = 'asc' | 'desc';
 

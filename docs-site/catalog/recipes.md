@@ -18,7 +18,7 @@ Recipes puts the answer on one screen, worked out by the same rule the system us
 
 ## Key capabilities
 
-- **Every menu variant, one list** — all non-deleted variants of non-deleted purchase products, regardless of draft status or availability, paginated, with the product name and option values on each row. Rentals have no recipe, so they're left out.
+- **Every menu variant, one list** — all non-deleted variants of non-deleted purchase products, regardless of draft status or availability, sorted by product name and then variant name so each product's variants sit together, paginated, with the product name and option values on each row. Rentals have no recipe, so they're left out.
 - **Search by product or variant name** — one box covers both, so a product name finds all of its variants.
 - **Full recipe on one screen** — inherited and variant-only materials merged, overrides applied, each listed once with its amount and unit.
 - **Source tags** — Product, Variant, or Overrides product on every material, so it's clear what to change and where.

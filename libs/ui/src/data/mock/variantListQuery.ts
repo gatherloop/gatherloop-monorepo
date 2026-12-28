@@ -1,3 +1,4 @@
+import { VariantSortBy } from '../../domain/entities';
 import { VariantListQueryRepository } from '../../domain/repositories/variantListQuery';
 
 export class MockVariantListQueryRepository
@@ -18,7 +19,7 @@ export class MockVariantListQueryRepository
   setSearchQuery = (query: string) => {
     console.log(`Setting search query to ${query}`);
   };
-  setSortBy = (sortBy: 'created_at') => {
+  setSortBy = (sortBy: VariantSortBy) => {
     console.log(`Setting sort by to ${sortBy}`);
   };
   setOrderBy = (orderBy: 'asc' | 'desc') => {

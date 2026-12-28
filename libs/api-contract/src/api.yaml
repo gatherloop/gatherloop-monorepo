@@ -1310,7 +1310,7 @@ paths:
         - variant
       parameters:
         - $ref: '#/components/parameters/Query'
-        - $ref: '#/components/parameters/SortBy'
+        - $ref: '#/components/parameters/VariantSortBy'
         - $ref: '#/components/parameters/Order'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Skip'
@@ -6088,6 +6088,15 @@ components:
         type: string
         enum:
           - created_at
+    VariantSortBy:
+      name: sortBy
+      in: query
+      description: name sorts by product name, then variant name.
+      schema:
+        type: string
+        enum:
+          - created_at
+          - name
     Order:
       name: order
       in: query

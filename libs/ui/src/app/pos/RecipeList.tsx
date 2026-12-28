@@ -20,7 +20,12 @@ export function RecipeList({ variantListParams }: RecipeListProps) {
   const variantListUsecase = new VariantListUsecase(
     new ApiVariantRepository(client),
     new UrlVariantListQueryRepository(),
-    { ...variantListParams, saleType: 'purchase' }
+    {
+      ...variantListParams,
+      saleType: 'purchase',
+      sortBy: 'name',
+      orderBy: 'asc',
+    }
   );
   const authLogoutUsecase = new AuthLogoutUsecase(new ApiAuthRepository());
 

@@ -107,6 +107,8 @@ func GetSortBy(r *http.Request) domain.SortBy {
 	switch sortByQuery {
 	case "created_at":
 		return domain.CreatedAt
+	case "name":
+		return domain.Name
 	default:
 		return domain.CreatedAt
 	}

@@ -38,7 +38,7 @@ func (repo Repository) GetVariantList(ctx context.Context, query string, sortBy 
 		Preload("Tags", preloadVariantTags).
 		Preload("Tags.Tag").
 		Where("variants.deleted_at", nil).
-		Order(fmt.Sprintf("variants.%s %s", ToSortByColumn(sortBy), ToOrderColumn(order)))
+		Order(variantListOrder(sortBy, order))
 
 	result = whereVariantListFilters(result, query, saleType)
 
@@ -71,6 +71,14 @@ func (repo Repository) GetVariantListTotal(ctx context.Context, query string, sa
 	result = result.Count(&count)
 
 	return count, ToErrorCtx(ctx, result.Error, "GetVariantListTotal")
+}
+
+func variantListOrder(sortBy domain.SortBy, order domain.Order) string {
+	direction := ToOrderColumn(order)
+	if sortBy == domain.Name {
+		return fmt.Sprintf("products.name %s, variants.name %s", direction, direction)
+	}
+	return fmt.Sprintf("variants.%s %s", ToSortByColumn(sortBy), direction)
 }
 
 func whereVariantListFilters(db *gorm.DB, query string, saleType *domain.SaleType) *gorm.DB {
