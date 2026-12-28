@@ -28,6 +28,7 @@ const mockVariant = {
     createdAt: '2024-03-20T00:00:00.000Z',
     isAvailable: true,
     availabilityTracking: 'none' as const,
+    materials: [],
     isSellable: true,
     tags: [],
   },

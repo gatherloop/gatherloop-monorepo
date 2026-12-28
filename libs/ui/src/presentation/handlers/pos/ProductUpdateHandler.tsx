@@ -1,6 +1,7 @@
 import { useRouter } from 'solito/router';
 import {
   AuthLogoutUsecase,
+  MaterialListUsecase,
   ProductUpdateUsecase,
   VariantDeleteUsecase,
   Variant,
@@ -8,7 +9,12 @@ import {
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useVariantDelete } from '../hooks';
+import {
+  useUsecase,
+  useAuthLogout,
+  useMaterialList,
+  useVariantDelete,
+} from '../hooks';
 import {
   ProductUpdateScreen,
   ProductUpdateScreenProps,
@@ -18,16 +24,19 @@ export type ProductUpdateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
   productUpdateUsecase: ProductUpdateUsecase;
   variantDeleteUsecase: VariantDeleteUsecase;
+  materialListUsecase: MaterialListUsecase;
 };
 
 export const ProductUpdateHandler = ({
   authLogoutUsecase,
   productUpdateUsecase,
   variantDeleteUsecase,
+  materialListUsecase,
 }: ProductUpdateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const productUpdate = useUsecase(productUpdateUsecase);
   const variantDelete = useVariantDelete(variantDeleteUsecase);
+  const materialList = useMaterialList(materialListUsecase);
   const router = useRouter();
   const toast = useToastController();
 
@@ -120,6 +129,31 @@ export const ProductUpdateHandler = ({
           variantDelete.state.type === 'deletingSuccess',
       }}
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      materialList={{
+        currentPage: materialList.state.page,
+        itemPerPage: materialList.state.itemPerPage,
+        onPageChange: (page) =>
+          materialList.dispatch({ type: 'CHANGE_PARAMS', page }),
+        onRetryButtonPress: () => materialList.dispatch({ type: 'FETCH' }),
+        onSearchValueChange: (query) =>
+          materialList.dispatch({ type: 'CHANGE_PARAMS', query }),
+        searchValue: materialList.state.query,
+        totalItem: materialList.state.totalItem,
+        variant: match(materialList.state)
+          .returnType<ProductUpdateScreenProps['materialList']['variant']>()
+          .with({ type: P.union('idle', 'loading') }, () => ({
+            type: 'loading',
+          }))
+          .with(
+            { type: P.union('changingParams', 'loaded', 'revalidating') },
+            ({ materials }) => ({
+              type: materials.length > 0 ? 'loaded' : 'empty',
+              items: materials,
+            })
+          )
+          .with({ type: 'error' }, () => ({ type: 'error' }))
+          .exhaustive(),
+      }}
     />
   );
 };

@@ -5,7 +5,11 @@ import {
   productCreateFormResolver,
 } from './ProductFormView';
 import type { ProductForm } from '../../../../domain';
-import { mockVariants } from '../../../../../.storybook/mocks/mockData';
+import {
+  mockMaterials,
+  mockVariants,
+} from '../../../../../.storybook/mocks/mockData';
+import { MaterialList } from '../materials';
 
 const defaultCategoryOptions = [
   { label: 'Beverages', value: 1 },
@@ -23,6 +27,7 @@ const defaultValues: ProductForm = {
   saleType: 'purchase',
   status: 'published',
   availabilityTracking: 'none',
+  materials: [],
 };
 
 const meta: Meta<typeof ProductFormView> = {
@@ -47,6 +52,19 @@ export const Loaded: Story = {
     onVariantEditMenuPress: fn(),
     onVariantDeleteMenuPress: fn(),
     onVariantPress: fn(),
+    MaterialList: (onAddMaterial) => (
+      <MaterialList
+        currentPage={1}
+        itemPerPage={10}
+        onPageChange={fn()}
+        onRetryButtonPress={fn()}
+        onSearchValueChange={fn()}
+        searchValue=""
+        totalItem={mockMaterials.length}
+        variant={{ type: 'loaded', items: mockMaterials }}
+        onItemPress={onAddMaterial}
+      />
+    ),
   },
 };
 
@@ -63,6 +81,7 @@ export const Populated: Story = {
       saleType: 'purchase',
       status: 'published',
       availabilityTracking: 'variant',
+      materials: [],
       options: [
         {
           name: 'Temperature',
@@ -88,6 +107,7 @@ export const OptionsOnMenuCard: Story = {
       name: 'Es Kopi Susu',
       imageUrl: 'https://placehold.jp/120x120.png',
       availabilityTracking: 'variant',
+      materials: [],
       options: [
         {
           name: 'Flavour',
@@ -156,6 +176,7 @@ export const LongRecipe: Story = {
       saleType: 'purchase',
       status: 'published',
       availabilityTracking: 'none',
+      materials: [],
       options: [],
     },
   },
@@ -168,6 +189,7 @@ export const TrackedByProduct: Story = {
       ...defaultValues,
       name: 'Soft Cookies',
       availabilityTracking: 'product',
+      materials: [],
     },
   },
 };
@@ -179,6 +201,7 @@ export const TrackedByVariant: Story = {
       ...defaultValues,
       name: 'Es Kopi Susu',
       availabilityTracking: 'variant',
+      materials: [],
     },
     variants: mockVariants,
   },
@@ -204,5 +227,21 @@ export const SubmitDisabled: Story = {
   args: {
     ...Loaded.args,
     isSubmitDisabled: true,
+  },
+};
+
+export const WithSharedMaterials: Story = {
+  args: {
+    ...Loaded.args,
+    defaultValues: {
+      ...defaultValues,
+      name: 'Es Kopi Susu',
+      materials: mockMaterials.slice(0, 2).map((material, index) => ({
+        id: index + 1,
+        materialId: material.id,
+        amount: (index + 1) * 10,
+        material,
+      })),
+    },
   },
 };

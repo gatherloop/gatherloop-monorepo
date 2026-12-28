@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import { Category } from './Category';
+import {
+  MaterialAmount,
+  MaterialAmountForm,
+  materialAmountFormSchema,
+} from './Material';
 import { ProductTag } from './Tag';
 
 export type ProductSaleType = 'purchase' | 'rental';
@@ -25,6 +30,7 @@ export type Product = {
   isSellable: boolean;
   sellableQuantity?: number;
   tags: ProductTag[];
+  materials: MaterialAmount[];
 };
 
 export type Option = {
@@ -57,6 +63,7 @@ export type ProductForm = {
   saleType: 'purchase' | 'rental';
   status: ProductStatus;
   availabilityTracking: AvailabilityTracking;
+  materials: MaterialAmountForm[];
 };
 
 export const productCreateFormSchema = z.object({
@@ -69,6 +76,7 @@ export const productCreateFormSchema = z.object({
   imageUrl: z.string().min(1).url(),
   options: z.array(z.object({})).min(1),
   availabilityTracking: z.string().min(1),
+  materials: materialAmountFormSchema,
 });
 
 export const productUpdateFormSchema = z.object({
@@ -80,4 +88,5 @@ export const productUpdateFormSchema = z.object({
   description: z.string(),
   recipe: z.string(),
   availabilityTracking: z.string().min(1),
+  materials: materialAmountFormSchema,
 });

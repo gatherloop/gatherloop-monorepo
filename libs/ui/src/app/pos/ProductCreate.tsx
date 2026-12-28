@@ -2,9 +2,12 @@ import {
   ApiAuthRepository,
   ApiCategoryRepository,
   ApiProductRepository,
+  ApiMaterialRepository,
+  UrlMaterialListQueryRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
+  MaterialListUsecase,
   ProductCreateParams,
   ProductCreateUsecase,
 } from '../../domain';
@@ -22,6 +25,11 @@ export function ProductCreate({ productCreateParams }: ProductCreateProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const materialListUsecase = new MaterialListUsecase(
+    new ApiMaterialRepository(client),
+    new UrlMaterialListQueryRepository(),
+    { materials: [], totalItem: 0 }
+  );
   const productCreateUsecase = new ProductCreateUsecase(
     productRepository,
     categoryRepository,
@@ -32,6 +40,7 @@ export function ProductCreate({ productCreateParams }: ProductCreateProps) {
     <ProductCreateHandler
       authLogoutUsecase={authLogoutUsecase}
       productCreateUsecase={productCreateUsecase}
+      materialListUsecase={materialListUsecase}
     />
   );
 }

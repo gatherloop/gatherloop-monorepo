@@ -4,7 +4,7 @@ import {
   ProductUpdateAction,
   ProductUpdateParams,
 } from './productUpdate';
-import { MockProductRepository, MockCategoryRepository, MockVariantRepository } from '../../data/mock';
+import { MockProductRepository, MockCategoryRepository, MockVariantRepository, MockMaterialRepository } from '../../data/mock';
 import { UsecaseTester, flushPromises } from '../../utils/usecase';
 
 describe('ProductUpdateUsecase', () => {
@@ -28,7 +28,7 @@ describe('ProductUpdateUsecase', () => {
 
       tester.dispatch({
         type: 'SUBMIT',
-        values: { categoryId: 1, name: 'Updated Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none' },
+        values: { categoryId: 1, name: 'Updated Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none', materials: [] },
       });
       expect(tester.state.type).toBe('submitting');
 
@@ -88,7 +88,7 @@ describe('ProductUpdateUsecase', () => {
 
       tester.dispatch({
         type: 'SUBMIT',
-        values: { categoryId: 1, name: 'Updated Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none' },
+        values: { categoryId: 1, name: 'Updated Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none', materials: [] },
       });
       expect(tester.state.type).toBe('submitting');
 
@@ -157,6 +157,60 @@ describe('ProductUpdateUsecase', () => {
     expect(tester.state.values.availabilityTracking).toBe('variant');
   });
 
+  it('pre-fills shared materials from the fetched product', () => {
+    const productRepository = new MockProductRepository();
+    const categoryRepository = new MockCategoryRepository();
+    const material = new MockMaterialRepository().materials[0];
+    const existing = { ...productRepository.products[0], materials: [{ id: 5, materialId: material.id, amount: 12, material }] };
+    const usecase = new ProductUpdateUsecase(productRepository, categoryRepository, new MockVariantRepository(), {
+      productId: existing.id,
+      product: existing,
+      categories: categoryRepository.categories,
+      variants: [],
+    });
+    const tester = new UsecaseTester<ProductUpdateUsecase, ProductUpdateState, ProductUpdateAction, ProductUpdateParams>(usecase);
+    expect(tester.state.values.materials).toEqual(existing.materials);
+  });
+
+  it('fills shared materials once the product is fetched', async () => {
+    const productRepository = new MockProductRepository();
+    const material = new MockMaterialRepository().materials[0];
+    productRepository.products[0] = { ...productRepository.products[0], materials: [{ id: 5, materialId: material.id, amount: 12, material }] };
+    const usecase = new ProductUpdateUsecase(productRepository, new MockCategoryRepository(), new MockVariantRepository(), {
+      productId: 1,
+      product: null,
+      categories: [],
+      variants: [],
+    });
+    const tester = new UsecaseTester<ProductUpdateUsecase, ProductUpdateState, ProductUpdateAction, ProductUpdateParams>(usecase);
+
+    await flushPromises();
+    expect(tester.state.values.materials).toEqual([expect.objectContaining({ id: 5, materialId: material.id, amount: 12 })]);
+  });
+
+  it('persists updated shared materials', async () => {
+    const productRepository = new MockProductRepository();
+    const categoryRepository = new MockCategoryRepository();
+    const existing = productRepository.products[0];
+    const material = new MockMaterialRepository().materials[1];
+    const usecase = new ProductUpdateUsecase(productRepository, categoryRepository, new MockVariantRepository(), {
+      productId: existing.id,
+      product: existing,
+      categories: categoryRepository.categories,
+      variants: [],
+    });
+    const tester = new UsecaseTester<ProductUpdateUsecase, ProductUpdateState, ProductUpdateAction, ProductUpdateParams>(usecase);
+
+    tester.dispatch({
+      type: 'SUBMIT',
+      values: { categoryId: 1, name: existing.name, imageUrl: existing.imageUrl, description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none', materials: [{ materialId: material.id, amount: 3, material }] },
+    });
+
+    await flushPromises();
+    expect(tester.state.type).toBe('submitSuccess');
+    expect(productRepository.products.find((p) => p.id === existing.id)?.materials).toEqual([expect.objectContaining({ materialId: material.id, amount: 3 })]);
+  });
+
   it('persists an updated availabilityTracking', async () => {
     const productRepository = new MockProductRepository();
     const categoryRepository = new MockCategoryRepository();
@@ -177,7 +231,7 @@ describe('ProductUpdateUsecase', () => {
 
     tester.dispatch({
       type: 'SUBMIT',
-      values: { categoryId: 1, name: existing.name, imageUrl: existing.imageUrl, description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'product' },
+      values: { categoryId: 1, name: existing.name, imageUrl: existing.imageUrl, description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'product', materials: [] },
     });
 
     await flushPromises();
@@ -205,7 +259,7 @@ describe('ProductUpdateUsecase', () => {
 
     tester.dispatch({
       type: 'SUBMIT',
-      values: { categoryId: 1, name: existing.name, imageUrl: existing.imageUrl, description: '', options: [], saleType: 'purchase', status: 'draft', availabilityTracking: 'none' },
+      values: { categoryId: 1, name: existing.name, imageUrl: existing.imageUrl, description: '', options: [], saleType: 'purchase', status: 'draft', availabilityTracking: 'none', materials: [] },
     });
 
     await flushPromises();
@@ -263,6 +317,7 @@ describe('ProductUpdateUsecase', () => {
         saleType: 'purchase',
         status: 'published',
         availabilityTracking: 'none',
+        materials: [],
       },
     });
 

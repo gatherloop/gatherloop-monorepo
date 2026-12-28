@@ -5,9 +5,11 @@ import { ProductCreateHandler } from './ProductCreateHandler';
 import {
   MockAuthRepository,
   MockCategoryRepository,
+  MockMaterialListQueryRepository,
+  MockMaterialRepository,
   MockProductRepository,
 } from '../../../data/mock';
-import { AuthLogoutUsecase, ProductCreateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, MaterialListUsecase, ProductCreateUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -37,6 +39,11 @@ const createProps = (
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
     productCreateUsecase: new ProductCreateUsecase(productRepo, categoryRepo, { categories }),
+    materialListUsecase: new MaterialListUsecase(
+      new MockMaterialRepository(),
+      new MockMaterialListQueryRepository(),
+      { materials: [], totalItem: 0 }
+    ),
   };
 };
 
@@ -132,6 +139,11 @@ describe('ProductCreateHandler', () => {
           productCreateUsecase={new ProductCreateUsecase(productRepo, categoryRepo, {
             categories: preloadedCategories,
           })}
+          materialListUsecase={new MaterialListUsecase(
+            new MockMaterialRepository(),
+            new MockMaterialListQueryRepository(),
+            { materials: [], totalItem: 0 }
+          )}
         />
       );
 

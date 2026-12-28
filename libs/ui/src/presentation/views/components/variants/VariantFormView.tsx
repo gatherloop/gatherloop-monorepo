@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Field,
   InputText,
   InputNumber,
   Select,
-  Sheet,
   FieldWatch,
   FormErrorBanner,
   MarkdownEditor,
@@ -21,23 +19,22 @@ import {
   H3,
   H4,
   Paragraph,
-  ScrollView,
   SizableText,
   Spinner,
   XStack,
   YStack,
 } from 'tamagui';
 import { Check, Plus, Trash } from '@tamagui/lucide-icons';
-import { MaterialListItem } from '../materials';
 import {
-  Material,
+  MaterialAmountFieldArray,
+  MaterialAmountFieldArrayProps,
+} from '../materials';
+import {
   Product,
   Tag,
   VariantForm,
   variantFormSchema,
 } from '../../../../domain';
-import { UseFieldArrayReturn } from 'react-hook-form';
-import { ReactNode } from 'react';
 
 const variantFormResolver = zodResolver(variantFormSchema, {}, { raw: true });
 
@@ -49,15 +46,11 @@ export type VariantFormViewProps = {
   tags: Tag[];
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
-  MaterialList: (
-    fieldArray: UseFieldArrayReturn<VariantForm, 'materials', 'key'>,
-    onAddMaterial: (material: Material) => void
-  ) => ReactNode;
+  MaterialList: MaterialAmountFieldArrayProps['MaterialList'];
   serverError?: string;
 };
 
 export const VariantFormView = (props: VariantFormViewProps) => {
-  const [isMaterialSheetOpen, setIsMaterialSheetOpen] = useState(false);
   const isRental = props.product?.saleType === 'rental';
 
   return (
@@ -70,42 +63,6 @@ export const VariantFormView = (props: VariantFormViewProps) => {
       errorTitle="Failed to Fetch Variant"
     >
       {(form) => {
-        const onAddMaterial = (
-          newMaterial: Material,
-          fieldArray: UseFieldArrayReturn<VariantForm, 'materials', 'key'>
-        ) => {
-          const itemIndex = fieldArray.fields.findIndex(
-            ({ material }) => material.id === newMaterial.id
-          );
-          const isItemExist = itemIndex !== -1;
-
-          if (isItemExist) {
-            fieldArray.update(itemIndex, {
-              ...form.getValues('materials')[itemIndex],
-              amount: form.getValues('materials')[itemIndex].amount + 1,
-            });
-          } else {
-            fieldArray.append({
-              materialId: newMaterial.id,
-              amount: 1,
-              material: newMaterial,
-            });
-          }
-
-          setIsMaterialSheetOpen(false);
-        };
-
-        const onRemoveMaterial = (
-          newMaterial: Material,
-          fieldArray: UseFieldArrayReturn<VariantForm, 'materials', 'key'>
-        ) => {
-          const itemIndex = fieldArray.fields.findIndex(
-            ({ material }) => material.id === newMaterial.id
-          );
-          const isItemExist = itemIndex !== -1;
-          if (isItemExist) fieldArray.remove(itemIndex);
-        };
-
         return (
           <>
             <FormErrorBanner message={props.serverError} />
@@ -334,108 +291,11 @@ export const VariantFormView = (props: VariantFormViewProps) => {
                   value: 'materials',
                   label: 'Materials',
                   content: (
-                    <YStack gap="$3">
-                      <XStack justifyContent="space-between">
-                        <H3>Materials</H3>
-                        <Button
-                          icon={Plus}
-                          variant="outlined"
-                          circular
-                          size="$3"
-                          onPress={() => setIsMaterialSheetOpen(true)}
-                        />
-                      </XStack>
-                      <ErrorMessage name="materials" />
-                      <FieldArray
-                        control={form.control}
-                        name="materials"
-                        keyName="key"
-                      >
-                        {(fieldArray) => (
-                          <>
-                            <Sheet
-                              isOpen={isMaterialSheetOpen}
-                              onOpenChange={setIsMaterialSheetOpen}
-                            >
-                              <YStack gap="$3" flex={1} padding="$5">
-                                <YStack>
-                                  <H4 textAlign="center">Choose Materials</H4>
-                                  <Paragraph textAlign="center">
-                                    Material will automatically added to
-                                    variant
-                                  </Paragraph>
-                                </YStack>
-                                <ScrollView flex={1}>
-                                  {props.MaterialList(fieldArray, (material) =>
-                                    onAddMaterial(material, fieldArray)
-                                  )}
-                                </ScrollView>
-                              </YStack>
-                            </Sheet>
-                            {fieldArray.fields.map(({ material, key }, index) => (
-                              <XStack
-                                gap="$3"
-                                key={key}
-                                $sm={{ flexDirection: 'column' }}
-                              >
-                                <MaterialListItem
-                                  name={material.name}
-                                  price={material.price}
-                                  unit={material.unit}
-                                  weeklyUsage={material.weeklyUsage}
-                                  purchaseUnit={material.purchaseUnit}
-                                  minimumStock={material.minimumStock}
-                                  normalStock={material.normalStock}
-                                  isStockCheckRequired={
-                                    material.isStockCheckRequired
-                                  }
-                                  supplierName={
-                                    material.suppliers[0]?.supplier.name
-                                  }
-                                  flex={1}
-                                />
-                                <YStack alignItems="flex-end" gap="$3">
-                                  <YStack>
-                                    <Paragraph>Subtotal</Paragraph>
-                                    <FieldWatch
-                                      control={form.control}
-                                      name={[`materials.${index}.amount`]}
-                                    >
-                                      {([amount]) => (
-                                        <H4>
-                                          Rp.{' '}
-                                          {(
-                                            material.price * amount
-                                          ).toLocaleString('id')}
-                                        </H4>
-                                      )}
-                                    </FieldWatch>
-                                  </YStack>
-
-                                  <XStack alignItems="center" gap="$3">
-                                    <Button
-                                      icon={Trash}
-                                      circular
-                                      size="$2"
-                                      theme="red"
-                                      color="$red8"
-                                      onPress={() =>
-                                        onRemoveMaterial(material, fieldArray)
-                                      }
-                                    />
-                                    <InputNumber
-                                      name={`materials.${index}.amount`}
-                                      maxWidth={100}
-                                      fractionDigit={2}
-                                    />
-                                  </XStack>
-                                </YStack>
-                              </XStack>
-                            ))}
-                          </>
-                        )}
-                      </FieldArray>
-                    </YStack>
+                    <MaterialAmountFieldArray
+                      title="Materials"
+                      sheetDescription="Material will automatically added to variant"
+                      MaterialList={props.MaterialList}
+                    />
                   ),
                 },
                 {

@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { Material } from './Material';
+import {
+  MaterialAmount,
+  MaterialAmountForm,
+  materialAmountFormSchema,
+} from './Material';
 import { Product } from './Product';
 import { VariantTag } from './Tag';
 
@@ -15,12 +19,7 @@ export type Variant = {
   description?: string;
   recipe?: string;
   imageUrl?: string;
-  materials: {
-    id: number;
-    materialId: number;
-    amount: number;
-    material: Material;
-  }[];
+  materials: MaterialAmount[];
   product: Product;
   createdAt: string;
   values: VariantValue[];
@@ -48,12 +47,7 @@ export type VariantForm = {
   description?: string;
   recipe?: string;
   imageUrl?: string;
-  materials: {
-    id?: number;
-    materialId: number;
-    amount: number;
-    material: Material;
-  }[];
+  materials: MaterialAmountForm[];
   productId: number;
   values: {
     id?: number;
@@ -69,9 +63,7 @@ export const variantFormSchema = z.object({
   description: z.string(),
   recipe: z.string(),
   imageUrl: z.string().optional(),
-  materials: z.array(
-    z.lazy(() => z.object({ materialId: z.number(), amount: z.number() }))
-  ),
+  materials: materialAmountFormSchema,
   values: z.array(z.lazy(() => z.object({ optionValueId: z.number() }))),
   pricingTiers: z.array(
     z.lazy(() => z.object({ upToMinutes: z.number(), price: z.number() }))

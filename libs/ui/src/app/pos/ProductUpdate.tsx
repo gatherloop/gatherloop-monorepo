@@ -3,9 +3,12 @@ import {
   ApiCategoryRepository,
   ApiProductRepository,
   ApiVariantRepository,
+  ApiMaterialRepository,
+  UrlMaterialListQueryRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
+  MaterialListUsecase,
   ProductUpdateParams,
   ProductUpdateUsecase,
   VariantDeleteUsecase,
@@ -27,6 +30,11 @@ export function ProductUpdate({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const materialListUsecase = new MaterialListUsecase(
+    new ApiMaterialRepository(client),
+    new UrlMaterialListQueryRepository(),
+    { materials: [], totalItem: 0 }
+  );
   const productUpdateUsecase = new ProductUpdateUsecase(
     productRepository,
     categoryRepository,
@@ -40,6 +48,7 @@ export function ProductUpdate({
       authLogoutUsecase={authLogoutUsecase}
       productUpdateUsecase={productUpdateUsecase}
       variantDeleteUsecase={variantDeleteUsecase}
+      materialListUsecase={materialListUsecase}
     />
   );
 }

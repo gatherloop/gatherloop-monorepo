@@ -47,6 +47,7 @@ const teh: Product = {
   status: 'published',
   isAvailable: true,
   availabilityTracking: 'none',
+  materials: [],
   isSellable: true,
   tags: [],
 };
@@ -63,6 +64,7 @@ const nasiGoreng: Product = {
   status: 'published',
   isAvailable: true,
   availabilityTracking: 'none',
+  materials: [],
   isSellable: true,
   tags: [],
 };
@@ -79,6 +81,7 @@ const kopi: Product = {
   status: 'published',
   isAvailable: true,
   availabilityTracking: 'none',
+  materials: [],
   isSellable: true,
   tags: [],
 };

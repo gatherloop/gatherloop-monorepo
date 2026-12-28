@@ -4,7 +4,7 @@ import {
   ProductCreateAction,
   ProductCreateParams,
 } from './productCreate';
-import { MockProductRepository, MockCategoryRepository } from '../../data/mock';
+import { MockProductRepository, MockCategoryRepository, MockMaterialRepository } from '../../data/mock';
 import { UsecaseTester, flushPromises } from '../../utils/usecase';
 
 describe('ProductCreateUsecase', () => {
@@ -22,7 +22,7 @@ describe('ProductCreateUsecase', () => {
 
       tester.dispatch({
         type: 'SUBMIT',
-        values: { categoryId: 1, name: 'New Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none' },
+        values: { categoryId: 1, name: 'New Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none', materials: [] },
       });
       expect(tester.state.type).toBe('submitting');
 
@@ -67,7 +67,7 @@ describe('ProductCreateUsecase', () => {
 
       tester.dispatch({
         type: 'SUBMIT',
-        values: { categoryId: 1, name: 'New Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none' },
+        values: { categoryId: 1, name: 'New Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none', materials: [] },
       });
       expect(tester.state.type).toBe('submitting');
 
@@ -106,6 +106,35 @@ describe('ProductCreateUsecase', () => {
     expect(tester.state.values.availabilityTracking).toBe('none');
   });
 
+  it('defaults shared materials to empty for a new product', () => {
+    const productRepository = new MockProductRepository();
+    const categoryRepository = new MockCategoryRepository();
+    const usecase = new ProductCreateUsecase(productRepository, categoryRepository, {
+      categories: categoryRepository.categories,
+    });
+    const tester = new UsecaseTester<ProductCreateUsecase, ProductCreateState, ProductCreateAction, ProductCreateParams>(usecase);
+    expect(tester.state.values.materials).toEqual([]);
+  });
+
+  it('persists shared materials when submitting a new product', async () => {
+    const productRepository = new MockProductRepository();
+    const categoryRepository = new MockCategoryRepository();
+    const material = new MockMaterialRepository().materials[0];
+    const usecase = new ProductCreateUsecase(productRepository, categoryRepository, {
+      categories: categoryRepository.categories,
+    });
+    const tester = new UsecaseTester<ProductCreateUsecase, ProductCreateState, ProductCreateAction, ProductCreateParams>(usecase);
+
+    tester.dispatch({
+      type: 'SUBMIT',
+      values: { categoryId: 1, name: 'Es Kopi Susu', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'none', materials: [{ materialId: material.id, amount: 18, material }] },
+    });
+
+    await flushPromises();
+    expect(tester.state.type).toBe('submitSuccess');
+    expect(productRepository.products.at(-1)?.materials).toEqual([expect.objectContaining({ materialId: material.id, amount: 18 })]);
+  });
+
   it('persists availabilityTracking when submitting a new product', async () => {
     const productRepository = new MockProductRepository();
     const categoryRepository = new MockCategoryRepository();
@@ -116,7 +145,7 @@ describe('ProductCreateUsecase', () => {
 
     tester.dispatch({
       type: 'SUBMIT',
-      values: { categoryId: 1, name: 'Tracked Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'variant' },
+      values: { categoryId: 1, name: 'Tracked Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'published', availabilityTracking: 'variant', materials: [] },
     });
 
     await flushPromises();
@@ -134,7 +163,7 @@ describe('ProductCreateUsecase', () => {
 
     tester.dispatch({
       type: 'SUBMIT',
-      values: { categoryId: 1, name: 'Draft Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'draft', availabilityTracking: 'none' },
+      values: { categoryId: 1, name: 'Draft Product', imageUrl: '', description: '', options: [], saleType: 'purchase', status: 'draft', availabilityTracking: 'none', materials: [] },
     });
 
     await flushPromises();
@@ -162,6 +191,7 @@ describe('ProductCreateUsecase', () => {
         saleType: 'purchase',
         status: 'published',
         availabilityTracking: 'none',
+        materials: [],
       },
     });
 

@@ -89,6 +89,7 @@ export class ProductUpdateUsecase extends Usecase<
         status: this.params.product?.status ?? 'published',
         availabilityTracking:
           this.params.product?.availabilityTracking ?? 'none',
+        materials: this.params.product?.materials ?? [],
       },
     };
   }
@@ -208,6 +209,7 @@ export class ProductUpdateUsecase extends Usecase<
                 saleType: product.saleType,
                 status: product.status,
                 availabilityTracking: product.availabilityTracking,
+                materials: product.materials,
               },
             })
           )

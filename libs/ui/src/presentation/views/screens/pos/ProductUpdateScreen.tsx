@@ -5,6 +5,8 @@ import {
   productUpdateFormResolver,
   Layout,
   VariantDeleteAlert,
+  MaterialList,
+  MaterialListProps,
 } from '../../components';
 import { ProductForm, Variant } from '../../../../domain';
 
@@ -27,6 +29,16 @@ export type ProductUpdateScreenProps = {
     isButtonDisabled: boolean;
   };
   onLogoutPress: () => void;
+  materialList: {
+    currentPage: number;
+    itemPerPage: number;
+    onPageChange: (page: number) => void;
+    onRetryButtonPress: () => void;
+    onSearchValueChange: (value: string) => void;
+    searchValue: string;
+    totalItem: number;
+    variant: MaterialListProps['variant'];
+  };
   serverError?: string;
 };
 
@@ -48,6 +60,20 @@ export const ProductUpdateScreen = (props: ProductUpdateScreenProps) => {
           onVariantEditMenuPress={props.onVariantEditMenuPress}
           onVariantCreatePress={props.onVariantCreatePress}
           serverError={props.serverError}
+          MaterialList={(onAddMaterial) => (
+            <MaterialList
+              isSearchAutoFocus
+              currentPage={props.materialList.currentPage}
+              itemPerPage={props.materialList.itemPerPage}
+              onPageChange={props.materialList.onPageChange}
+              onRetryButtonPress={props.materialList.onRetryButtonPress}
+              onSearchValueChange={props.materialList.onSearchValueChange}
+              searchValue={props.materialList.searchValue}
+              totalItem={props.materialList.totalItem}
+              variant={props.materialList.variant}
+              onItemPress={onAddMaterial}
+            />
+          )}
         />
         <VariantDeleteAlert {...props.variantDeleteAlert} />
       </ScrollView>

@@ -47,7 +47,7 @@ export const VariantUpdateScreen = (props: VariantUpdateScreenProps) => {
           product={props.product}
           tags={props.tags}
           serverError={props.serverError}
-          MaterialList={(fieldArray, onAddMaterial) => (
+          MaterialList={(onAddMaterial) => (
             <MaterialList
               isSearchAutoFocus
               currentPage={props.materialList.currentPage}

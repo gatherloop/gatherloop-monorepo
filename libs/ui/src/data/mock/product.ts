@@ -23,6 +23,7 @@ const initialProducts: Product[] = [
     createdAt: '2024-03-20T00:00:00.000Z',
     isAvailable: true,
     availabilityTracking: 'none',
+    materials: [],
     isSellable: true,
     tags: [],
   },
@@ -47,6 +48,7 @@ const initialProducts: Product[] = [
     createdAt: '2024-03-21T00:00:00.000Z',
     isAvailable: true,
     availabilityTracking: 'none',
+    materials: [],
     isSellable: true,
     tags: [],
   },
@@ -117,6 +119,7 @@ export class MockProductRepository implements ProductRepository {
       createdAt: new Date().toISOString(),
       isAvailable: true,
       availabilityTracking: formValues.availabilityTracking,
+      materials: toMockProductMaterials(formValues.materials),
       isSellable: true,
       tags: [],
     });
@@ -138,6 +141,7 @@ export class MockProductRepository implements ProductRepository {
       saleType: formValues.saleType,
       status: formValues.status,
       availabilityTracking: formValues.availabilityTracking,
+      materials: toMockProductMaterials(formValues.materials),
     };
   }
 
@@ -146,4 +150,13 @@ export class MockProductRepository implements ProductRepository {
     this.nextId = 3;
     this.shouldFail = false;
   }
+}
+
+function toMockProductMaterials(
+  materials: ProductForm['materials']
+): Product['materials'] {
+  return materials.map((material, index) => ({
+    ...material,
+    id: material.id ?? index + 1,
+  }));
 }
