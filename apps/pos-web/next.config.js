@@ -12,6 +12,9 @@ const nextConfig = {
   },
   outputFileTracingRoot: path.join(__dirname, '../../'),
   transpilePackages: ['react-native-qrcode-svg'],
+  devIndicators: {
+    position: 'bottom-right',
+  },
   experimental: {
     cpus: 1,
     workerThreads: false,

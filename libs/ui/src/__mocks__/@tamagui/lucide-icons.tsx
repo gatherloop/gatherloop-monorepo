@@ -20,6 +20,7 @@ export const ChevronRight = NullIcon;
 export const ChevronUp = NullIcon;
 export const ChevronsLeft = NullIcon;
 export const ChevronsRight = NullIcon;
+export const CircleUserRound = NullIcon;
 export const Clock = NullIcon;
 export const CreditCard = NullIcon;
 export const Eye = NullIcon;
