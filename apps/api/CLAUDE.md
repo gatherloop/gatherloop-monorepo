@@ -71,7 +71,8 @@ them. Create a pair with `make migrate-create name=add_foo_column`, never by han
 write a `down` that actually reverses the `up`. The `Makefile`'s `MIGRATIONS_DIR` defaults to
 `migrations`, but the files are in `data/mysql/migrations`, so `make migrate-up` fails until you
 `export MIGRATIONS_DIR=data/mysql/migrations` or pass `-path data/mysql/migrations` explicitly,
-the way CI does. A schema change is not the whole feature — the MySQL repository, the domain
+the way CI does. Ids and foreign keys are `INT`, not `BIGINT`: the real databases use `INT`, and
+MySQL rejects a foreign key whose type differs from the column it references. A schema change is not the whole feature — the MySQL repository, the domain
 entity, the API contract, and both transformers need the same field.
 
 ## What lint cannot catch here

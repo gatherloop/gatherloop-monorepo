@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS `users` (
-    `id`         BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`         INT          NOT NULL AUTO_INCREMENT,
     `username`   VARCHAR(255) NOT NULL,
     `password`   VARCHAR(255) NOT NULL,
     `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `categories` (
-    `id`         BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`         INT          NOT NULL AUTO_INCREMENT,
     `name`       VARCHAR(255) NOT NULL,
     `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `deleted_at` DATETIME     NULL,
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS `categories` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `materials` (
-    `id`          BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`          INT          NOT NULL AUTO_INCREMENT,
     `name`        VARCHAR(255) NOT NULL,
     `price`       FLOAT        NOT NULL DEFAULT 0,
     `unit`        VARCHAR(255) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS `materials` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `suppliers` (
-    `id`         BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`         INT          NOT NULL AUTO_INCREMENT,
     `name`       VARCHAR(255) NOT NULL,
     `phone`      VARCHAR(255) NULL,
     `address`    VARCHAR(255) NOT NULL DEFAULT '',
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS `suppliers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `wallets` (
-    `id`                      BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`                      INT          NOT NULL AUTO_INCREMENT,
     `name`                    VARCHAR(255) NOT NULL,
     `balance`                 FLOAT        NOT NULL DEFAULT 0,
     `payment_cost_percentage` FLOAT        NOT NULL DEFAULT 0,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS `wallets` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `budgets` (
-    `id`         BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`         INT          NOT NULL AUTO_INCREMENT,
     `name`       VARCHAR(255) NOT NULL,
     `percentage` FLOAT        NOT NULL DEFAULT 0,
     `balance`    FLOAT        NOT NULL DEFAULT 0,
@@ -60,10 +60,10 @@ CREATE TABLE IF NOT EXISTS `budgets` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `coupons` (
-    `id`         BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`         INT          NOT NULL AUTO_INCREMENT,
     `code`       VARCHAR(255) NOT NULL,
     `type`       VARCHAR(50)  NOT NULL,
-    `amount`     BIGINT       NOT NULL DEFAULT 0,
+    `amount`     INT          NOT NULL DEFAULT 0,
     `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `deleted_at` DATETIME     NULL,
     PRIMARY KEY (`id`),
@@ -71,8 +71,8 @@ CREATE TABLE IF NOT EXISTS `coupons` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `products` (
-    `id`          BIGINT       NOT NULL AUTO_INCREMENT,
-    `category_id` BIGINT       NOT NULL,
+    `id`          INT          NOT NULL AUTO_INCREMENT,
+    `category_id` INT          NOT NULL,
     `name`        VARCHAR(255) NOT NULL,
     `description` TEXT         NULL,
     `image_url`   VARCHAR(255) NOT NULL DEFAULT '',
@@ -85,8 +85,8 @@ CREATE TABLE IF NOT EXISTS `products` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `options` (
-    `id`         BIGINT       NOT NULL AUTO_INCREMENT,
-    `product_id` BIGINT       NOT NULL,
+    `id`         INT          NOT NULL AUTO_INCREMENT,
+    `product_id` INT          NOT NULL,
     `name`       VARCHAR(255) NOT NULL,
     PRIMARY KEY (`id`),
     KEY `idx_options_product_id` (`product_id`),
@@ -94,8 +94,8 @@ CREATE TABLE IF NOT EXISTS `options` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `option_values` (
-    `id`        BIGINT       NOT NULL AUTO_INCREMENT,
-    `option_id` BIGINT       NOT NULL,
+    `id`        INT          NOT NULL AUTO_INCREMENT,
+    `option_id` INT          NOT NULL,
     `name`      VARCHAR(255) NOT NULL,
     PRIMARY KEY (`id`),
     KEY `idx_option_values_option_id` (`option_id`),
@@ -103,8 +103,8 @@ CREATE TABLE IF NOT EXISTS `option_values` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `variants` (
-    `id`          BIGINT       NOT NULL AUTO_INCREMENT,
-    `product_id`  BIGINT       NOT NULL,
+    `id`          INT          NOT NULL AUTO_INCREMENT,
+    `product_id`  INT          NOT NULL,
     `name`        VARCHAR(255) NOT NULL,
     `price`       FLOAT        NOT NULL DEFAULT 0,
     `description` TEXT         NULL,
@@ -116,9 +116,9 @@ CREATE TABLE IF NOT EXISTS `variants` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `variant_materials` (
-    `id`          BIGINT   NOT NULL AUTO_INCREMENT,
-    `variant_id`  BIGINT   NOT NULL,
-    `material_id` BIGINT   NOT NULL,
+    `id`          INT      NOT NULL AUTO_INCREMENT,
+    `variant_id`  INT      NOT NULL,
+    `material_id` INT      NOT NULL,
     `amount`      FLOAT    NOT NULL DEFAULT 0,
     `deleted_at`  DATETIME NULL,
     `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -130,9 +130,9 @@ CREATE TABLE IF NOT EXISTS `variant_materials` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `variant_values` (
-    `id`              BIGINT NOT NULL AUTO_INCREMENT,
-    `variant_id`      BIGINT NOT NULL,
-    `option_value_id` BIGINT NOT NULL,
+    `id`              INT    NOT NULL AUTO_INCREMENT,
+    `variant_id`      INT    NOT NULL,
+    `option_value_id` INT    NOT NULL,
     PRIMARY KEY (`id`),
     KEY `idx_variant_values_variant_id`      (`variant_id`),
     KEY `idx_variant_values_option_value_id` (`option_value_id`),
@@ -141,11 +141,11 @@ CREATE TABLE IF NOT EXISTS `variant_values` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `wallet_transfers` (
-    `id`             BIGINT   NOT NULL AUTO_INCREMENT,
+    `id`             INT      NOT NULL AUTO_INCREMENT,
     `created_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `amount`         FLOAT    NOT NULL DEFAULT 0,
-    `from_wallet_id` BIGINT   NOT NULL,
-    `to_wallet_id`   BIGINT   NOT NULL,
+    `from_wallet_id` INT      NOT NULL,
+    `to_wallet_id`   INT      NOT NULL,
     `deleted_at`     DATETIME NULL,
     PRIMARY KEY (`id`),
     KEY `idx_wallet_transfers_from_wallet_id` (`from_wallet_id`),
@@ -155,11 +155,11 @@ CREATE TABLE IF NOT EXISTS `wallet_transfers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `transactions` (
-    `id`           BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`           INT          NOT NULL AUTO_INCREMENT,
     `created_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `name`         VARCHAR(255) NOT NULL DEFAULT '',
-    `order_number` BIGINT       NOT NULL DEFAULT 0,
-    `wallet_id`    BIGINT       NULL,
+    `order_number` INT          NOT NULL DEFAULT 0,
+    `wallet_id`    INT          NULL,
     `total`        FLOAT        NOT NULL DEFAULT 0,
     `total_income` FLOAT        NOT NULL DEFAULT 0,
     `paid_amount`  FLOAT        NOT NULL DEFAULT 0,
@@ -171,14 +171,14 @@ CREATE TABLE IF NOT EXISTS `transactions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `transaction_items` (
-    `id`              BIGINT       NOT NULL AUTO_INCREMENT,
-    `transaction_id`  BIGINT       NOT NULL,
-    `variant_id`      BIGINT       NOT NULL,
+    `id`              INT          NOT NULL AUTO_INCREMENT,
+    `transaction_id`  INT          NOT NULL,
+    `variant_id`      INT          NOT NULL,
     `amount`          FLOAT        NOT NULL DEFAULT 0,
     `price`           FLOAT        NOT NULL DEFAULT 0,
     `discount_amount` FLOAT        NOT NULL DEFAULT 0,
     `subtotal`        FLOAT        NOT NULL DEFAULT 0,
-    `rental_id`       BIGINT       NULL,
+    `rental_id`       INT          NULL,
     `note`            VARCHAR(255) NOT NULL DEFAULT '',
     PRIMARY KEY (`id`),
     KEY `idx_transaction_items_transaction_id` (`transaction_id`),
@@ -188,11 +188,11 @@ CREATE TABLE IF NOT EXISTS `transaction_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `transaction_coupons` (
-    `id`             BIGINT      NOT NULL AUTO_INCREMENT,
-    `transaction_id` BIGINT      NOT NULL,
-    `coupon_id`      BIGINT      NOT NULL,
+    `id`             INT         NOT NULL AUTO_INCREMENT,
+    `transaction_id` INT         NOT NULL,
+    `coupon_id`      INT         NOT NULL,
     `type`           VARCHAR(50) NOT NULL DEFAULT '',
-    `amount`         BIGINT      NOT NULL DEFAULT 0,
+    `amount`         INT         NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_transaction_coupons_transaction_id` (`transaction_id`),
     KEY `idx_transaction_coupons_coupon_id`      (`coupon_id`),
@@ -201,11 +201,11 @@ CREATE TABLE IF NOT EXISTS `transaction_coupons` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `expenses` (
-    `id`         BIGINT   NOT NULL AUTO_INCREMENT,
+    `id`         INT      NOT NULL AUTO_INCREMENT,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `deleted_at` DATETIME NULL,
-    `wallet_id`  BIGINT   NOT NULL,
-    `budget_id`  BIGINT   NOT NULL,
+    `wallet_id`  INT      NOT NULL,
+    `budget_id`  INT      NOT NULL,
     `total`      FLOAT    NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_expenses_wallet_id` (`wallet_id`),
@@ -215,25 +215,25 @@ CREATE TABLE IF NOT EXISTS `expenses` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `expense_items` (
-    `id`         BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`         INT          NOT NULL AUTO_INCREMENT,
     `name`       VARCHAR(255) NOT NULL,
     `unit`       VARCHAR(255) NOT NULL DEFAULT '',
     `price`      FLOAT        NOT NULL DEFAULT 0,
     `amount`     FLOAT        NOT NULL DEFAULT 0,
     `subtotal`   FLOAT        NOT NULL DEFAULT 0,
-    `expense_id` BIGINT       NOT NULL,
+    `expense_id` INT          NOT NULL,
     PRIMARY KEY (`id`),
     KEY `idx_expense_items_expense_id` (`expense_id`),
     CONSTRAINT `fk_expense_items_expense` FOREIGN KEY (`expense_id`) REFERENCES `expenses` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `calculations` (
-    `id`                BIGINT   NOT NULL AUTO_INCREMENT,
+    `id`                INT      NOT NULL AUTO_INCREMENT,
     `created_at`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `deleted_at`        DATETIME NULL,
     `completed_at`      DATETIME NULL,
-    `wallet_id`         BIGINT   NOT NULL,
+    `wallet_id`         INT      NOT NULL,
     `total_wallet`      FLOAT    NOT NULL DEFAULT 0,
     `total_calculation` FLOAT    NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
@@ -242,10 +242,10 @@ CREATE TABLE IF NOT EXISTS `calculations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `calculation_items` (
-    `id`             BIGINT NOT NULL AUTO_INCREMENT,
-    `calculation_id` BIGINT NOT NULL,
+    `id`             INT    NOT NULL AUTO_INCREMENT,
+    `calculation_id` INT    NOT NULL,
     `price`          FLOAT  NOT NULL DEFAULT 0,
-    `amount`         BIGINT NOT NULL DEFAULT 0,
+    `amount`         INT    NOT NULL DEFAULT 0,
     `subtotal`       FLOAT  NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_calculation_items_calculation_id` (`calculation_id`),
@@ -253,10 +253,10 @@ CREATE TABLE IF NOT EXISTS `calculation_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `rentals` (
-    `id`          BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`          INT          NOT NULL AUTO_INCREMENT,
     `code`        VARCHAR(255) NOT NULL,
     `name`        VARCHAR(255) NOT NULL,
-    `variant_id`  BIGINT       NOT NULL,
+    `variant_id`  INT          NOT NULL,
     `checkin_at`  DATETIME     NOT NULL,
     `checkout_at` DATETIME     NULL,
     `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS `tables` (
-    `id`         BIGINT      NOT NULL AUTO_INCREMENT,
+    `id`         INT         NOT NULL AUTO_INCREMENT,
     `code`       VARCHAR(16) NOT NULL,
     `label`      VARCHAR(64) NOT NULL,
     `created_at` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,

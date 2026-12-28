@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS `carts` (
-    `id`         BIGINT      NOT NULL AUTO_INCREMENT,
+    `id`         INT         NOT NULL AUTO_INCREMENT,
     `session_id` CHAR(36)    NOT NULL,
-    `table_id`   BIGINT      NULL,
+    `table_id`   INT         NULL,
     `status`     VARCHAR(16) NOT NULL DEFAULT 'active',
     `created_at` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -13,9 +13,9 @@ CREATE TABLE IF NOT EXISTS `carts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `cart_items` (
-    `id`         BIGINT       NOT NULL AUTO_INCREMENT,
-    `cart_id`    BIGINT       NOT NULL,
-    `variant_id` BIGINT       NOT NULL,
+    `id`         INT          NOT NULL AUTO_INCREMENT,
+    `cart_id`    INT          NOT NULL,
+    `variant_id` INT          NOT NULL,
     `amount`     FLOAT        NOT NULL DEFAULT 0,
     `note`       VARCHAR(255) NOT NULL DEFAULT '',
     `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

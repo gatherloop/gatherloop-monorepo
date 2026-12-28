@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS `transaction_item_values` (
-    `id`                  BIGINT       NOT NULL AUTO_INCREMENT,
-    `transaction_item_id` BIGINT       NOT NULL,
+    `id`                  INT          NOT NULL AUTO_INCREMENT,
+    `transaction_item_id` INT          NOT NULL,
     `option_name`         VARCHAR(255) NOT NULL,
     `option_value_name`   VARCHAR(255) NOT NULL,
     PRIMARY KEY (`id`),

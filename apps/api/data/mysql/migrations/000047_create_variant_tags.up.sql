@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS `variant_tags` (
-    `variant_id` BIGINT   NOT NULL,
-    `tag_id`     BIGINT   NOT NULL,
+    `variant_id` INT      NOT NULL,
+    `tag_id`     INT      NOT NULL,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`variant_id`, `tag_id`),
     KEY `idx_variant_tags_tag_id` (`tag_id`),

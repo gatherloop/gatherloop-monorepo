@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS `product_materials` (
-    `id`          BIGINT   NOT NULL AUTO_INCREMENT,
-    `product_id`  BIGINT   NOT NULL,
-    `material_id` BIGINT   NOT NULL,
+    `id`          INT      NOT NULL AUTO_INCREMENT,
+    `product_id`  INT      NOT NULL,
+    `material_id` INT      NOT NULL,
     `amount`      FLOAT    NOT NULL DEFAULT 0,
     `deleted_at`  DATETIME NULL,
     `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -1,5 +1,5 @@
 CREATE TABLE kds_devices (
-  id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  id          INT    AUTO_INCREMENT PRIMARY KEY,
   name        VARCHAR(255) NOT NULL,
   push_token  VARCHAR(255) NOT NULL,
   platform    VARCHAR(20)  NOT NULL,

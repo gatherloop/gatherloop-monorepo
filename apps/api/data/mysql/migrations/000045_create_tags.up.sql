@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS `tags` (
-    `id`             BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`             INT          NOT NULL AUTO_INCREMENT,
     `name`           VARCHAR(100) NOT NULL,
     `color`          VARCHAR(20)  NOT NULL DEFAULT 'gray',
     `is_highlighted` TINYINT(1)   NOT NULL DEFAULT 0,
