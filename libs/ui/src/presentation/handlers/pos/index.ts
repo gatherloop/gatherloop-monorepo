@@ -57,3 +57,4 @@ export * from './PurchaseListHandler';
 export * from './AvailabilityHandler';
 export * from './TagAssignmentHandler';
 export * from './RecipeListHandler';
+export * from './RecipeDetailHandler';

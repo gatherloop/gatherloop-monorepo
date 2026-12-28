@@ -21,6 +21,7 @@ import {
   ProductUpdate,
   VariantList,
   RecipeList,
+  RecipeDetail,
   VariantCreate,
   VariantUpdate,
   BudgetList,
@@ -96,6 +97,7 @@ export type RootStackParamList = {
   productUpdate: { productId: number };
   variantList: undefined;
   recipeList: undefined;
+  recipeDetail: { variantId: number };
   variantCreate: { productId: number };
   variantUpdate: { productId: number; variantId: number };
   budgetList: undefined;
@@ -244,6 +246,12 @@ export const App = () => {
             },
             variantList: 'variants',
             recipeList: 'recipes',
+            recipeDetail: {
+              path: 'recipes/:variantId',
+              parse: {
+                variantId: (variantId) => parseInt(variantId),
+              },
+            },
             variantCreate: 'variants/create',
             variantUpdate: {
               path: 'variants/:variantId',
@@ -594,6 +602,19 @@ export const App = () => {
                 variantListParams={{
                   variants: [],
                   totalItem: 0,
+                }}
+              />
+            )}
+          />
+          <Stack.Screen
+            name="recipeDetail"
+            children={(
+              props: NativeStackScreenProps<RootStackParamList, 'recipeDetail'>
+            ) => (
+              <RecipeDetail
+                recipeDetailParams={{
+                  variantId: props.route.params.variantId,
+                  variant: null,
                 }}
               />
             )}

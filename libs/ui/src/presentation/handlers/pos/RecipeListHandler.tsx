@@ -33,9 +33,7 @@ export const RecipeListHandler = ({
   return (
     <RecipeListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
-      onItemPress={(variant) =>
-        router.push(`/products/${variant.product.id}/variants/${variant.id}`)
-      }
+      onItemPress={(variant) => router.push(`/recipes/${variant.id}`)}
       onRetryButtonPress={() => variantList.dispatch({ type: 'FETCH' })}
       isRevalidating={variantList.state.type === 'revalidating'}
       variant={match(variantList.state)

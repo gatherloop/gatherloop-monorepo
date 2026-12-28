@@ -121,7 +121,7 @@ describe('RecipeListHandler', () => {
     expect(screen.getByRole('heading', { name: 'Es Kopi Susu' })).toBeTruthy();
   });
 
-  it('should open the variant when a row is pressed', async () => {
+  it('should open the recipe when a row is pressed', async () => {
     const user = userEvent.setup();
     renderHandler(createVariantRepo());
 
@@ -131,7 +131,7 @@ describe('RecipeListHandler', () => {
 
     await user.click(screen.getByRole('heading', { name: 'Es Kopi Susu' }));
 
-    expect(mockRouterPush).toHaveBeenCalledWith('/products/7/variants/21');
+    expect(mockRouterPush).toHaveBeenCalledWith('/recipes/21');
   });
 
   it('should show the error state and refetch on retry', async () => {

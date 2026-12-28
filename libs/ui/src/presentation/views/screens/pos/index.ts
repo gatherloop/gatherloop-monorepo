@@ -57,3 +57,4 @@ export * from './PurchaseListScreen';
 export * from './AvailabilityScreen';
 export * from './TagAssignmentScreen';
 export * from './RecipeListScreen';
+export * from './RecipeDetailScreen';
