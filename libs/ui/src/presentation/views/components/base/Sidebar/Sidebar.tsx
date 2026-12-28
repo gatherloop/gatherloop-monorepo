@@ -2,7 +2,9 @@ import {
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
+  CircleUserRound,
   LogOut,
+  User,
 } from '@tamagui/lucide-icons';
 import {
   Accordion,
@@ -10,6 +12,7 @@ import {
   H5,
   ListItem,
   Paragraph,
+  Popover,
   Square,
   XStack,
   YGroup,
@@ -17,9 +20,11 @@ import {
 } from 'tamagui';
 import { useSidebarState } from './Sidebar.state';
 import { Link } from 'solito/link';
+import { Profile } from '../../../../../domain';
 
 export type SidebarProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
 };
 
 export const Sidebar = (props: SidebarProps) => {
@@ -31,6 +36,9 @@ export const Sidebar = (props: SidebarProps) => {
     accordionValue,
     setAccordionValue,
     currentPath,
+    isAccountMenuOpen,
+    setIsAccountMenuOpen,
+    onProfilePress,
   } = useSidebarState();
 
   return (
@@ -136,15 +144,77 @@ export const Sidebar = (props: SidebarProps) => {
             </Accordion>
           </YStack>
 
-          <YStack padding="$3" paddingTop="$0">
-            <Button
-              onPress={props.onLogoutPress}
-              icon={LogOut}
-              variant="outlined"
+          <XStack padding="$3" paddingTop="$0">
+            <Popover
+              open={isAccountMenuOpen}
+              onOpenChange={setIsAccountMenuOpen}
+              placement="top-start"
+              allowFlip
+              stayInFrame
+              offset={10}
             >
-              Logout
-            </Button>
-          </YStack>
+              <Popover.Trigger asChild>
+                <Button
+                  icon={<CircleUserRound size="$2" />}
+                  circular
+                  chromeless
+                  accessibilityLabel="Account menu"
+                />
+              </Popover.Trigger>
+
+              <Popover.Content
+                padding="$1"
+                borderWidth={1}
+                borderColor="$borderColor"
+                width={200}
+                enterStyle={{ y: 10, opacity: 0 }}
+                exitStyle={{ y: 10, opacity: 0 }}
+                elevate
+                animation={['quick', { opacity: { overshootClamping: true } }]}
+              >
+                <YGroup width="100%">
+                  {props.currentProfile && (
+                    <YStack
+                      paddingHorizontal="$3"
+                      paddingVertical="$2"
+                      borderBottomWidth={1}
+                      borderBottomColor="$borderColor"
+                    >
+                      <Paragraph fontWeight="bold" numberOfLines={1}>
+                        {props.currentProfile.name}
+                      </Paragraph>
+                      <Paragraph size="$2" color="$gray10" numberOfLines={1}>
+                        {props.currentProfile.username}
+                      </Paragraph>
+                    </YStack>
+                  )}
+                  <YGroup.Item>
+                    <ListItem
+                      icon={User}
+                      hoverTheme
+                      cursor="pointer"
+                      onPress={onProfilePress}
+                    >
+                      Profile
+                    </ListItem>
+                  </YGroup.Item>
+                  <YGroup.Item>
+                    <ListItem
+                      icon={LogOut}
+                      hoverTheme
+                      cursor="pointer"
+                      onPress={() => {
+                        setIsAccountMenuOpen(false);
+                        props.onLogoutPress();
+                      }}
+                    >
+                      Logout
+                    </ListItem>
+                  </YGroup.Item>
+                </YGroup>
+              </Popover.Content>
+            </Popover>
+          </XStack>
         </YStack>
       </YGroup>
 

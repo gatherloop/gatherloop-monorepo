@@ -1,6 +1,6 @@
 import { ScrollView } from 'tamagui';
 import { MaterialFormView, MaterialFormViewProps, Layout } from '../../components';
-import { MaterialForm, Supplier } from '../../../../domain';
+import { MaterialForm, Supplier, Profile } from '../../../../domain';
 
 export type MaterialUpdateScreenProps = {
   defaultValues: MaterialForm;
@@ -8,6 +8,7 @@ export type MaterialUpdateScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   variant: MaterialFormViewProps['variant'];
   serverError?: string;
   suppliers: Supplier[];
@@ -21,6 +22,7 @@ export const MaterialUpdateScreen = (props: MaterialUpdateScreenProps) => {
       title="Update Material"
       showBackButton
       onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
     >
       <ScrollView>
         <MaterialFormView

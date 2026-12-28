@@ -1,9 +1,13 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, SupplierCreateUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  SupplierCreateUsecase,
+  ProfileFindUsecase,
+} from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   SupplierCreateScreen,
   SupplierCreateScreenProps,
@@ -11,14 +15,17 @@ import {
 
 export type SupplierCreateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   supplierCreateUsecase: SupplierCreateUsecase;
 };
 
 export const SupplierCreateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   supplierCreateUsecase,
 }: SupplierCreateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const supplierCreate = useUsecase(supplierCreateUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -48,6 +55,7 @@ export const SupplierCreateHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       variant={match(supplierCreate.state)
         .returnType<SupplierCreateScreenProps['variant']>()
         .with({ type: 'loaded' }, () => ({ type: 'loaded' }))

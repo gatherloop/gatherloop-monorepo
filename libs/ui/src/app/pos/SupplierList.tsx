@@ -2,12 +2,14 @@ import {
   ApiAuthRepository,
   ApiSupplierRepository,
   UrlSupplierListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   SupplierListUsecase,
   SupplierDeleteUsecase,
   AuthLogoutUsecase,
   SupplierListParams,
+  ProfileFindUsecase,
 } from '../../domain';
 import { SupplierListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -23,6 +25,9 @@ export function SupplierList({ supplierListParams }: SupplierListProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const supplierDeleteUsecase = new SupplierDeleteUsecase(supplierRepository);
   const supplierListUsecase = new SupplierListUsecase(
     supplierRepository,
@@ -33,6 +38,7 @@ export function SupplierList({ supplierListParams }: SupplierListProps) {
   return (
     <SupplierListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       supplierListUsecase={supplierListUsecase}
       supplierDeleteUsecase={supplierDeleteUsecase}
     />

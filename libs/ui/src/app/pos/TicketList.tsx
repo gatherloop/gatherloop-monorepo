@@ -1,9 +1,14 @@
-import { ApiAuthRepository, ApiTicketRepository } from '../../data';
+import {
+  ApiAuthRepository,
+  ApiTicketRepository,
+  ApiProfileRepository,
+} from '../../data';
 import {
   TicketListUsecase,
   TicketDeleteUsecase,
   AuthLogoutUsecase,
   TicketListParams,
+  ProfileFindUsecase,
 } from '../../domain';
 import { TicketListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -18,6 +23,9 @@ export function TicketList({ ticketListParams }: TicketListProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const ticketDeleteUsecase = new TicketDeleteUsecase(ticketRepository);
   const ticketListUsecase = new TicketListUsecase(
     ticketRepository,
@@ -27,6 +35,7 @@ export function TicketList({ ticketListParams }: TicketListProps) {
   return (
     <TicketListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       ticketListUsecase={ticketListUsecase}
       ticketDeleteUsecase={ticketDeleteUsecase}
     />

@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BudgetCreateHandler } from './BudgetCreateHandler';
-import { MockAuthRepository, MockBudgetRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, BudgetCreateUsecase } from '../../../domain';
+import { MockAuthRepository, MockBudgetRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, BudgetCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -21,6 +21,7 @@ const createProps = (options: { shouldFail?: boolean } = {}) => {
   if (options.shouldFail) budgetRepo.setShouldFail(true);
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     budgetCreateUsecase: new BudgetCreateUsecase(budgetRepo),
   };
 };

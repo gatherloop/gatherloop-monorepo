@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WalletCreateHandler } from './WalletCreateHandler';
-import { MockAuthRepository, MockWalletRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, WalletCreateUsecase } from '../../../domain';
+import { MockAuthRepository, MockWalletRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, WalletCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -21,6 +21,7 @@ const createProps = (options: { shouldFail?: boolean } = {}) => {
   if (options.shouldFail) walletRepo.setShouldFail(true);
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     walletCreateUsecase: new WalletCreateUsecase(walletRepo),
   };
 };

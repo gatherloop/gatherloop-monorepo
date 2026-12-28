@@ -53,6 +53,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /profile:
+    get:
+      summary: Get logged in user profile
+      operationId: profileFind
+      tags:
+        - profile
+      responses:
+        '200':
+          description: success response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileFindResponse'
+        '404':
+          description: not found error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Update logged in user profile
+      operationId: profileUpdate
+      tags:
+        - profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+      responses:
+        '200':
+          description: success response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileUpdateResponse'
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /public/categories:
     get:
       summary: List all categories (unauthenticated, customer-facing)
@@ -3095,6 +3138,36 @@ components:
           type: string
         password:
           type: string
+    Profile:
+      type: object
+      required:
+        - id
+        - username
+        - name
+        - createdAt
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ProfileRequest:
+      type: object
+      required:
+        - username
+        - name
+      properties:
+        username:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
     Category:
       type: object
       required:
@@ -5175,6 +5248,20 @@ components:
       properties:
         data:
           type: string
+    ProfileFindResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Profile'
+    ProfileUpdateResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Profile'
     CategoryFindByIdResponse:
       type: object
       required:

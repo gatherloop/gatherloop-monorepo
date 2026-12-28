@@ -1,9 +1,14 @@
-import { ApiAuthRepository, ApiProductRepository } from '../../data';
+import {
+  ApiAuthRepository,
+  ApiProductRepository,
+  ApiProfileRepository,
+} from '../../data';
 import {
   ProductListUsecase,
   ProductDeleteUsecase,
   AuthLogoutUsecase,
   ProductListParams,
+  ProfileFindUsecase,
 } from '../../domain';
 import { UrlProductListQueryRepository } from '../../data';
 import { ProductListHandler } from '../../presentation';
@@ -21,6 +26,9 @@ export function ProductList({ productListParams }: ProductListProps) {
 
   const productDeleteUsecase = new ProductDeleteUsecase(productRepository);
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const productListUsecase = new ProductListUsecase(
     productRepository,
     productListQueryRepository,
@@ -30,6 +38,7 @@ export function ProductList({ productListParams }: ProductListProps) {
   return (
     <ProductListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       productDeleteUsecase={productDeleteUsecase}
       productListUsecase={productListUsecase}
     />

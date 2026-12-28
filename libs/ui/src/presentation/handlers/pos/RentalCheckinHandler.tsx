@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { match, P } from 'ts-pattern';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useTransactionItemSelect, useTicketList } from '../hooks';
+import { useUsecase, useAuthLogout, useTransactionItemSelect, useTicketList, useCurrentProfile } from '../hooks';
 import {
   AuthLogoutUsecase,
   RentalCheckinForm,
@@ -11,6 +11,7 @@ import {
   TransactionItemSelectUsecase,
   TicketListUsecase,
   Variant,
+  ProfileFindUsecase,
 } from '../../../domain';
 import {
   RentalCheckinScreen,
@@ -24,6 +25,7 @@ export type RentalCheckinHandlerProps = {
   rentalCheckinUsecase: RentalCheckinUsecase;
   transactionItemSelectUsecase: TransactionItemSelectUsecase;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   ticketListUsecase: TicketListUsecase;
 };
 
@@ -31,6 +33,7 @@ export const RentalCheckinHandler = ({
   rentalCheckinUsecase,
   transactionItemSelectUsecase,
   authLogoutUsecase,
+  profileFindUsecase,
   ticketListUsecase,
 }: RentalCheckinHandlerProps) => {
   const router = useRouter();
@@ -39,6 +42,7 @@ export const RentalCheckinHandler = ({
   const toast = useToastController();
   const rentalCheckin = useUsecase(rentalCheckinUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const transactionItemSelect = useTransactionItemSelect(
     transactionItemSelectUsecase
   );
@@ -139,6 +143,7 @@ export const RentalCheckinHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       formRef={formRef}
       tickets={ticketList.state.tickets}
       rentalItemSelect={{

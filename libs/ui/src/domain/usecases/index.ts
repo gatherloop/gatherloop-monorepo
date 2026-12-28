@@ -93,3 +93,5 @@ export * from './tagUpdate';
 export * from './tagCreate';
 export * from './tagAssignment';
 export * from './recipeDetail';
+export * from './profileUpdate';
+export * from './profileFind';

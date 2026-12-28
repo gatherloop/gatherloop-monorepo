@@ -1,12 +1,13 @@
 import { useRouter } from 'solito/router';
 import { match, P } from 'ts-pattern';
 import { useCallback } from 'react';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 import {
   AuthLogoutUsecase,
   WalletDetailUsecase,
   WalletTransferListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { WalletTransferListScreen, WalletTransferListScreenProps } from '../../views/screens/pos/WalletTransferListScreen';
 import { WalletTransferListProps } from '../../views/components';
@@ -14,6 +15,7 @@ import { WalletTransferListProps } from '../../views/components';
 export type WalletTransferListHandlerProps = {
   walletId: number;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   walletDetailUsecase: WalletDetailUsecase;
   walletTransferListUsecase: WalletTransferListUsecase;
 };
@@ -21,10 +23,12 @@ export type WalletTransferListHandlerProps = {
 export const WalletTransferListHandler = ({
   walletId: initialWalletId,
   authLogoutUsecase,
+  profileFindUsecase,
   walletDetailUsecase,
   walletTransferListUsecase,
 }: WalletTransferListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const walletDetail = useUsecase(walletDetailUsecase);
   const walletTransfers = useUsecase(walletTransferListUsecase);
   const router = useRouter();
@@ -39,6 +43,7 @@ export const WalletTransferListHandler = ({
     <WalletTransferListScreen
       walletId={walletDetail.state.wallet?.id ?? initialWalletId}
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       name={walletDetail.state.wallet?.name ?? ''}
       balance={walletDetail.state.wallet?.balance ?? 0}
       paymentCostPercentage={

@@ -4,26 +4,30 @@ import {
   Tag,
   TagDeleteUsecase,
   TagListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { TagListScreen, TagListScreenProps } from '../../views/screens/pos/TagListScreen';
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type TagListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   tagListUsecase: TagListUsecase;
   tagDeleteUsecase: TagDeleteUsecase;
 };
 
 export const TagListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   tagListUsecase,
   tagDeleteUsecase,
 }: TagListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const tagList = useUsecase(tagListUsecase);
   const tagDelete = useUsecase(tagDeleteUsecase);
   const router = useRouter();
@@ -52,6 +56,7 @@ export const TagListHandler = ({
   return (
     <TagListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(tag: Tag) =>
         router.push(`/tags/${tag.id}`)
       }

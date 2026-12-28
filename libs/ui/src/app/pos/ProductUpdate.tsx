@@ -5,6 +5,7 @@ import {
   ApiVariantRepository,
   ApiMaterialRepository,
   UrlMaterialListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
@@ -12,6 +13,7 @@ import {
   ProductUpdateParams,
   ProductUpdateUsecase,
   VariantDeleteUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { ProductUpdateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -30,6 +32,9 @@ export function ProductUpdate({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const materialListUsecase = new MaterialListUsecase(
     new ApiMaterialRepository(client),
     new UrlMaterialListQueryRepository(),
@@ -46,6 +51,7 @@ export function ProductUpdate({
   return (
     <ProductUpdateHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       productUpdateUsecase={productUpdateUsecase}
       variantDeleteUsecase={variantDeleteUsecase}
       materialListUsecase={materialListUsecase}

@@ -9,12 +9,14 @@ import {
   MockTagRepository,
   MockProductRepository,
   MockVariantRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   MaterialListUsecase,
   TagListUsecase,
   VariantCreateUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -50,6 +52,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     variantCreateUsecase: new VariantCreateUsecase(variantRepo, productRepo, {
       productId,
       product: preloadedProduct,
@@ -163,6 +166,7 @@ describe('VariantCreateHandler', () => {
       render(
         <VariantCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           variantCreateUsecase={variantCreateUsecase}
           tagListUsecase={new TagListUsecase(new MockTagRepository(), { tags: [] })}
           materialListUsecase={new MaterialListUsecase(
@@ -208,6 +212,7 @@ describe('VariantCreateHandler', () => {
       render(
         <VariantCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           variantCreateUsecase={variantCreateUsecase}
           tagListUsecase={new TagListUsecase(new MockTagRepository(), { tags: [] })}
           materialListUsecase={new MaterialListUsecase(
@@ -251,6 +256,7 @@ describe('VariantCreateHandler', () => {
       render(
         <VariantCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           variantCreateUsecase={new VariantCreateUsecase(
             new MockVariantRepository(),
             productRepo,
@@ -297,6 +303,7 @@ describe('VariantCreateHandler', () => {
       render(
         <VariantCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           variantCreateUsecase={new VariantCreateUsecase(new MockVariantRepository(), productRepo, {
             productId: productRepo.products[0].id,
             product: null,
@@ -354,6 +361,7 @@ describe('VariantCreateHandler', () => {
       render(
         <VariantCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           variantCreateUsecase={new VariantCreateUsecase(variantRepo, productRepo, {
             productId: product.id,
             product,

@@ -1,5 +1,5 @@
-import { ApiAuthRepository, ApiStockCheckRepository } from '../../data';
-import { AuthLogoutUsecase, StockCheckCreateUsecase, StockCheckCreateParams } from '../../domain';
+import { ApiAuthRepository, ApiStockCheckRepository, ApiProfileRepository } from '../../data';
+import { AuthLogoutUsecase, StockCheckCreateUsecase, StockCheckCreateParams, ProfileFindUsecase } from '../../domain';
 import { StockCheckCreateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
 
@@ -13,6 +13,9 @@ export function StockCheckCreate({ stockCheckCreateParams }: StockCheckCreatePro
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const stockCheckCreateUsecase = new StockCheckCreateUsecase(
     stockCheckRepository,
     stockCheckCreateParams
@@ -21,6 +24,7 @@ export function StockCheckCreate({ stockCheckCreateParams }: StockCheckCreatePro
   return (
     <StockCheckCreateHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       stockCheckCreateUsecase={stockCheckCreateUsecase}
     />
   );

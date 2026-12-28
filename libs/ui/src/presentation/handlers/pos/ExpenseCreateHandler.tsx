@@ -1,9 +1,9 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, ExpenseCreateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, ExpenseCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   ExpenseCreateScreen,
   ExpenseCreateScreenProps,
@@ -11,14 +11,17 @@ import {
 
 export type ExpenseCreateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   expenseCreateUsecase: ExpenseCreateUsecase;
 };
 
 export const ExpenseCreateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   expenseCreateUsecase,
 }: ExpenseCreateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const expenseCreate = useUsecase(expenseCreateUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -35,6 +38,7 @@ export const ExpenseCreateHandler = ({
   return (
     <ExpenseCreateScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       defaultValues={expenseCreate.state.values}
       isSubmitDisabled={
         expenseCreate.state.type === 'submitting' ||

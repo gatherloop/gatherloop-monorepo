@@ -6,8 +6,9 @@ import {
   MockAuthRepository,
   MockCalculationRepository,
   MockWalletRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
-import { AuthLogoutUsecase, CalculationUpdateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, CalculationUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -43,6 +44,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     calculationUpdateUsecase: new CalculationUpdateUsecase(
       calculationRepo,
       walletRepo,
@@ -150,6 +152,7 @@ describe('CalculationUpdateHandler', () => {
       render(
         <CalculationUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           calculationUpdateUsecase={new CalculationUpdateUsecase(
             calculationRepo,
             walletRepo,
@@ -193,6 +196,7 @@ describe('CalculationUpdateHandler', () => {
       render(
         <CalculationUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           calculationUpdateUsecase={new CalculationUpdateUsecase(
             calculationRepo,
             walletRepo,
@@ -235,6 +239,7 @@ describe('CalculationUpdateHandler', () => {
       render(
         <CalculationUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           calculationUpdateUsecase={new CalculationUpdateUsecase(
             calculationRepo,
             walletRepo,
@@ -269,6 +274,7 @@ describe('CalculationUpdateHandler', () => {
       render(
         <CalculationUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           calculationUpdateUsecase={new CalculationUpdateUsecase(
             calculationRepo,
             walletRepo,
@@ -307,6 +313,7 @@ describe('CalculationUpdateHandler', () => {
       render(
         <CalculationUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           calculationUpdateUsecase={new CalculationUpdateUsecase(
             calculationRepo,
             walletRepo,

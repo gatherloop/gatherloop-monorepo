@@ -6,8 +6,13 @@ import {
   MockAuthRepository,
   MockVariantRepository,
   MockVariantListQueryRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
-import { AuthLogoutUsecase, VariantListUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  VariantListUsecase,
+  ProfileFindUsecase,
+} from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -48,6 +53,7 @@ const renderHandler = (variantRepo: MockVariantRepository) =>
   render(
     <RecipeListHandler
       authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+      profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
       variantListUsecase={
         new VariantListUsecase(
           variantRepo,

@@ -6,7 +6,7 @@ import {
   MaterialListProps,
   MaterialList,
 } from '../../components';
-import { Product, Tag, VariantForm } from '../../../../domain';
+import { Product, Tag, VariantForm, Profile } from '../../../../domain';
 
 export type VariantUpdateScreenProps = {
   defaultValues: VariantForm;
@@ -14,6 +14,7 @@ export type VariantUpdateScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   variant: VariantFormViewProps['variant'];
   product: Product | null;
   tags: Tag[];
@@ -36,6 +37,7 @@ export const VariantUpdateScreen = (props: VariantUpdateScreenProps) => {
       title="Update Variant"
       showBackButton
       onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
     >
       <ScrollView>
         <VariantFormView

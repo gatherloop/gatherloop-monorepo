@@ -7,9 +7,10 @@ import {
   AvailabilityListUsecase,
   AvailabilityMovementListUsecase,
   AvailabilityUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { buildAvailabilityUpdateForm, toAvailabilityUpdateForm } from '../../../utils';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   AvailabilityScreen,
   AvailabilityScreenProps,
@@ -17,6 +18,7 @@ import {
 
 export type AvailabilityHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   availabilityListUsecase: AvailabilityListUsecase;
   availabilityUpdateUsecase: AvailabilityUpdateUsecase;
   availabilityMovementListUsecase: AvailabilityMovementListUsecase;
@@ -24,11 +26,13 @@ export type AvailabilityHandlerProps = {
 
 export const AvailabilityHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   availabilityListUsecase,
   availabilityUpdateUsecase,
   availabilityMovementListUsecase,
 }: AvailabilityHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const availabilityList = useUsecase(availabilityListUsecase);
   const availabilityUpdate = useUsecase(availabilityUpdateUsecase);
   const availabilityMovementList = useUsecase(availabilityMovementListUsecase);
@@ -81,6 +85,7 @@ export const AvailabilityHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       variant={match(availabilityList.state)
         .returnType<AvailabilityScreenProps['variant']>()
         .with({ type: P.union('idle', 'loading') }, () => ({ type: 'loading' }))

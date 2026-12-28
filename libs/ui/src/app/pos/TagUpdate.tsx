@@ -1,8 +1,9 @@
-import { ApiAuthRepository, ApiTagRepository } from '../../data';
+import { ApiAuthRepository, ApiTagRepository, ApiProfileRepository } from '../../data';
 import {
   AuthLogoutUsecase,
   TagUpdateParams,
   TagUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { TagUpdateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -19,6 +20,9 @@ export function TagUpdate({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const tagUpdateUsecase = new TagUpdateUsecase(
     tagRepository,
     tagUpdateParams
@@ -27,6 +31,7 @@ export function TagUpdate({
   return (
     <TagUpdateHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       tagUpdateUsecase={tagUpdateUsecase}
     />
   );

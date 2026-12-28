@@ -7,10 +7,15 @@ import {
   Layout,
   MaterialListProps,
 } from '../../components';
-import { Material, MaterialStockCheckStatus } from '../../../../domain';
+import {
+  Material,
+  MaterialStockCheckStatus,
+  Profile,
+} from '../../../../domain';
 
 export type MaterialListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (material: Material) => void;
   onDeleteMenuPress: (material: Material) => void;
   onItemPress: (material: Material) => void;
@@ -37,6 +42,7 @@ export type MaterialListScreenProps = {
 
 export const MaterialListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onDeleteMenuPress,
   onItemPress,
@@ -62,6 +68,7 @@ export const MaterialListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Materials"
       rightActionItem={
         <Link href="/materials/create">

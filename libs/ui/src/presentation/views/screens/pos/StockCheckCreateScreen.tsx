@@ -3,7 +3,7 @@ import {
   StockCheckFormViewProps,
   Layout,
 } from '../../components';
-import { StockCheckForm } from '../../../../domain';
+import { StockCheckForm, Profile } from '../../../../domain';
 
 export type StockCheckCreateScreenProps = {
   variant: StockCheckFormViewProps['variant'];
@@ -12,6 +12,7 @@ export type StockCheckCreateScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   serverError?: string;
 };
 
@@ -21,6 +22,7 @@ export const StockCheckCreateScreen = (props: StockCheckCreateScreenProps) => {
       title="Create Stock Check"
       showBackButton
       onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
     >
       <StockCheckFormView
         variant={props.variant}

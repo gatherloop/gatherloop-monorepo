@@ -3,26 +3,30 @@ import {
   AuthLogoutUsecase,
   VariantDeleteUsecase,
   VariantListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { Variant } from '../../../domain';
 import { VariantListScreen, VariantListScreenProps } from '../../views/screens/pos/VariantListScreen';
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useFocusEffect } from '../../../utils';
-import { useUsecase, useAuthLogout, useVariantDelete } from '../hooks';
+import { useUsecase, useAuthLogout, useVariantDelete, useCurrentProfile } from '../hooks';
 
 export type VariantListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   variantListUsecase: VariantListUsecase;
   variantDeleteUsecase: VariantDeleteUsecase;
 };
 
 export const VariantListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   variantListUsecase,
   variantDeleteUsecase,
 }: VariantListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const variantList = useUsecase(variantListUsecase);
   const variantDelete = useVariantDelete(variantDeleteUsecase);
   const router = useRouter();
@@ -46,6 +50,7 @@ export const VariantListHandler = ({
   return (
     <VariantListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(variant: Variant) =>
         router.push(`/variants/${variant.id}`)
       }

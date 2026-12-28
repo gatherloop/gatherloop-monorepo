@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WalletUpdateHandler } from './WalletUpdateHandler';
-import { MockAuthRepository, MockWalletRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, WalletUpdateUsecase } from '../../../domain';
+import { MockAuthRepository, MockWalletRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, WalletUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -31,6 +31,7 @@ const createProps = (options: {
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     walletUpdateUsecase: new WalletUpdateUsecase(walletRepo, {
       walletId,
       wallet: preloadedWallet,
@@ -137,6 +138,7 @@ describe('WalletUpdateHandler', () => {
       render(
         <WalletUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           walletUpdateUsecase={walletUpdateUsecase}
         />
       );
@@ -211,6 +213,7 @@ describe('WalletUpdateHandler', () => {
       render(
         <WalletUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           walletUpdateUsecase={walletUpdateUsecase}
         />
       );
@@ -242,6 +245,7 @@ describe('WalletUpdateHandler', () => {
       render(
         <WalletUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           walletUpdateUsecase={walletUpdateUsecase}
         />
       );

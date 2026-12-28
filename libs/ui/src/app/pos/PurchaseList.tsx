@@ -1,8 +1,9 @@
-import { ApiAuthRepository, ApiPurchaseListRepository, UrlPurchaseListQueryRepository } from '../../data';
+import { ApiAuthRepository, ApiPurchaseListRepository, UrlPurchaseListQueryRepository, ApiProfileRepository } from '../../data';
 import {
   AuthLogoutUsecase,
   PurchaseListGetParams,
   PurchaseListGetUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { PurchaseListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -20,6 +21,9 @@ export function StockCheckPurchaseList({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const purchaseListGetUsecase = new PurchaseListGetUsecase(
     purchaseListRepository,
     purchaseListQueryRepository,
@@ -29,6 +33,7 @@ export function StockCheckPurchaseList({
   return (
     <PurchaseListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       purchaseListGetUsecase={purchaseListGetUsecase}
     />
   );

@@ -23,6 +23,12 @@ const meta: Meta<typeof Layout> = {
   args: {
     title: 'Dashboard',
     onLogoutPress: fn(),
+    currentProfile: {
+      id: 1,
+      username: 'admin',
+      name: 'Admin',
+      createdAt: '2024-03-20T00:00:00.000Z',
+    },
   },
 };
 

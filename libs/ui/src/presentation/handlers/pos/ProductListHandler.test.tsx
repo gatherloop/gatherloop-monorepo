@@ -6,11 +6,13 @@ import {
   MockAuthRepository,
   MockProductRepository,
   MockProductListQueryRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   ProductDeleteUsecase,
   ProductListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -33,6 +35,7 @@ const createProps = (
   const authRepo = options.authRepo ?? new MockAuthRepository();
   return {
     authLogoutUsecase: new AuthLogoutUsecase(authRepo),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     productListUsecase: new ProductListUsecase(
       productRepo,
       new MockProductListQueryRepository(),

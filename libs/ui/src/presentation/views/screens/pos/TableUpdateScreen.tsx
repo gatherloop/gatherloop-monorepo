@@ -6,10 +6,11 @@ import {
   TableRegenerateCodeAlert,
   Layout,
 } from '../../components';
-import { Table, TableForm } from '../../../../domain';
+import { Table, TableForm, Profile } from '../../../../domain';
 
 export type TableUpdateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: TableForm;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
@@ -30,6 +31,7 @@ export const TableUpdateScreen = ({
   isSubmitDisabled,
   isSubmitting,
   onLogoutPress,
+  currentProfile,
   onSubmit,
   variant,
   serverError,
@@ -42,7 +44,12 @@ export const TableUpdateScreen = ({
   onRegenerateConfirm,
 }: TableUpdateScreenProps) => {
   return (
-    <Layout onLogoutPress={onLogoutPress} title="Edit Table" showBackButton>
+    <Layout
+      onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
+      title="Edit Table"
+      showBackButton
+    >
       <ScrollView>
         <YStack gap="$4">
           <TableFormView

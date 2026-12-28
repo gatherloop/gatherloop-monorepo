@@ -20,6 +20,7 @@ const CheckinStory = () => (
     isSubmitting={false}
     isSubmitSuccess={false}
     onLogoutPress={fn()}
+    currentProfile={null}
     tickets={mockTickets}
     rentalItemSelect={{
       amount: 1,

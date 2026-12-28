@@ -4,25 +4,29 @@ import {
   Supplier,
   SupplierDeleteUsecase,
   SupplierListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { SupplierListScreen, SupplierListScreenProps } from '../../views/screens/pos/SupplierListScreen';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useSupplierList } from '../hooks';
+import { useUsecase, useAuthLogout, useSupplierList, useCurrentProfile } from '../hooks';
 
 export type SupplierListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   supplierListUsecase: SupplierListUsecase;
   supplierDeleteUsecase: SupplierDeleteUsecase;
 };
 
 export const SupplierListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   supplierListUsecase,
   supplierDeleteUsecase,
 }: SupplierListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const supplierList = useSupplierList(supplierListUsecase);
   const supplierDelete = useUsecase(supplierDeleteUsecase);
   const router = useRouter();
@@ -45,6 +49,7 @@ export const SupplierListHandler = ({
   return (
     <SupplierListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onDeleteMenuPress={(supplier: Supplier) =>
         supplierDelete.dispatch({
           type: 'SHOW_CONFIRMATION',

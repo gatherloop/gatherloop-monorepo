@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BudgetUpdateHandler } from './BudgetUpdateHandler';
-import { MockAuthRepository, MockBudgetRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, BudgetUpdateUsecase } from '../../../domain';
+import { MockAuthRepository, MockBudgetRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, BudgetUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -31,6 +31,7 @@ const createProps = (options: {
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     budgetUpdateUsecase: new BudgetUpdateUsecase(budgetRepo, {
       budgetId,
       budget: preloadedBudget,
@@ -121,6 +122,7 @@ describe('BudgetUpdateHandler', () => {
       render(
         <BudgetUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           budgetUpdateUsecase={budgetUpdateUsecase}
         />
       );
@@ -195,6 +197,7 @@ describe('BudgetUpdateHandler', () => {
       render(
         <BudgetUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           budgetUpdateUsecase={budgetUpdateUsecase}
         />
       );
@@ -226,6 +229,7 @@ describe('BudgetUpdateHandler', () => {
       render(
         <BudgetUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           budgetUpdateUsecase={budgetUpdateUsecase}
         />
       );

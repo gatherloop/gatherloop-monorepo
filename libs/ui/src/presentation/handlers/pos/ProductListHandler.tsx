@@ -6,26 +6,30 @@ import {
   ProductListUsecase,
   SaleType,
   StatusFilter,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { ProductListScreen, ProductListScreenProps } from '../../views/screens/pos/ProductListScreen';
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
 import { useFocusEffect } from '../../../utils';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 
 export type ProductListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   productListUsecase: ProductListUsecase;
   productDeleteUsecase: ProductDeleteUsecase;
 };
 
 export const ProductListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   productListUsecase,
   productDeleteUsecase,
 }: ProductListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const productList = useUsecase(productListUsecase);
   const productDelete = useUsecase(productDeleteUsecase);
   const router = useRouter();
@@ -54,6 +58,7 @@ export const ProductListHandler = ({
   return (
     <ProductListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(product: Product) =>
         router.push(`/products/${product.id}`)
       }

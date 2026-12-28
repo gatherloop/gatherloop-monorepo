@@ -1,6 +1,6 @@
 import { ScrollView } from 'tamagui';
 import { WalletFormView, WalletFormViewProps, Layout } from '../../components';
-import { WalletForm } from '../../../../domain';
+import { WalletForm, Profile } from '../../../../domain';
 
 export type WalletCreateScreenProps = {
   defaultValues: WalletForm;
@@ -8,13 +8,14 @@ export type WalletCreateScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   variant: WalletFormViewProps['variant'];
   serverError?: string;
 };
 
 export const WalletCreateScreen = (props: WalletCreateScreenProps) => {
   return (
-    <Layout title="Create Wallet" showBackButton onLogoutPress={props.onLogoutPress}>
+    <Layout title="Create Wallet" showBackButton onLogoutPress={props.onLogoutPress} currentProfile={props.currentProfile}>
       <ScrollView>
         <WalletFormView
           defaultValues={props.defaultValues}

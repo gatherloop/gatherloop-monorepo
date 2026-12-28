@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { match, P } from 'ts-pattern';
-import { useUsecase, useAuthLogout, useTransactionComplete } from '../hooks';
+import { useUsecase, useAuthLogout, useTransactionComplete, useCurrentProfile } from '../hooks';
 import {
   AuthLogoutUsecase,
   TransactionCompleteUsecase,
   TransactionDetailUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { TransactionDetailScreen } from '../../views/screens/pos/TransactionDetailScreen';
 
@@ -12,16 +13,19 @@ export type TransactionDetailHandlerProps = {
   transactionDetailUsecase: TransactionDetailUsecase;
   transactionCompleteUsecase: TransactionCompleteUsecase;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
 };
 
 export const TransactionDetailHandler = ({
   transactionDetailUsecase,
   transactionCompleteUsecase,
   authLogoutUsecase,
+  profileFindUsecase,
 }: TransactionDetailHandlerProps) => {
   const transactionDetail = useUsecase(transactionDetailUsecase);
   const transactionComplete = useTransactionComplete(transactionCompleteUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
 
   useEffect(() => {
     match(transactionComplete.state)
@@ -58,6 +62,7 @@ export const TransactionDetailHandler = ({
       walletName={transactionDetail.state.transaction?.wallet?.name}
       paidAmount={transactionDetail.state.transaction?.paidAmount ?? 0}
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onCompleteButtonPress={() => {
         if (transactionId === null) return;
         transactionComplete.dispatch({

@@ -7,8 +7,9 @@ import {
   MockBudgetRepository,
   MockExpenseRepository,
   MockWalletRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
-import { AuthLogoutUsecase, ExpenseUpdateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, ExpenseUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -43,6 +44,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     expenseUpdateUsecase: new ExpenseUpdateUsecase(
       expenseRepo,
       budgetRepo,
@@ -151,6 +153,7 @@ describe('ExpenseUpdateHandler', () => {
       render(
         <ExpenseUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           expenseUpdateUsecase={expenseUpdateUsecase}
         />
       );
@@ -179,6 +182,7 @@ describe('ExpenseUpdateHandler', () => {
       render(
         <ExpenseUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           expenseUpdateUsecase={new ExpenseUpdateUsecase(
             expenseRepo,
             new MockBudgetRepository(),

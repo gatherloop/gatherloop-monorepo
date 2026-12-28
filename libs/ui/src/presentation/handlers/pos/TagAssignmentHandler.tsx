@@ -7,8 +7,9 @@ import {
   TagAssignmentState,
   TagAssignmentUsecase,
   Variant,
+  ProfileFindUsecase,
 } from '../../../domain';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   TagAssignmentScreen,
   TagAssignmentScreenProps,
@@ -17,6 +18,7 @@ import { TagAssignmentCategoryItem } from '../../views/components';
 
 export type TagAssignmentHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   tagAssignmentUsecase: TagAssignmentUsecase;
 };
 
@@ -72,9 +74,11 @@ const toCategoryItems = ({
 
 export const TagAssignmentHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   tagAssignmentUsecase,
 }: TagAssignmentHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const tagAssignment = useUsecase(tagAssignmentUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -91,6 +95,7 @@ export const TagAssignmentHandler = ({
   return (
     <TagAssignmentScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       tagName={tagAssignment.state.tag?.name}
       searchValue={tagAssignment.state.query}
       onSearchValueChange={(query) =>

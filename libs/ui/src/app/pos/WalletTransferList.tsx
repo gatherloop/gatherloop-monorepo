@@ -1,10 +1,15 @@
-import { ApiAuthRepository, ApiWalletRepository } from '../../data';
+import {
+  ApiAuthRepository,
+  ApiWalletRepository,
+  ApiProfileRepository,
+} from '../../data';
 import {
   AuthLogoutUsecase,
   WalletDetailParams,
   WalletDetailUsecase,
   WalletTransferListParams,
   WalletTransferListUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { WalletTransferListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -23,6 +28,9 @@ export function WalletTransferList({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const walletTransferListUsecase = new WalletTransferListUsecase(
     walletRepository,
     walletTransferListParams
@@ -36,6 +44,7 @@ export function WalletTransferList({
     <WalletTransferListHandler
       walletId={walletDetailParams.walletId}
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       walletDetailUsecase={walletDetailUsecase}
       walletTransferListUsecase={walletTransferListUsecase}
     />

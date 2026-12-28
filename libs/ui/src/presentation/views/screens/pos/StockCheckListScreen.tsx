@@ -7,10 +7,11 @@ import {
   Layout,
   StockCheckListProps,
 } from '../../components';
-import { StockCheck } from '../../../../domain';
+import { StockCheck, Profile } from '../../../../domain';
 
 export type StockCheckListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onViewMenuPress: (stockCheck: StockCheck) => void;
   onEditMenuPress: (stockCheck: StockCheck) => void;
   onDeleteMenuPress: (stockCheck: StockCheck) => void;
@@ -31,6 +32,7 @@ export type StockCheckListScreenProps = {
 
 export const StockCheckListScreen = ({
   onLogoutPress,
+  currentProfile,
   onViewMenuPress,
   onEditMenuPress,
   onDeleteMenuPress,
@@ -51,6 +53,7 @@ export const StockCheckListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Stock Checks"
       rightActionItem={
         <Link href="/stock-checks/create">

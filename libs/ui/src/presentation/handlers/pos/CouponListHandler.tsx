@@ -4,25 +4,29 @@ import {
   Coupon,
   CouponDeleteUsecase,
   CouponListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { CouponListScreen, CouponListScreenProps } from '../../views/screens/pos/CouponListScreen';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useCouponList } from '../hooks';
+import { useUsecase, useAuthLogout, useCouponList, useCurrentProfile } from '../hooks';
 
 export type CouponListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   couponListUsecase: CouponListUsecase;
   couponDeleteUsecase: CouponDeleteUsecase;
 };
 
 export const CouponListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   couponListUsecase,
   couponDeleteUsecase,
 }: CouponListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const couponList = useCouponList(couponListUsecase);
   const couponDelete = useUsecase(couponDeleteUsecase);
   const router = useRouter();
@@ -45,6 +49,7 @@ export const CouponListHandler = ({
   return (
     <CouponListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(coupon: Coupon) => router.push(`/coupons/${coupon.id}`)}
       onItemPress={(coupon: Coupon) => router.push(`/coupons/${coupon.id}`)}
       onDeleteMenuPress={(coupon: Coupon) =>

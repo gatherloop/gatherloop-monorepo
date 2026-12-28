@@ -7,10 +7,12 @@ import {
 } from '../../components';
 import { Link } from 'solito/link';
 import { Plus } from '@tamagui/lucide-icons';
+import { Profile } from '../../../../domain';
 
 export type WalletTransferListScreenProps = {
   walletId: number;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   name: string;
   balance: number;
   paymentCostPercentage: number;
@@ -24,6 +26,7 @@ export type WalletTransferListScreenProps = {
 export const WalletTransferListScreen = ({
   walletId,
   onLogoutPress,
+  currentProfile,
   name,
   balance,
   paymentCostPercentage,
@@ -36,6 +39,7 @@ export const WalletTransferListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Wallet Transfer"
       showBackButton
     >

@@ -1,9 +1,13 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, SupplierUpdateUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  SupplierUpdateUsecase,
+  ProfileFindUsecase,
+} from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   SupplierUpdateScreen,
   SupplierUpdateScreenProps,
@@ -11,15 +15,18 @@ import {
 
 export type SupplierUpdateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   supplierUpdateUsecase: SupplierUpdateUsecase;
 };
 
 export const SupplierUpdateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   supplierUpdateUsecase,
 }: SupplierUpdateHandlerProps) => {
   const supplierUpdate = useUsecase(supplierUpdateUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const router = useRouter();
   const toast = useToastController();
 
@@ -48,6 +55,7 @@ export const SupplierUpdateHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       variant={match(supplierUpdate.state)
         .returnType<SupplierUpdateScreenProps['variant']>()
         .with({ type: P.union('idle', 'loading') }, () => ({

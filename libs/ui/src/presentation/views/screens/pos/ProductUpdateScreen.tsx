@@ -8,7 +8,7 @@ import {
   MaterialList,
   MaterialListProps,
 } from '../../components';
-import { ProductForm, Variant } from '../../../../domain';
+import { ProductForm, Variant, Profile } from '../../../../domain';
 
 export type ProductUpdateScreenProps = {
   defaultValues: ProductForm;
@@ -29,6 +29,7 @@ export type ProductUpdateScreenProps = {
     isButtonDisabled: boolean;
   };
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   materialList: {
     currentPage: number;
     itemPerPage: number;
@@ -44,7 +45,7 @@ export type ProductUpdateScreenProps = {
 
 export const ProductUpdateScreen = (props: ProductUpdateScreenProps) => {
   return (
-    <Layout title="Update Product" showBackButton onLogoutPress={props.onLogoutPress}>
+    <Layout title="Update Product" showBackButton onLogoutPress={props.onLogoutPress} currentProfile={props.currentProfile}>
       <ScrollView>
         <ProductFormView
           defaultValues={props.defaultValues}

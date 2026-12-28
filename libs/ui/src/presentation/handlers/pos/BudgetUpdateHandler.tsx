@@ -2,8 +2,8 @@ import { useRouter } from 'solito/router';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
-import { AuthLogoutUsecase, BudgetUpdateUsecase } from '../../../domain';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { AuthLogoutUsecase, BudgetUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import {
   BudgetUpdateScreen,
   BudgetUpdateScreenProps,
@@ -12,15 +12,18 @@ import {
 export type BudgetUpdateHandlerProps = {
   budgetUpdateUsecase: BudgetUpdateUsecase;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
 };
 
 export const BudgetUpdateHandler = ({
   budgetUpdateUsecase,
   authLogoutUsecase,
+  profileFindUsecase,
 }: BudgetUpdateHandlerProps) => {
   const router = useRouter();
   const budgetUpdate = useUsecase(budgetUpdateUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const toast = useToastController();
 
   useEffect(() => {
@@ -49,6 +52,7 @@ export const BudgetUpdateHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       variant={match(budgetUpdate.state)
         .returnType<BudgetUpdateScreenProps['variant']>()
         .with({ type: P.union('idle', 'loading') }, () => ({

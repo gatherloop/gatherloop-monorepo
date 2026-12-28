@@ -9,12 +9,14 @@ import {
   MockMaterialRepository,
   MockProductRepository,
   MockVariantRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   MaterialListUsecase,
   ProductUpdateUsecase,
   VariantDeleteUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -68,6 +70,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     productUpdateUsecase: new ProductUpdateUsecase(
       productRepo,
       categoryRepo,
@@ -325,6 +328,7 @@ describe('ProductUpdateHandler', () => {
       render(
         <ProductUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           productUpdateUsecase={productUpdateUsecase}
           variantDeleteUsecase={new VariantDeleteUsecase(variantRepo)}
           materialListUsecase={new MaterialListUsecase(
@@ -399,6 +403,7 @@ describe('ProductUpdateHandler', () => {
       render(
         <ProductUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           productUpdateUsecase={productUpdateUsecase}
           variantDeleteUsecase={new VariantDeleteUsecase(variantRepo)}
           materialListUsecase={new MaterialListUsecase(
@@ -446,6 +451,7 @@ describe('ProductUpdateHandler', () => {
       render(
         <ProductUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           productUpdateUsecase={productUpdateUsecase}
           variantDeleteUsecase={new VariantDeleteUsecase(variantRepo)}
           materialListUsecase={new MaterialListUsecase(
@@ -495,6 +501,7 @@ describe('ProductUpdateHandler', () => {
       render(
         <ProductUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           productUpdateUsecase={new ProductUpdateUsecase(
             productRepo,
             new MockCategoryRepository(),

@@ -2,11 +2,13 @@ import {
   ApiAuthRepository,
   ApiCalculationRepository,
   ApiWalletRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
   CalculationUpdateParams,
   CalculationUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { CalculationUpdateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -24,6 +26,9 @@ export function CalculationUpdate({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const calculationUpdateUsecase = new CalculationUpdateUsecase(
     calculationRepository,
     walletRepository,
@@ -33,6 +38,7 @@ export function CalculationUpdate({
   return (
     <CalculationUpdateHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       calculationUpdateUsecase={calculationUpdateUsecase}
     />
   );

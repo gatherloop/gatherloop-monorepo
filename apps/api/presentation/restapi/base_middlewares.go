@@ -4,6 +4,7 @@ import (
 	"apps/api/utils"
 	"apps/api/utils/logger"
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -76,7 +77,7 @@ func CheckAuth(next http.HandlerFunc) http.HandlerFunc {
 			tokenString = tokenSplit[1]
 		}
 
-		_, err = jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
 			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 				return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 			}
@@ -92,8 +93,25 @@ func CheckAuth(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
+		if claims, ok := token.Claims.(jwt.MapClaims); ok {
+			if id, ok := claims["id"].(float64); ok {
+				r = r.WithContext(WithUserId(r.Context(), int64(id)))
+			}
+		}
+
 		next.ServeHTTP(w, r)
 	})
+}
+
+type userIdContextKey struct{}
+
+func WithUserId(ctx context.Context, userId int64) context.Context {
+	return context.WithValue(ctx, userIdContextKey{}, userId)
+}
+
+func GetUserIdFromContext(ctx context.Context) (int64, bool) {
+	userId, ok := ctx.Value(userIdContextKey{}).(int64)
+	return userId, ok
 }
 
 func RequireSessionId(next http.HandlerFunc) http.HandlerFunc {

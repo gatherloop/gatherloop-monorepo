@@ -1,6 +1,6 @@
 import { ScrollView } from 'tamagui';
 import { SupplierFormView, SupplierFormViewProps, Layout } from '../../components';
-import { SupplierForm } from '../../../../domain';
+import { SupplierForm, Profile } from '../../../../domain';
 
 export type SupplierUpdateScreenProps = {
   defaultValues: SupplierForm;
@@ -8,13 +8,14 @@ export type SupplierUpdateScreenProps = {
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   variant: SupplierFormViewProps['variant'];
   serverError?: string;
 };
 
 export const SupplierUpdateScreen = (props: SupplierUpdateScreenProps) => {
   return (
-    <Layout title="Update Supplier" showBackButton onLogoutPress={props.onLogoutPress}>
+    <Layout title="Update Supplier" showBackButton onLogoutPress={props.onLogoutPress} currentProfile={props.currentProfile}>
       <ScrollView>
         <SupplierFormView
           defaultValues={props.defaultValues}

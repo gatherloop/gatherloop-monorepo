@@ -1,9 +1,9 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, MaterialUpdateUsecase, SupplierListUsecase } from '../../../domain';
+import { AuthLogoutUsecase, MaterialUpdateUsecase, SupplierListUsecase, ProfileFindUsecase } from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useSupplierList } from '../hooks';
+import { useUsecase, useAuthLogout, useSupplierList, useCurrentProfile } from '../hooks';
 import {
   MaterialUpdateScreen,
   MaterialUpdateScreenProps,
@@ -11,16 +11,19 @@ import {
 
 export type MaterialUpdateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   materialUpdateUsecase: MaterialUpdateUsecase;
   supplierListUsecase: SupplierListUsecase;
 };
 
 export const MaterialUpdateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   materialUpdateUsecase,
   supplierListUsecase,
 }: MaterialUpdateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const materialUpdate = useUsecase(materialUpdateUsecase);
   const supplierList = useSupplierList(supplierListUsecase);
   const router = useRouter();
@@ -54,6 +57,7 @@ export const MaterialUpdateHandler = ({
           : undefined
       }
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       suppliers={supplierList.state.suppliers}
       isLoadingSuppliers={
         supplierList.state.type === 'idle' ||

@@ -7,6 +7,7 @@ import {
   MockTransactionRepository,
   MockTransactionListQueryRepository,
   MockWalletRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
@@ -16,6 +17,7 @@ import {
   TransactionPayUsecase,
   TransactionUnpayUsecase,
   TransactionVerificationUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -29,6 +31,7 @@ jest.mock('@tamagui/toast', () => ({
 
 const createProps = (transactionRepo: MockTransactionRepository) => ({
   authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+  profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
   transactionListUsecase: new TransactionListUsecase(
     transactionRepo,
     new MockTransactionListQueryRepository(),

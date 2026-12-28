@@ -8,6 +8,7 @@ import {
   useAuthLogout,
   useTransactionComplete,
   useTransactionPay,
+  useCurrentProfile,
 } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 import {
@@ -20,6 +21,7 @@ import {
   TransactionPayUsecase,
   TransactionUnpayUsecase,
   TransactionVerificationUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import {
   buildOrderSlipPayload,
@@ -40,6 +42,7 @@ const getTransactionPath = (transaction: Transaction) =>
 
 export type TransactionListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   transactionListUsecase: TransactionListUsecase;
   transactionDeleteUsecase: TransactionDeleteUsecase;
   transactionPayUsecase: TransactionPayUsecase;
@@ -50,6 +53,7 @@ export type TransactionListHandlerProps = {
 
 export const TransactionListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   transactionListUsecase,
   transactionDeleteUsecase,
   transactionPayUsecase,
@@ -58,6 +62,7 @@ export const TransactionListHandler = ({
   transactionVerificationUsecase,
 }: TransactionListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const transactionList = useUsecase(transactionListUsecase);
   const transactionDelete = useUsecase(transactionDeleteUsecase);
   const transactionPay = useTransactionPay(transactionPayUsecase);
@@ -188,6 +193,7 @@ export const TransactionListHandler = ({
   return (
     <TransactionListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onDeleteMenuPress={(transaction) =>
         transactionDelete.dispatch({
           type: 'SHOW_CONFIRMATION',

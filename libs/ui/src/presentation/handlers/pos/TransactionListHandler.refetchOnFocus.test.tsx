@@ -6,6 +6,7 @@ import {
   MockTransactionRepository,
   MockTransactionListQueryRepository,
   MockWalletRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
@@ -15,6 +16,7 @@ import {
   TransactionPayUsecase,
   TransactionUnpayUsecase,
   TransactionVerificationUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 
 jest.mock('solito/router', () => ({
@@ -40,6 +42,7 @@ const refocus = () => {
 
 const createProps = (transactionRepository: MockTransactionRepository) => ({
   authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+  profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
   transactionListUsecase: new TransactionListUsecase(
     transactionRepository,
     new MockTransactionListQueryRepository(),

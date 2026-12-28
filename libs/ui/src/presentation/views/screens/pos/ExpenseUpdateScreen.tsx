@@ -4,10 +4,11 @@ import {
   ExpenseFormViewProps,
   Layout,
 } from '../../components';
-import { ExpenseForm } from '../../../../domain';
+import { ExpenseForm, Profile } from '../../../../domain';
 
 export type ExpenseUpdateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: ExpenseForm;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
@@ -23,6 +24,7 @@ export const ExpenseUpdateScreen = ({
   isSubmitDisabled,
   isSubmitting,
   onLogoutPress,
+  currentProfile,
   onSubmit,
   budgetSelectOptions,
   walletSelectOptions,
@@ -32,6 +34,7 @@ export const ExpenseUpdateScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Update Expense"
       showBackButton
     >

@@ -4,26 +4,30 @@ import {
   Expense,
   ExpenseDeleteUsecase,
   ExpenseListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { ExpenseListScreen, ExpenseListScreenProps } from '../../views/screens/pos/ExpenseListScreen';
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type ExpenseListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   expenseListUsecase: ExpenseListUsecase;
   expenseDeleteUsecase: ExpenseDeleteUsecase;
 };
 
 export const ExpenseListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   expenseListUsecase,
   expenseDeleteUsecase,
 }: ExpenseListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const expenseList = useUsecase(expenseListUsecase);
   const expenseDelete = useUsecase(expenseDeleteUsecase);
   const router = useRouter();
@@ -52,6 +56,7 @@ export const ExpenseListHandler = ({
   return (
     <ExpenseListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(expense: Expense) =>
         router.push(`/expenses/${expense.id}`)
       }

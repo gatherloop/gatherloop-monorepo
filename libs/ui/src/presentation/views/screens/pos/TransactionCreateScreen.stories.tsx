@@ -50,6 +50,7 @@ const CreateStory = ({
       isSubmitting={false}
       isSubmitSuccess={isSubmitSuccess}
       onLogoutPress={fn()}
+      currentProfile={null}
       transactionItemSelect={{
         amount: 1,
         currentPage: 1,

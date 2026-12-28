@@ -1,9 +1,13 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, TagCreateUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  TagCreateUsecase,
+  ProfileFindUsecase,
+} from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   TagCreateScreen,
   TagCreateScreenProps,
@@ -11,14 +15,17 @@ import {
 
 export type TagCreateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   tagCreateUsecase: TagCreateUsecase;
 };
 
 export const TagCreateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   tagCreateUsecase,
 }: TagCreateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const tagCreate = useUsecase(tagCreateUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -35,6 +42,7 @@ export const TagCreateHandler = ({
   return (
     <TagCreateScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       defaultValues={tagCreate.state.values}
       isSubmitDisabled={
         tagCreate.state.type === 'submitting' ||

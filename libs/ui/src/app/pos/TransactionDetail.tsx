@@ -1,9 +1,14 @@
-import { ApiAuthRepository, ApiTransactionRepository } from '../../data';
+import {
+  ApiAuthRepository,
+  ApiTransactionRepository,
+  ApiProfileRepository,
+} from '../../data';
 import {
   AuthLogoutUsecase,
   TransactionCompleteUsecase,
   TransactionDetailParams,
   TransactionDetailUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { TransactionDetailHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -20,6 +25,9 @@ export function TransactionDetail({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const transactionDetailUsecase = new TransactionDetailUsecase(
     transactionRepository,
     transactionDetailParams
@@ -33,6 +41,7 @@ export function TransactionDetail({
       transactionDetailUsecase={transactionDetailUsecase}
       transactionCompleteUsecase={transactionCompleteUsecase}
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
     />
   );
 }

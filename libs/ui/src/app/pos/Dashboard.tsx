@@ -6,6 +6,7 @@ import {
   InMemoryTransactionStatisticListQueryRepository,
   UrlExpenseStatisticListQueryRepository,
   UrlTransactionStatisticListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
@@ -15,6 +16,7 @@ import {
   ExpenseStatisticListUsecase,
   TransactionStatisticListParams,
   TransactionStatisticListUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { DashboardHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -43,6 +45,9 @@ export function DashboardApp({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const transactionStatisticListUsecase = new TransactionStatisticListUsecase(
     transactionRepository,
     transactionStatisticListQueryRepository,
@@ -66,6 +71,7 @@ export function DashboardApp({
   return (
     <DashboardHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       transactionStatisticListUsecase={transactionStatisticListUsecase}
       expenseStatisticListUsecase={expenseStatisticListUsecase}
       expenseRevenueStatisticListUsecase={expenseRevenueStatisticListUsecase}

@@ -5,6 +5,7 @@ import "time"
 type User struct {
 	Id        int64
 	Username  string
+	Name      string
 	Password  string
 	CreatedAt time.Time
 	DeletedAt *time.Time
@@ -13,4 +14,9 @@ type User struct {
 type LoginRequest struct {
 	Username string
 	Password string
+}
+
+type ProfileRequest struct {
+	Username string
+	Name     string
 }

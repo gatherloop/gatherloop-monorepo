@@ -5,6 +5,7 @@ import {
   ApiTransactionRepository,
   ApiVariantRepository,
   ApiWalletRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
@@ -16,6 +17,7 @@ import {
   TransactionPayUsecase,
   TransactionUpdateParams,
   TransactionUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { TransactionUpdateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -42,6 +44,9 @@ export function TransactionUpdate({
   const couponRepository = new ApiCouponRepository(client);
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const transactionUpdateUsecase = new TransactionUpdateUsecase(
     transactionRepository,
     transactionUpdateParams
@@ -68,6 +73,7 @@ export function TransactionUpdate({
       transactionPayUsecase={transactionPayUsecase}
       couponListUsecase={couponListUsecase}
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
     />
   );
 }

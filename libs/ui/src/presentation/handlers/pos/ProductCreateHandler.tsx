@@ -3,11 +3,12 @@ import {
   AuthLogoutUsecase,
   MaterialListUsecase,
   ProductCreateUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useMaterialList } from '../hooks';
+import { useUsecase, useAuthLogout, useMaterialList, useCurrentProfile } from '../hooks';
 import {
   ProductCreateScreen,
   ProductCreateScreenProps,
@@ -15,16 +16,19 @@ import {
 
 export type ProductCreateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   productCreateUsecase: ProductCreateUsecase;
   materialListUsecase: MaterialListUsecase;
 };
 
 export const ProductCreateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   productCreateUsecase,
   materialListUsecase,
 }: ProductCreateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const productCreate = useUsecase(productCreateUsecase);
   const materialList = useMaterialList(materialListUsecase);
   const router = useRouter();
@@ -82,6 +86,7 @@ export const ProductCreateHandler = ({
       }))}
       variants={[]}
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       materialList={{
         currentPage: materialList.state.page,
         itemPerPage: materialList.state.itemPerPage,

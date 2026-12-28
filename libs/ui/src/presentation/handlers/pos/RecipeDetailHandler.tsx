@@ -3,8 +3,9 @@ import {
   AuthLogoutUsecase,
   getEffectiveMaterials,
   RecipeDetailUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
-import { useAuthLogout, useUsecase } from '../hooks';
+import { useAuthLogout, useUsecase, useCurrentProfile } from '../hooks';
 import {
   RecipeDetailScreen,
   RecipeDetailScreenProps,
@@ -12,19 +13,23 @@ import {
 
 export type RecipeDetailHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   recipeDetailUsecase: RecipeDetailUsecase;
 };
 
 export const RecipeDetailHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   recipeDetailUsecase,
 }: RecipeDetailHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const recipeDetail = useUsecase(recipeDetailUsecase);
 
   return (
     <RecipeDetailScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onRetryButtonPress={() => recipeDetail.dispatch({ type: 'FETCH' })}
       variant={match(recipeDetail.state)
         .returnType<RecipeDetailScreenProps['variant']>()

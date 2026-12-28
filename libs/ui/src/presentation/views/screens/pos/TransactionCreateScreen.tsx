@@ -17,6 +17,7 @@ import {
   TransactionPayForm,
   Variant,
   Wallet,
+  Profile,
 } from '../../../../domain';
 import { MutableRefObject } from 'react';
 import { UseFormReturn } from 'react-hook-form';
@@ -29,6 +30,7 @@ export type TransactionCreateScreenProps = {
   isSubmitting: boolean;
   isSubmitSuccess: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   formRef?: MutableRefObject<UseFormReturn<TransactionForm> | null>;
   transactionItemSelect: {
     amount: number;
@@ -123,6 +125,7 @@ export const TransactionCreateScreen = (
       title="Create Transaction"
       showBackButton
       onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
     >
       {isCompactLayout ? (
         <YStack flex={1}>{formView}</YStack>

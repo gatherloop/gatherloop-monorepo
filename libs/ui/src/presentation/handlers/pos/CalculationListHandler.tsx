@@ -5,16 +5,18 @@ import {
   CalculationCompleteUsecase,
   CalculationDeleteUsecase,
   CalculationListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { CalculationListScreen, CalculationListScreenProps } from '../../views/screens/pos/CalculationListScreen';
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type CalculationListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   calculationListUsecase: CalculationListUsecase;
   calculationDeleteUsecase: CalculationDeleteUsecase;
   calculationCompleteUsecase: CalculationCompleteUsecase;
@@ -22,11 +24,13 @@ export type CalculationListHandlerProps = {
 
 export const CalculationListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   calculationListUsecase,
   calculationDeleteUsecase,
   calculationCompleteUsecase,
 }: CalculationListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const calculationList = useUsecase(calculationListUsecase);
   const calculationDelete = useUsecase(calculationDeleteUsecase);
   const calculationComplete = useUsecase(calculationCompleteUsecase);
@@ -70,6 +74,7 @@ export const CalculationListHandler = ({
   return (
     <CalculationListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(calculation: Calculation) =>
         router.push(`/calculations/${calculation.id}`)
       }

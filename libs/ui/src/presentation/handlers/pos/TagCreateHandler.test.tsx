@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TagCreateHandler } from './TagCreateHandler';
-import { MockAuthRepository, MockTagRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, TagCreateUsecase } from '../../../domain';
+import { MockAuthRepository, MockTagRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, TagCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -21,6 +21,7 @@ const createProps = (options: { shouldFail?: boolean } = {}) => {
   if (options.shouldFail) tagRepo.setShouldFail(true);
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     tagCreateUsecase: new TagCreateUsecase(tagRepo),
   };
 };
@@ -79,6 +80,7 @@ describe('TagCreateHandler', () => {
       render(
         <TagCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           tagCreateUsecase={new TagCreateUsecase(tagRepo)}
         />
       );
@@ -164,6 +166,7 @@ describe('TagCreateHandler', () => {
       render(
         <TagCreateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           tagCreateUsecase={new TagCreateUsecase(tagRepo)}
         />
       );

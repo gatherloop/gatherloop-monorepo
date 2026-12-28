@@ -2,11 +2,13 @@ import {
   ApiAuthRepository,
   ApiVariantRepository,
   UrlVariantListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
   VariantListParams,
   VariantListUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { RecipeListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -28,10 +30,14 @@ export function RecipeList({ variantListParams }: RecipeListProps) {
     }
   );
   const authLogoutUsecase = new AuthLogoutUsecase(new ApiAuthRepository());
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
 
   return (
     <RecipeListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       variantListUsecase={variantListUsecase}
     />
   );

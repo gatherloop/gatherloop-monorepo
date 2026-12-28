@@ -3,25 +3,29 @@ import {
   AuthLogoutUsecase,
   RentalDeleteUsecase,
   RentalListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { RentalListScreen, RentalListScreenProps } from '../../views/screens/pos/RentalListScreen';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useRentalList } from '../hooks';
+import { useUsecase, useAuthLogout, useRentalList, useCurrentProfile } from '../hooks';
 
 export type RentalListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   rentalListUsecase: RentalListUsecase;
   rentalDeleteUsecase: RentalDeleteUsecase;
 };
 
 export const RentalListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   rentalListUsecase,
   rentalDeleteUsecase,
 }: RentalListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const rentalList = useRentalList(rentalListUsecase);
   const rentalDelete = useUsecase(rentalDeleteUsecase);
   const router = useRouter();
@@ -44,6 +48,7 @@ export const RentalListHandler = ({
   return (
     <RentalListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onDeleteMenuPress={(rental) =>
         rentalDelete.dispatch({
           type: 'SHOW_CONFIRMATION',

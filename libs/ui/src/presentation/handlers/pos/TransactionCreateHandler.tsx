@@ -8,6 +8,7 @@ import {
   useTransactionItemSelect,
   useTransactionPay,
   useCouponList,
+  useCurrentProfile,
 } from '../hooks';
 import {
   AuthLogoutUsecase,
@@ -17,6 +18,7 @@ import {
   CouponListUsecase,
   Variant,
   TransactionForm,
+  ProfileFindUsecase,
 } from '../../../domain';
 import {
   TransactionCreateScreen,
@@ -39,6 +41,7 @@ export type TransactionCreateHandlerProps = {
   transactionPayUsecase: TransactionPayUsecase;
   couponListUsecase: CouponListUsecase;
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
 };
 
 export const TransactionCreateHandler = ({
@@ -47,6 +50,7 @@ export const TransactionCreateHandler = ({
   transactionPayUsecase,
   couponListUsecase,
   authLogoutUsecase,
+  profileFindUsecase,
 }: TransactionCreateHandlerProps) => {
   const router = useRouter();
   const { print } = usePrinter();
@@ -60,6 +64,7 @@ export const TransactionCreateHandler = ({
   const transactionPay = useTransactionPay(transactionPayUsecase);
   const couponList = useCouponList(couponListUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
 
   const formRef = useRef<UseFormReturn<TransactionForm> | null>(null);
 
@@ -261,6 +266,7 @@ export const TransactionCreateHandler = ({
         ? 'Failed to submit. Please try again.'
         : undefined,
     onLogoutPress: () => authLogout.dispatch({ type: 'LOGOUT' }),
+    currentProfile,
     formRef,
     couponList: {
       onRetryButtonPress: () => couponList.dispatch({ type: 'FETCH' }),

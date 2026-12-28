@@ -7,10 +7,11 @@ import {
   Layout,
   TagListProps,
 } from '../../components';
-import { Tag } from '../../../../domain';
+import { Tag, Profile } from '../../../../domain';
 
 export type TagListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onEditMenuPress: (tag: Tag) => void;
   onAssignMenuPress: (tag: Tag) => void;
   onDeleteMenuPress: (tag: Tag) => void;
@@ -28,6 +29,7 @@ export type TagListScreenProps = {
 
 export const TagListScreen = ({
   onLogoutPress,
+  currentProfile,
   onEditMenuPress,
   onAssignMenuPress,
   onDeleteMenuPress,
@@ -45,6 +47,7 @@ export const TagListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Tags"
       rightActionItem={
         <Link href="/tags/create">

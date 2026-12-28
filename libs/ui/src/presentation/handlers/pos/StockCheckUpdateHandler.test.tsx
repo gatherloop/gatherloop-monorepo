@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StockCheckUpdateHandler } from './StockCheckUpdateHandler';
-import { MockAuthRepository, MockStockCheckRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, StockCheckUpdateUsecase } from '../../../domain';
+import { MockAuthRepository, MockStockCheckRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, StockCheckUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -33,6 +33,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     stockCheckUpdateUsecase: new StockCheckUpdateUsecase(stockCheckRepo, {
       stockCheckId,
       stockCheck: preloadedStockCheck,
@@ -115,6 +116,7 @@ describe('StockCheckUpdateHandler', () => {
       render(
         <StockCheckUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           stockCheckUpdateUsecase={
             new StockCheckUpdateUsecase(stockCheckRepo, {
               stockCheckId: 1,
@@ -181,6 +183,7 @@ describe('StockCheckUpdateHandler', () => {
       render(
         <StockCheckUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           stockCheckUpdateUsecase={stockCheckUpdateUsecase}
         />
       );
@@ -209,6 +212,7 @@ describe('StockCheckUpdateHandler', () => {
       render(
         <StockCheckUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           stockCheckUpdateUsecase={stockCheckUpdateUsecase}
         />
       );
@@ -237,6 +241,7 @@ describe('StockCheckUpdateHandler', () => {
       render(
         <StockCheckUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           stockCheckUpdateUsecase={stockCheckUpdateUsecase}
         />
       );

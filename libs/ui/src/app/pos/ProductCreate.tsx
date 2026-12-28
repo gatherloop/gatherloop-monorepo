@@ -4,12 +4,14 @@ import {
   ApiProductRepository,
   ApiMaterialRepository,
   UrlMaterialListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
   MaterialListUsecase,
   ProductCreateParams,
   ProductCreateUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { ProductCreateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -25,6 +27,9 @@ export function ProductCreate({ productCreateParams }: ProductCreateProps) {
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const materialListUsecase = new MaterialListUsecase(
     new ApiMaterialRepository(client),
     new UrlMaterialListQueryRepository(),
@@ -39,6 +44,7 @@ export function ProductCreate({ productCreateParams }: ProductCreateProps) {
   return (
     <ProductCreateHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       productCreateUsecase={productCreateUsecase}
       materialListUsecase={materialListUsecase}
     />

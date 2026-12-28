@@ -4,26 +4,30 @@ import {
   Table,
   TableDeleteUsecase,
   TableListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { TableListScreen, TableListScreenProps } from '../../views/screens/pos/TableListScreen';
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type TableListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   tableListUsecase: TableListUsecase;
   tableDeleteUsecase: TableDeleteUsecase;
 };
 
 export const TableListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   tableListUsecase,
   tableDeleteUsecase,
 }: TableListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const tableList = useUsecase(tableListUsecase);
   const tableDelete = useUsecase(tableDeleteUsecase);
   const router = useRouter();
@@ -52,6 +56,7 @@ export const TableListHandler = ({
   return (
     <TableListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(table: Table) => router.push(`/tables/${table.id}`)}
       onItemPress={(table: Table) => router.push(`/tables/${table.id}`)}
       onDeleteMenuPress={(table: Table) =>

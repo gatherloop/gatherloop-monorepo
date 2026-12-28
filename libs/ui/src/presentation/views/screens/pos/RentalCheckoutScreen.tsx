@@ -8,7 +8,12 @@ import {
   useIsCompactLayout,
 } from '../../components';
 import { FormVariant } from '../../components/base';
-import { RentalCheckoutForm, Rental, CheckoutStatus } from '../../../../domain';
+import {
+  RentalCheckoutForm,
+  Rental,
+  CheckoutStatus,
+  Profile,
+} from '../../../../domain';
 import { RentalListProps } from '../../components';
 
 export type RentalCheckoutScreenProps = {
@@ -19,6 +24,7 @@ export type RentalCheckoutScreenProps = {
   isSubmitting: boolean;
   isSubmitSuccess: boolean;
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   formRef?: MutableRefObject<UseFormReturn<RentalCheckoutForm> | null>;
   rentalList: {
     searchValue: string;
@@ -66,6 +72,7 @@ export const RentalCheckoutScreen = (props: RentalCheckoutScreenProps) => {
   return (
     <Layout
       onLogoutPress={props.onLogoutPress}
+      currentProfile={props.currentProfile}
       title="Checkout Rental"
       showBackButton
     >

@@ -3,6 +3,7 @@ import {
   ApiTransactionRepository,
   ApiWalletRepository,
   UrlTransactionListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
@@ -14,6 +15,7 @@ import {
   TransactionPayUsecase,
   TransactionUnpayUsecase,
   TransactionVerificationUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { TransactionListHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -35,6 +37,9 @@ export function TransactionList({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const transactionListUsecase = new TransactionListUsecase(
     transactionRepository,
     transactionListQueryRepository,
@@ -62,6 +67,7 @@ export function TransactionList({
   return (
     <TransactionListHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       transactionListUsecase={transactionListUsecase}
       transactionDeleteUsecase={transactionDeleteUsecase}
       transactionPayUsecase={transactionPayUsecase}

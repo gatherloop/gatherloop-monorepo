@@ -2,6 +2,7 @@ import { useRouter } from 'solito/router';
 import {
   AuthLogoutUsecase,
   BudgetListUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { BudgetListScreen, BudgetListScreenProps } from '../../views/screens/pos/BudgetListScreen';
 import { BudgetListItemProps } from '../../views/components';
@@ -9,23 +10,28 @@ import { match, P } from 'ts-pattern';
 import {
   useAuthLogout,
   useBudgetList,
+  useCurrentProfile,
 } from '../hooks';
 
 export type BudgetListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   budgetListUsecase: BudgetListUsecase;
 };
 
 export const BudgetListHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   budgetListUsecase,
 }: BudgetListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const budgetList = useBudgetList(budgetListUsecase);
   const router = useRouter();
   return (
     <BudgetListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       onEditMenuPress={(budget: BudgetListItemProps) =>
         router.push(`/budgets/${budget.id}`)
       }

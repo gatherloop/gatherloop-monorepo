@@ -41,6 +41,21 @@ func (m *MockAuthRepoPort) EXPECT() *MockAuthRepoPortMockRecorder {
 	return m.recorder
 }
 
+// GetUserById mocks base method.
+func (m *MockAuthRepoPort) GetUserById(ctx context.Context, id int64) (domain.User, *domain.Error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetUserById", ctx, id)
+	ret0, _ := ret[0].(domain.User)
+	ret1, _ := ret[1].(*domain.Error)
+	return ret0, ret1
+}
+
+// GetUserById indicates an expected call of GetUserById.
+func (mr *MockAuthRepoPortMockRecorder) GetUserById(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserById", reflect.TypeOf((*MockAuthRepoPort)(nil).GetUserById), ctx, id)
+}
+
 // GetUserByUsername mocks base method.
 func (m *MockAuthRepoPort) GetUserByUsername(ctx context.Context, username string) (domain.User, *domain.Error) {
 	m.ctrl.T.Helper()
@@ -54,4 +69,18 @@ func (m *MockAuthRepoPort) GetUserByUsername(ctx context.Context, username strin
 func (mr *MockAuthRepoPortMockRecorder) GetUserByUsername(ctx, username any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserByUsername", reflect.TypeOf((*MockAuthRepoPort)(nil).GetUserByUsername), ctx, username)
+}
+
+// UpdateUserById mocks base method.
+func (m *MockAuthRepoPort) UpdateUserById(ctx context.Context, user domain.User, id int64) *domain.Error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateUserById", ctx, user, id)
+	ret0, _ := ret[0].(*domain.Error)
+	return ret0
+}
+
+// UpdateUserById indicates an expected call of UpdateUserById.
+func (mr *MockAuthRepoPortMockRecorder) UpdateUserById(ctx, user, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateUserById", reflect.TypeOf((*MockAuthRepoPort)(nil).UpdateUserById), ctx, user, id)
 }

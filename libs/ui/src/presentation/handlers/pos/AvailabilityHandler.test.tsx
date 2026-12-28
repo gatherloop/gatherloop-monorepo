@@ -2,12 +2,13 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AvailabilityHandler } from './AvailabilityHandler';
-import { MockAuthRepository, MockAvailabilityRepository } from '../../../data/mock';
+import { MockAuthRepository, MockAvailabilityRepository, MockProfileRepository } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   AvailabilityListUsecase,
   AvailabilityMovementListUsecase,
   AvailabilityUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -21,6 +22,7 @@ const createProps = () => {
   return {
     props: {
       authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+      profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
       availabilityListUsecase: new AvailabilityListUsecase(availabilityRepository, {
         products: [],
       }),

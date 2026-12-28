@@ -70,6 +70,14 @@ export const useSidebarState = () => {
 
   const router = useRouter();
 
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+
+  const onProfilePress = () => {
+    setIsAccountMenuOpen(false);
+    if (isMobile) setIsShown(false);
+    router.push('/profile');
+  };
+
   const [accordionValue, setAccordionValue] = useState<string>();
   const [currentPath, setCurrentPath] = useState<string>();
 
@@ -110,5 +118,8 @@ export const useSidebarState = () => {
     setAccordionValue,
     currentPath,
     isMobile,
+    isAccountMenuOpen,
+    setIsAccountMenuOpen,
+    onProfilePress,
   };
 };

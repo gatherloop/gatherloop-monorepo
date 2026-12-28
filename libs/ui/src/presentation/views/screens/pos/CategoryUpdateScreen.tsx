@@ -4,10 +4,11 @@ import {
   CategoryFormViewProps,
   Layout,
 } from '../../components';
-import { CategoryForm } from '../../../../domain';
+import { CategoryForm, Profile } from '../../../../domain';
 
 export type CategoryUpdateScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   defaultValues: CategoryForm;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
@@ -21,6 +22,7 @@ export const CategoryUpdateScreen = ({
   isSubmitDisabled,
   isSubmitting,
   onLogoutPress,
+  currentProfile,
   onSubmit,
   variant,
   serverError,
@@ -28,6 +30,7 @@ export const CategoryUpdateScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Update Category"
       showBackButton
     >

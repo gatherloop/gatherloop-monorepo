@@ -1,9 +1,13 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, TableCreateUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  TableCreateUsecase,
+  ProfileFindUsecase,
+} from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 import {
   TableCreateScreen,
   TableCreateScreenProps,
@@ -11,14 +15,17 @@ import {
 
 export type TableCreateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   tableCreateUsecase: TableCreateUsecase;
 };
 
 export const TableCreateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   tableCreateUsecase,
 }: TableCreateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const tableCreate = useUsecase(tableCreateUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -35,6 +42,7 @@ export const TableCreateHandler = ({
   return (
     <TableCreateScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       defaultValues={tableCreate.state.values}
       isSubmitDisabled={
         tableCreate.state.type === 'submitting' ||

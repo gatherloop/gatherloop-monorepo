@@ -10,6 +10,7 @@ import {
   MockTransactionRepository,
   MockVariantRepository,
   MockWalletRepository,
+  MockProfileRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
@@ -17,6 +18,7 @@ import {
   TransactionItemSelectUsecase,
   TransactionPayUsecase,
   TransactionUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -58,6 +60,7 @@ const createProps = (
 
   return {
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     transactionUpdateUsecase: new TransactionUpdateUsecase(transactionRepo, {
       transactionId,
       transaction: preloadedTransaction,
@@ -201,6 +204,7 @@ describe('TransactionUpdateHandler', () => {
       render(
         <TransactionUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           transactionUpdateUsecase={new TransactionUpdateUsecase(transactionRepo, {
             transactionId: preloadedTransaction.id,
             transaction: preloadedTransaction,
@@ -288,6 +292,7 @@ describe('TransactionUpdateHandler', () => {
       render(
         <TransactionUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           transactionUpdateUsecase={new TransactionUpdateUsecase(transactionRepo, {
             transactionId: preloadedTransaction.id,
             transaction: preloadedTransaction,
@@ -342,6 +347,7 @@ describe('TransactionUpdateHandler', () => {
       render(
         <TransactionUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           transactionUpdateUsecase={new TransactionUpdateUsecase(transactionRepo, {
             transactionId: preloadedTransaction.id,
             transaction: preloadedTransaction,
@@ -383,6 +389,7 @@ describe('TransactionUpdateHandler', () => {
       render(
         <TransactionUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           transactionUpdateUsecase={new TransactionUpdateUsecase(transactionRepo, {
             transactionId: preloadedTransaction.id,
             transaction: preloadedTransaction,
@@ -429,6 +436,7 @@ describe('TransactionUpdateHandler', () => {
       render(
         <TransactionUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           transactionUpdateUsecase={new TransactionUpdateUsecase(transactionRepo, {
             transactionId: preloadedTransaction.id,
             transaction: preloadedTransaction,
@@ -481,6 +489,7 @@ describe('TransactionUpdateHandler', () => {
       render(
         <TransactionUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           transactionUpdateUsecase={new TransactionUpdateUsecase(transactionRepo, {
             transactionId: 1,
             transaction: null,
@@ -531,6 +540,7 @@ describe('TransactionUpdateHandler', () => {
       render(
         <TransactionUpdateHandler
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           transactionUpdateUsecase={new TransactionUpdateUsecase(
             new MockTransactionRepository(),
             { transactionId: 1, transaction: null }

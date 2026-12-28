@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WalletTransferCreateHandler } from './WalletTransferCreateHandler';
-import { MockAuthRepository, MockWalletRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, WalletTransferCreateUsecase } from '../../../domain';
+import { MockAuthRepository, MockWalletRepository, MockProfileRepository } from '../../../data/mock';
+import { AuthLogoutUsecase, WalletTransferCreateUsecase, ProfileFindUsecase } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
 const mockRouterPush = jest.fn();
@@ -30,6 +30,7 @@ const createProps = (options: {
   return {
     walletId,
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     walletTransferCreateUsecase: new WalletTransferCreateUsecase(walletRepo, {
       fromWalletId: walletId,
       wallets: preloadedWallets,
@@ -127,6 +128,7 @@ describe('WalletTransferCreateHandler', () => {
         <WalletTransferCreateHandler
           walletId={1}
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           walletTransferCreateUsecase={new WalletTransferCreateUsecase(walletRepo, {
             fromWalletId: 1,
             wallets: preloadedWallets,
@@ -170,6 +172,7 @@ describe('WalletTransferCreateHandler', () => {
         <WalletTransferCreateHandler
           walletId={1}
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
+          profileFindUsecase={new ProfileFindUsecase(new MockProfileRepository())}
           walletTransferCreateUsecase={new WalletTransferCreateUsecase(walletRepo, {
             fromWalletId: 1,
             wallets: preloadedWallets,

@@ -2,11 +2,12 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TableUpdateHandler } from './TableUpdateHandler';
-import { MockAuthRepository, MockTableRepository } from '../../../data/mock';
+import { MockAuthRepository, MockTableRepository, MockProfileRepository } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
   TableRegenerateCodeUsecase,
   TableUpdateUsecase,
+  ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
 
@@ -38,6 +39,7 @@ const createProps = (
   return {
     tableRepo,
     authLogoutUsecase: new AuthLogoutUsecase(new MockAuthRepository()),
+    profileFindUsecase: new ProfileFindUsecase(new MockProfileRepository()),
     tableUpdateUsecase: new TableUpdateUsecase(tableRepo, {
       tableId,
       table: preloadedTable,

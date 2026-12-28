@@ -18,10 +18,12 @@ import {
   TransactionPayForm,
   TransactionSourceFilter,
   Wallet,
+  Profile,
 } from '../../../../domain';
 
 export type TransactionListScreenProps = {
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   onDeleteMenuPress: (transaction: Transaction) => void;
   onEditMenuPress: (transaction: Transaction) => void;
   onPayMenuPress: (transaction: Transaction) => void;
@@ -90,6 +92,7 @@ export type TransactionListScreenProps = {
 
 export const TransactionListScreen = ({
   onLogoutPress,
+  currentProfile,
   onDeleteMenuPress,
   onEditMenuPress,
   onPayMenuPress,
@@ -158,6 +161,7 @@ export const TransactionListScreen = ({
   return (
     <Layout
       onLogoutPress={onLogoutPress}
+      currentProfile={currentProfile}
       title="Transactions"
       rightActionItem={
         <XStack gap="$2">

@@ -1,21 +1,24 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, CalculationUpdateUsecase } from '../../../domain';
+import { AuthLogoutUsecase, CalculationUpdateUsecase, ProfileFindUsecase } from '../../../domain';
 import { CalculationUpdateScreen, CalculationUpdateScreenProps } from '../../views/screens/pos/CalculationUpdateScreen';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
 
 export type CalculationUpdateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
+  profileFindUsecase: ProfileFindUsecase;
   calculationUpdateUsecase: CalculationUpdateUsecase;
 };
 
 export const CalculationUpdateHandler = ({
   authLogoutUsecase,
+  profileFindUsecase,
   calculationUpdateUsecase,
 }: CalculationUpdateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
+  const currentProfile = useCurrentProfile(profileFindUsecase);
   const calculationUpdate = useUsecase(calculationUpdateUsecase);
   const router = useRouter();
   const toast = useToastController();
@@ -32,6 +35,7 @@ export const CalculationUpdateHandler = ({
   return (
     <CalculationUpdateScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      currentProfile={currentProfile}
       defaultValues={calculationUpdate.state.values}
       getTotalWallet={(totalWallet, walletId) => {
         return isNaN(totalWallet)

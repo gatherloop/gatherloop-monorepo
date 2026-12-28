@@ -246,6 +246,7 @@ func main() {
 	paymentVerificationHandler := restapi.NewPaymentVerificationHandler(paymentVerificationUsecase)
 	budgetHandler := restapi.NewBudgetHandler(budgetUsecase)
 	authHandler := restapi.NewAuthHandler(authUsecase)
+	profileHandler := restapi.NewProfileHandler(authUsecase)
 	calculationHandler := restapi.NewCalculationHandler(calculationUsecase)
 	rentalHandler := restapi.NewRentalHandler(rentalUsecase)
 	stockCheckHandler := restapi.NewStockCheckHandler(stockCheckUsecase)
@@ -254,6 +255,7 @@ func main() {
 	kdsDeviceHandler := restapi.NewKdsDeviceHandler(kdsDeviceUsecase)
 
 	restapi.NewAuthRouter(authHandler).AddRouter(router)
+	restapi.NewProfileRouter(profileHandler).AddRouter(router)
 	restapi.NewBudgetRouter(budgetHandler).AddRouter(router)
 	restapi.NewCategoryRouter(categoryHandler).AddRouter(router)
 	restapi.NewTagRouter(tagHandler).AddRouter(router)

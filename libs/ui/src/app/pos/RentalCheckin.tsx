@@ -4,6 +4,7 @@ import {
   ApiRentalRepository,
   ApiProductRepository,
   ApiTicketRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
@@ -11,6 +12,7 @@ import {
   TransactionItemSelectUsecase,
   TransactionItemSelectParams,
   TicketListUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { RentalCheckinHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -30,6 +32,9 @@ export function RentalCheckin({
   const authRepository = new ApiAuthRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const rentalCheckinUsecase = new RentalCheckinUsecase(rentalRepository);
   const ticketListUsecase = new TicketListUsecase(ticketRepository, {
     tickets: [],
@@ -46,6 +51,7 @@ export function RentalCheckin({
       rentalCheckinUsecase={rentalCheckinUsecase}
       transactionItemSelectUsecase={transactionItemSelectUsecase}
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       ticketListUsecase={ticketListUsecase}
     />
   );

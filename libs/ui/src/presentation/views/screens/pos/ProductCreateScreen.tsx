@@ -7,7 +7,7 @@ import {
   MaterialList,
   MaterialListProps,
 } from '../../components';
-import { ProductForm, Variant } from '../../../../domain';
+import { ProductForm, Variant, Profile } from '../../../../domain';
 
 export type ProductCreateScreenProps = {
   defaultValues: ProductForm;
@@ -18,6 +18,7 @@ export type ProductCreateScreenProps = {
   categorySelectOptions: { label: string; value: number }[];
   variants: Variant[];
   onLogoutPress: () => void;
+  currentProfile: Profile | null;
   materialList: {
     currentPage: number;
     itemPerPage: number;
@@ -33,7 +34,7 @@ export type ProductCreateScreenProps = {
 
 export const ProductCreateScreen = (props: ProductCreateScreenProps) => {
   return (
-    <Layout title="Create Product" showBackButton onLogoutPress={props.onLogoutPress}>
+    <Layout title="Create Product" showBackButton onLogoutPress={props.onLogoutPress} currentProfile={props.currentProfile}>
       <ScrollView>
         <ProductFormView
           defaultValues={props.defaultValues}

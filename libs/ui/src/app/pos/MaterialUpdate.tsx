@@ -3,6 +3,7 @@ import {
   ApiMaterialRepository,
   ApiSupplierRepository,
   UrlSupplierListQueryRepository,
+  ApiProfileRepository,
 } from '../../data';
 import {
   AuthLogoutUsecase,
@@ -10,6 +11,7 @@ import {
   MaterialUpdateUsecase,
   SupplierListParams,
   SupplierListUsecase,
+  ProfileFindUsecase,
 } from '../../domain';
 import { MaterialUpdateHandler } from '../../presentation';
 import { QueryClient } from '@tanstack/react-query';
@@ -30,6 +32,9 @@ export function MaterialUpdate({
   const supplierListQueryRepository = new UrlSupplierListQueryRepository();
 
   const authLogoutUsecase = new AuthLogoutUsecase(authRepository);
+  const profileFindUsecase = new ProfileFindUsecase(
+    new ApiProfileRepository(client)
+  );
   const materialUpdateUsecase = new MaterialUpdateUsecase(
     materialRepository,
     materialUpdateParams
@@ -43,6 +48,7 @@ export function MaterialUpdate({
   return (
     <MaterialUpdateHandler
       authLogoutUsecase={authLogoutUsecase}
+      profileFindUsecase={profileFindUsecase}
       materialUpdateUsecase={materialUpdateUsecase}
       supplierListUsecase={supplierListUsecase}
     />
