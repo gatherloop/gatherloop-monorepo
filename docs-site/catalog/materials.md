@@ -19,7 +19,7 @@ A material is the single fact the rest of the catalog's money math is built on. 
 - **Cost per unit** — the price of one costing unit (e.g. one gram), used directly by every variant's bill of materials that includes this material.
 - **Purchase conversion** — a separate purchase unit and purchase-unit-size (e.g. "1 Kg = 1000 g") so procurement can be planned in the units suppliers actually sell in, while bills of materials stay in fine-grained costing units.
 - **Stock thresholds** — minimum and normal stock levels, expressed in purchase units, for reorder planning.
-- **Computed weekly usage** — a read-only figure derived from actual sales: total material consumed by transactions over the trailing two weeks, averaged to a per-week number, so restocking decisions are based on real demand rather than guesswork.
+- **Computed weekly usage** — a read-only figure derived from actual sales: total material consumed by transactions over the trailing two weeks, averaged to a per-week number — counting materials a variant inherits from its product as well as its own — so restocking decisions are based on real demand rather than guesswork.
 - **Stock-check flag** — a material can be marked as required (or not) on stock-check forms, keeping counts focused on what actually needs regular checking.
 - **Multiple suppliers per material** — each linked supplier has its own purchase type: `online` (with an order URL), `offline` (in-person, no URL needed), or `delivery` (phone-in, requires the supplier to have a phone number on file).
 
