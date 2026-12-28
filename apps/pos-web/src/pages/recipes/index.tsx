@@ -1,6 +1,7 @@
 import {
   ApiVariantRepository,
   getUrlFromCtx,
+  toSerializableProps,
   UrlVariantListQueryRepository,
 } from '@gatherloop-pos/ui';
 import { RecipeList, RecipeListProps } from '@gatherloop-pos/ui/pos';
@@ -37,7 +38,7 @@ export const getServerSideProps: GetServerSideProps<RecipeListProps> = async (
   );
 
   return {
-    props: {
+    props: toSerializableProps({
       variantListParams: {
         variants,
         totalItem,
@@ -47,7 +48,7 @@ export const getServerSideProps: GetServerSideProps<RecipeListProps> = async (
         query,
         sortBy,
       },
-    },
+    }),
   };
 };
 
