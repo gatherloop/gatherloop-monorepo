@@ -17,3 +17,4 @@ export * from './useTransactionPay';
 export * from './useTransactionStatisticList';
 export * from './useVariantDelete';
 export * from './useCurrentProfile';
+export * from './useMenuCatalog';

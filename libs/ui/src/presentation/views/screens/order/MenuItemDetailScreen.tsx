@@ -37,6 +37,17 @@ export type MenuItemDetailScreenVariant =
       remainingQuantity?: number;
     };
 
+export type MenuItemDetailOrdering = {
+  amount: number;
+  onAmountChange: (amount: number) => void;
+  note: string;
+  onNoteChange: (note: string) => void;
+  ctaState: 'ready' | 'incomplete' | 'resolving';
+  validationMessage: string | null;
+  onAddToCartPress: () => void;
+  lockedNotice: PendingPaymentNoticeProps | null;
+};
+
 export type MenuItemDetailScreenProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
@@ -44,16 +55,9 @@ export type MenuItemDetailScreenProps = {
   selectedOptionValueIds: number[];
   onSelectOptionValue: (optionId: number, optionValueId: number) => void;
   optionValueAvailability: Record<number, boolean>;
-  amount: number;
-  onAmountChange: (amount: number) => void;
-  note: string;
-  onNoteChange: (note: string) => void;
-  ctaState: 'ready' | 'incomplete' | 'resolving';
   missingOptionNames: string[];
-  validationMessage: string | null;
-  onAddToCartPress: () => void;
   onRetryButtonPress: () => void;
-  lockedNotice: PendingPaymentNoticeProps | null;
+  ordering: MenuItemDetailOrdering | null;
 };
 
 export const MenuItemDetailScreen = ({
@@ -63,16 +67,9 @@ export const MenuItemDetailScreen = ({
   selectedOptionValueIds,
   onSelectOptionValue,
   optionValueAvailability,
-  amount,
-  onAmountChange,
-  note,
-  onNoteChange,
-  ctaState,
   missingOptionNames,
-  validationMessage,
-  onAddToCartPress,
   onRetryButtonPress,
-  lockedNotice,
+  ordering,
 }: MenuItemDetailScreenProps) => {
   return (
     <Sheet isOpen={isOpen} onOpenChange={onOpenChange}>
@@ -169,27 +166,34 @@ export const MenuItemDetailScreen = ({
                       <Text color="$red10">{variantErrorMessage}</Text>
                     ) : null}
 
-                    <YStack gap="$2">
-                      <Text fontWeight="bold">Catatan</Text>
-                      <TextArea
-                        placeholder="Contoh: less sugar"
-                        value={note}
-                        onChangeText={onNoteChange}
-                        accessibilityLabel="Catatan"
-                        minHeight={80}
-                        maxLength={255}
-                      />
-                    </YStack>
+                    {ordering ? (
+                      <>
+                        <YStack gap="$2">
+                          <Text fontWeight="bold">Catatan</Text>
+                          <TextArea
+                            placeholder="Contoh: less sugar"
+                            value={ordering.note}
+                            onChangeText={ordering.onNoteChange}
+                            accessibilityLabel="Catatan"
+                            minHeight={80}
+                            maxLength={255}
+                          />
+                        </YStack>
 
-                    <XStack justifyContent="space-between" alignItems="center">
-                      <Text fontWeight="bold">Jumlah</Text>
-                      <AmountStepper
-                        amount={amount}
-                        onChange={onAmountChange}
-                        max={remainingQuantity}
-                        size="sm"
-                      />
-                    </XStack>
+                        <XStack
+                          justifyContent="space-between"
+                          alignItems="center"
+                        >
+                          <Text fontWeight="bold">Jumlah</Text>
+                          <AmountStepper
+                            amount={ordering.amount}
+                            onChange={ordering.onAmountChange}
+                            max={remainingQuantity}
+                            size="sm"
+                          />
+                        </XStack>
+                      </>
+                    ) : null}
                   </YStack>
                 </ScrollView>
 
@@ -200,42 +204,18 @@ export const MenuItemDetailScreen = ({
                   borderTopColor="$borderColor"
                   backgroundColor="$background"
                 >
-                  {lockedNotice ? (
-                    <PendingPaymentNotice {...lockedNotice} />
+                  {ordering ? (
+                    <MenuItemDetailOrderingFooter
+                      ordering={ordering}
+                      price={price}
+                      isVariantSellable={isVariantSellable}
+                    />
                   ) : (
-                    <>
-                      {validationMessage ? (
-                        <Text color="$red10">{validationMessage}</Text>
-                      ) : null}
-                      <Button
-                        theme="blue"
-                        size="$5"
-                        minHeight={44}
-                        disabled={
-                          ctaState === 'resolving' ||
-                          isVariantSellable === false
-                        }
-                        onPress={onAddToCartPress}
-                      >
-                        {match({ ctaState, price, isVariantSellable })
-                          .with(
-                            { isVariantSellable: false },
-                            () => 'Stok habis'
-                          )
-                          .with(
-                            { ctaState: 'ready', price: P.number },
-                            ({ price }) =>
-                              `Tambah ke Keranjang · ${formatRupiah(
-                                price * amount
-                              )}`
-                          )
-                          .with(
-                            { ctaState: 'resolving' },
-                            () => 'Menghitung harga...'
-                          )
-                          .otherwise(() => 'Tambah ke Keranjang')}
-                      </Button>
-                    </>
+                    <MenuItemDetailBrowseFooter
+                      price={price}
+                      isVariantSellable={isVariantSellable}
+                      hasMissingOptions={missingOptionNames.length > 0}
+                    />
                   )}
                 </YStack>
               </YStack>
@@ -246,3 +226,74 @@ export const MenuItemDetailScreen = ({
     </Sheet>
   );
 };
+
+type MenuItemDetailOrderingFooterProps = {
+  ordering: MenuItemDetailOrdering;
+  price: number | null;
+  isVariantSellable: boolean | null;
+};
+
+const MenuItemDetailOrderingFooter = ({
+  ordering: {
+    amount,
+    ctaState,
+    validationMessage,
+    onAddToCartPress,
+    lockedNotice,
+  },
+  price,
+  isVariantSellable,
+}: MenuItemDetailOrderingFooterProps) => {
+  if (lockedNotice) return <PendingPaymentNotice {...lockedNotice} />;
+
+  return (
+    <>
+      {validationMessage ? (
+        <Text color="$red10">{validationMessage}</Text>
+      ) : null}
+      <Button
+        theme="blue"
+        size="$5"
+        minHeight={44}
+        disabled={ctaState === 'resolving' || isVariantSellable === false}
+        onPress={onAddToCartPress}
+      >
+        {match({ ctaState, price, isVariantSellable })
+          .with({ isVariantSellable: false }, () => 'Stok habis')
+          .with(
+            { ctaState: 'ready', price: P.number },
+            ({ price }) =>
+              `Tambah ke Keranjang · ${formatRupiah(price * amount)}`
+          )
+          .with({ ctaState: 'resolving' }, () => 'Menghitung harga...')
+          .otherwise(() => 'Tambah ke Keranjang')}
+      </Button>
+    </>
+  );
+};
+
+type MenuItemDetailBrowseFooterProps = {
+  price: number | null;
+  isVariantSellable: boolean | null;
+  hasMissingOptions: boolean;
+};
+
+const MenuItemDetailBrowseFooter = ({
+  price,
+  isVariantSellable,
+  hasMissingOptions,
+}: MenuItemDetailBrowseFooterProps) => (
+  <YStack gap="$1">
+    <Text fontSize="$6" fontWeight="bold">
+      {match({ price, isVariantSellable, hasMissingOptions })
+        .with({ isVariantSellable: false }, () => 'Stok habis')
+        .with({ price: P.number }, ({ price }) => formatRupiah(price))
+        .with(
+          { hasMissingOptions: true },
+          () => 'Pilih varian untuk melihat harga'
+        )
+        .otherwise(() => 'Menghitung harga...')}
+    </Text>
+    <Text color="$color10">Pesan dengan memindai QR di meja</Text>
+  </YStack>
+);

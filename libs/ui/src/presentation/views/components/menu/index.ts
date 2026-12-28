@@ -4,3 +4,4 @@ export * from './AmountStepper';
 export * from './MenuHighlightCard';
 export * from './MenuHighlightEntryCard';
 export * from './MenuHighlightSection';
+export * from './MenuCatalog';
