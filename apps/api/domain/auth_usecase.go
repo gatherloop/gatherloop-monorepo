@@ -38,3 +38,27 @@ func (usecase AuthUsecase) Login(ctx context.Context, loginRequest LoginRequest)
 
 	return tokenString, nil
 }
+
+func (usecase AuthUsecase) GetProfile(ctx context.Context, userId int64) (User, *Error) {
+	return usecase.authRepoPort.GetUserById(ctx, userId)
+}
+
+func (usecase AuthUsecase) UpdateProfile(ctx context.Context, userId int64, profileRequest ProfileRequest) (User, *Error) {
+	if profileRequest.Username == "" || profileRequest.Name == "" {
+		return User{}, &Error{Type: BadRequest, Message: "username and name are required"}
+	}
+
+	existingUser, err := usecase.authRepoPort.GetUserByUsername(ctx, profileRequest.Username)
+	if err != nil && err.Type != NotFound {
+		return User{}, err
+	}
+	if err == nil && existingUser.Id != userId {
+		return User{}, &Error{Type: BadRequest, Message: "username already taken"}
+	}
+
+	if err := usecase.authRepoPort.UpdateUserById(ctx, User{Username: profileRequest.Username, Name: profileRequest.Name}, userId); err != nil {
+		return User{}, err
+	}
+
+	return usecase.authRepoPort.GetUserById(ctx, userId)
+}

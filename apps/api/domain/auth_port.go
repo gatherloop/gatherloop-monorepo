@@ -8,4 +8,6 @@ import (
 
 type AuthRepoPort interface {
 	GetUserByUsername(ctx context.Context, username string) (User, *Error)
+	GetUserById(ctx context.Context, id int64) (User, *Error)
+	UpdateUserById(ctx context.Context, user User, id int64) *Error
 }
