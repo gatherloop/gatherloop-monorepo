@@ -20,8 +20,8 @@ export const RecipeListScreen = (props: RecipeListScreenProps) => {
   return (
     <Layout onLogoutPress={props.onLogoutPress} title="Recipes">
       <SizableText size="$2" color="$gray10">
-        Every menu variant, including drafts and unavailable ones. Rentals
-        aren't listed. Pick one to see its full recipe.
+        Every menu variant, including drafts and unavailable ones. Pick one to
+        see its full recipe.
       </SizableText>
       <VariantList
         hidePrice
