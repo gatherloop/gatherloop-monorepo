@@ -26,3 +26,4 @@ export * from './Cart';
 export * from './Payment';
 export * from './KdsDevice';
 export * from './Tag';
+export * from './Profile';

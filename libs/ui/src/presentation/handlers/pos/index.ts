@@ -58,3 +58,4 @@ export * from './AvailabilityHandler';
 export * from './TagAssignmentHandler';
 export * from './RecipeListHandler';
 export * from './RecipeDetailHandler';
+export * from './ProfileUpdateHandler';

@@ -46,3 +46,5 @@ export * from './kdsDevice';
 export * from './kdsDevice.transformer';
 export * from './tag';
 export * from './tag.transformer';
+export * from './profile';
+export * from './profile.transformer';

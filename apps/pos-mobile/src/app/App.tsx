@@ -53,6 +53,7 @@ import {
   SupplierList,
   SupplierCreate,
   SupplierUpdate,
+  ProfileUpdate,
   TableUpdate,
   TableCreate,
   TableList,
@@ -87,6 +88,7 @@ export type RootStackParamList = {
   supplierList: undefined;
   supplierCreate: undefined;
   supplierUpdate: { supplierId: number };
+  profileUpdate: undefined;
   walletList: undefined;
   walletCreate: undefined;
   walletUpdate: { walletId: number };
@@ -216,6 +218,7 @@ export const App = () => {
                 materialId: (materialId) => parseInt(materialId),
               },
             },
+            profileUpdate: 'profile',
             supplierList: 'suppliers',
             supplierCreate: 'suppliers/create',
             supplierUpdate: {
@@ -449,6 +452,12 @@ export const App = () => {
                   materialId: props.route.params?.materialId,
                 }}
               />
+            )}
+          />
+          <Stack.Screen
+            name="profileUpdate"
+            children={() => (
+              <ProfileUpdate profileUpdateParams={{ profile: null }} />
             )}
           />
           <Stack.Screen
