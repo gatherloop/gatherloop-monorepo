@@ -31,6 +31,7 @@ export type VariantListProps = {
     | { type: 'empty' }
     | { type: 'loaded'; items: Variant[] };
   numColumns?: number;
+  hidePrice?: boolean;
 };
 
 export const VariantList = ({
@@ -49,12 +50,13 @@ export const VariantList = ({
   variant,
   numColumns = 1,
   onEmptyActionPress,
+  hidePrice,
 }: VariantListProps) => {
   return (
     <YStack gap="$3" flex={1}>
       <XStack alignItems="center" gap="$2">
         <Input
-          placeholder="Search Variants by Name"
+          placeholder="Search by Product or Variant Name"
           value={searchValue}
           onChangeText={onSearchValueChange}
           autoFocus={isSearchAutoFocus}
@@ -94,6 +96,7 @@ export const VariantList = ({
                     (variantValue) => variantValue.optionValue
                   )}
                   price={item.price}
+                  hidePrice={hidePrice}
                   onDeleteMenuPress={
                     onDeleteMenuPress
                       ? () => onDeleteMenuPress(item)

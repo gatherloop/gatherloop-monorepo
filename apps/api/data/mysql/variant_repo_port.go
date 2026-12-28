@@ -38,14 +38,14 @@ func (repo Repository) GetVariantList(ctx context.Context, query string, sortBy 
 		Preload("Tags", preloadVariantTags).
 		Preload("Tags.Tag").
 		Where("variants.deleted_at", nil).
-		Order(fmt.Sprintf("%s %s", ToSortByColumn(sortBy), ToOrderColumn(order)))
+		Order(fmt.Sprintf("variants.%s %s", ToSortByColumn(sortBy), ToOrderColumn(order)))
 
 	if len(optionValueIds) > 0 {
 		result = result.Joins("JOIN variant_values ON variant_values.variant_id = variants.id").Where("variant_values.option_value_id IN ?", optionValueIds).Group("variants.id").Having("COUNT(*) = ?", len(optionValueIds))
 	}
 
 	if query != "" {
-		result = result.Where("variants.name LIKE ?", "%"+query+"%")
+		result = whereVariantOrProductNameMatches(result, query)
 	}
 
 	if skip > 0 {
@@ -68,15 +68,21 @@ func (repo Repository) GetVariantList(ctx context.Context, query string, sortBy 
 func (repo Repository) GetVariantListTotal(ctx context.Context, query string) (int64, *domain.Error) {
 	db := GetDbFromCtx(ctx, repo.db)
 	var count int64
-	result := db.Table("variants").Where("deleted_at", nil)
+	result := db.Table("variants").Where("variants.deleted_at", nil)
 
 	if query != "" {
-		result = result.Where("name LIKE ?", "%"+query+"%")
+		result = whereVariantOrProductNameMatches(result, query)
 	}
 
 	result = result.Count(&count)
 
 	return count, ToErrorCtx(ctx, result.Error, "GetVariantListTotal")
+}
+
+func whereVariantOrProductNameMatches(db *gorm.DB, query string) *gorm.DB {
+	pattern := "%" + query + "%"
+	return db.Joins("JOIN products ON products.id = variants.product_id").
+		Where("(variants.name LIKE ? OR products.name LIKE ?)", pattern, pattern)
 }
 
 func (repo Repository) GetVariantById(ctx context.Context, id int64) (domain.Variant, *domain.Error) {

@@ -20,6 +20,7 @@ import {
   ProductCreate,
   ProductUpdate,
   VariantList,
+  RecipeList,
   VariantCreate,
   VariantUpdate,
   BudgetList,
@@ -94,6 +95,7 @@ export type RootStackParamList = {
   productCreate: undefined;
   productUpdate: { productId: number };
   variantList: undefined;
+  recipeList: undefined;
   variantCreate: { productId: number };
   variantUpdate: { productId: number; variantId: number };
   budgetList: undefined;
@@ -241,6 +243,7 @@ export const App = () => {
               },
             },
             variantList: 'variants',
+            recipeList: 'recipes',
             variantCreate: 'variants/create',
             variantUpdate: {
               path: 'variants/:variantId',
@@ -575,6 +578,19 @@ export const App = () => {
               _props: NativeStackScreenProps<RootStackParamList, 'variantList'>
             ) => (
               <VariantList
+                variantListParams={{
+                  variants: [],
+                  totalItem: 0,
+                }}
+              />
+            )}
+          />
+          <Stack.Screen
+            name="recipeList"
+            children={(
+              _props: NativeStackScreenProps<RootStackParamList, 'recipeList'>
+            ) => (
+              <RecipeList
                 variantListParams={{
                   variants: [],
                   totalItem: 0,

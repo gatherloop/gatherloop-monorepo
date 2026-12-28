@@ -6,6 +6,7 @@ export const AlertCircle = NullIcon;
 export const ArrowLeft = NullIcon;
 export const Bell = NullIcon;
 export const BellOff = NullIcon;
+export const BookOpen = NullIcon;
 export const Box = NullIcon;
 export const Calendar = NullIcon;
 export const Camera = NullIcon;
