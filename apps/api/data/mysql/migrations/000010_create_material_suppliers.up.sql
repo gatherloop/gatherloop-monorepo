@@ -1,7 +1,7 @@
 CREATE TABLE material_suppliers (
-  id           BIGINT       PRIMARY KEY AUTO_INCREMENT,
-  material_id  BIGINT       NOT NULL,
-  supplier_id  BIGINT       NOT NULL,
+  id           INT          PRIMARY KEY AUTO_INCREMENT,
+  material_id  INT          NOT NULL,
+  supplier_id  INT          NOT NULL,
   purchase_type ENUM('online','offline','delivery') NOT NULL,
   purchase_url VARCHAR(2048) NOT NULL DEFAULT '',
   created_at   DATETIME     NOT NULL,

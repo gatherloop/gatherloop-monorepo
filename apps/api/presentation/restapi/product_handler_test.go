@@ -274,6 +274,69 @@ func TestProductHandler_UpdateProductById(t *testing.T) {
 	}
 }
 
+func TestProductHandler_UpdateProductById_passesAndReturnsMaterials(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+	handler, mockRepo, _ := newProductHandler(ctrl)
+
+	mockRepo.EXPECT().BeginTransaction(gomock.Any(), gomock.Any()).DoAndReturn(
+		func(ctx context.Context, cb func(context.Context) *domain.Error) *domain.Error { return cb(ctx) })
+	mockRepo.EXPECT().GetProductById(gomock.Any(), int64(1)).Return(domain.Product{Id: 1}, nil)
+	mockRepo.EXPECT().UpdateProductById(gomock.Any(), gomock.Any(), int64(1)).DoAndReturn(
+		func(_ context.Context, product domain.Product, id int64) (domain.Product, *domain.Error) {
+			assert.Equal(t, []domain.ProductMaterial{
+				{Id: 3, MaterialId: 10, Amount: 18},
+				{MaterialId: 11, Amount: 150},
+			}, product.Materials)
+			return domain.Product{
+				Id: id,
+				Materials: []domain.ProductMaterial{
+					{Id: 3, ProductId: id, MaterialId: 10, Material: domain.Material{Id: 10, Name: "Espresso"}, Amount: 18},
+					{Id: 4, ProductId: id, MaterialId: 11, Material: domain.Material{Id: 11, Name: "Fresh Milk"}, Amount: 150},
+				},
+			}, nil
+		})
+
+	body := `{"categoryId": 1, "name": "Es Kopi Susu", "imageUrl": "", "options": [], "saleType": "purchase", "status": "published",
+		"materials": [{"id": 3, "materialId": 10, "amount": 18}, {"materialId": 11, "amount": 150}]}`
+	req := httptest.NewRequest(http.MethodPut, "/products/1", bytes.NewBufferString(body))
+	req.Header.Set("Content-Type", "application/json")
+	req = mux.SetURLVars(req, map[string]string{"productId": "1"})
+	w := httptest.NewRecorder()
+
+	handler.UpdateProductById(w, req)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Contains(t, w.Body.String(), `"materialId":10`)
+	assert.Contains(t, w.Body.String(), `"name":"Fresh Milk"`)
+}
+
+func TestProductHandler_UpdateProductById_omittedMaterialsStayNil(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+	handler, mockRepo, _ := newProductHandler(ctrl)
+
+	mockRepo.EXPECT().BeginTransaction(gomock.Any(), gomock.Any()).DoAndReturn(
+		func(ctx context.Context, cb func(context.Context) *domain.Error) *domain.Error { return cb(ctx) })
+	mockRepo.EXPECT().GetProductById(gomock.Any(), int64(1)).Return(domain.Product{Id: 1}, nil)
+	mockRepo.EXPECT().UpdateProductById(gomock.Any(), gomock.Any(), int64(1)).DoAndReturn(
+		func(_ context.Context, product domain.Product, id int64) (domain.Product, *domain.Error) {
+			assert.Nil(t, product.Materials)
+			return domain.Product{Id: id}, nil
+		})
+
+	body := `{"categoryId": 1, "name": "Es Kopi Susu", "imageUrl": "", "options": [], "saleType": "purchase", "status": "published"}`
+	req := httptest.NewRequest(http.MethodPut, "/products/1", bytes.NewBufferString(body))
+	req.Header.Set("Content-Type", "application/json")
+	req = mux.SetURLVars(req, map[string]string{"productId": "1"})
+	w := httptest.NewRecorder()
+
+	handler.UpdateProductById(w, req)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Contains(t, w.Body.String(), `"materials":[]`)
+}
+
 func TestProductHandler_DeleteProductById(t *testing.T) {
 	tests := []struct {
 		name           string

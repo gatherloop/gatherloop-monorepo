@@ -5,11 +5,14 @@ import { ProductUpdateHandler } from './ProductUpdateHandler';
 import {
   MockAuthRepository,
   MockCategoryRepository,
+  MockMaterialListQueryRepository,
+  MockMaterialRepository,
   MockProductRepository,
   MockVariantRepository,
 } from '../../../data/mock';
 import {
   AuthLogoutUsecase,
+  MaterialListUsecase,
   ProductUpdateUsecase,
   VariantDeleteUsecase,
 } from '../../../domain';
@@ -30,14 +33,33 @@ const createProps = (
     productId?: number;
     productShouldFail?: boolean;
     preloaded?: boolean;
+    withSharedMaterial?: boolean;
   } = {}
 ) => {
   const productId = options.productId ?? 1;
   const productRepo = new MockProductRepository();
   const categoryRepo = new MockCategoryRepository();
   const variantRepo = new MockVariantRepository();
+  const materialRepo = new MockMaterialRepository();
 
   if (options.productShouldFail) productRepo.setShouldFail(true);
+  if (options.withSharedMaterial) {
+    productRepo.products = productRepo.products.map((product) =>
+      product.id === productId
+        ? {
+            ...product,
+            materials: [
+              {
+                id: 7,
+                materialId: materialRepo.materials[1].id,
+                amount: 150,
+                material: materialRepo.materials[1],
+              },
+            ],
+          }
+        : product
+    );
+  }
 
   const preloadedProduct = options.preloaded
     ? productRepo.products.find((p) => p.id === productId) ?? null
@@ -58,6 +80,11 @@ const createProps = (
       }
     ),
     variantDeleteUsecase: new VariantDeleteUsecase(variantRepo),
+    materialListUsecase: new MaterialListUsecase(
+      materialRepo,
+      new MockMaterialListQueryRepository(),
+      { materials: materialRepo.materials, totalItem: materialRepo.materials.length }
+    ),
   };
 };
 
@@ -168,6 +195,112 @@ describe('ProductUpdateHandler', () => {
       updateProductSpy.mockRestore();
     });
 
+    it('should submit a shared material added from the material picker', async () => {
+      const updateProductSpy = jest.spyOn(
+        MockProductRepository.prototype,
+        'updateProduct'
+      );
+      const user = userEvent.setup();
+      render(<ProductUpdateHandler {...createProps({ preloaded: true })} />);
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await user.click(
+        screen.getByRole('button', { name: 'Add Shared Materials' })
+      );
+      await user.click(screen.getByText('Material 1'));
+
+      expect(
+        screen.getByRole('button', { name: 'Remove Material 1' })
+      ).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(updateProductSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          materials: [expect.objectContaining({ materialId: 1, amount: 1 })],
+        }),
+        1
+      );
+      updateProductSpy.mockRestore();
+    });
+
+    it('should pre-fill shared materials and submit their removal', async () => {
+      const updateProductSpy = jest.spyOn(
+        MockProductRepository.prototype,
+        'updateProduct'
+      );
+      const user = userEvent.setup();
+      render(
+        <ProductUpdateHandler
+          {...createProps({ preloaded: true, withSharedMaterial: true })}
+        />
+      );
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await user.click(
+        screen.getByRole('button', { name: 'Remove Material 2' })
+      );
+
+      expect(
+        screen.queryByRole('button', { name: 'Remove Material 2' })
+      ).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(updateProductSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ materials: [] }),
+        1
+      );
+      updateProductSpy.mockRestore();
+    });
+
+    it('should keep pre-filled shared materials when submitting unchanged', async () => {
+      const updateProductSpy = jest.spyOn(
+        MockProductRepository.prototype,
+        'updateProduct'
+      );
+      const user = userEvent.setup();
+      render(
+        <ProductUpdateHandler
+          {...createProps({ preloaded: true, withSharedMaterial: true })}
+        />
+      );
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(updateProductSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          materials: [
+            expect.objectContaining({ id: 7, materialId: 2, amount: 150 }),
+          ],
+        }),
+        1
+      );
+      updateProductSpy.mockRestore();
+    });
+
     it('should not navigate when update fails', async () => {
       const user = userEvent.setup();
       const productRepo = new MockProductRepository();
@@ -194,6 +327,11 @@ describe('ProductUpdateHandler', () => {
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
           productUpdateUsecase={productUpdateUsecase}
           variantDeleteUsecase={new VariantDeleteUsecase(variantRepo)}
+          materialListUsecase={new MaterialListUsecase(
+            new MockMaterialRepository(),
+            new MockMaterialListQueryRepository(),
+            { materials: [], totalItem: 0 }
+          )}
         />
       );
 
@@ -263,6 +401,11 @@ describe('ProductUpdateHandler', () => {
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
           productUpdateUsecase={productUpdateUsecase}
           variantDeleteUsecase={new VariantDeleteUsecase(variantRepo)}
+          materialListUsecase={new MaterialListUsecase(
+            new MockMaterialRepository(),
+            new MockMaterialListQueryRepository(),
+            { materials: [], totalItem: 0 }
+          )}
         />
       );
 
@@ -305,6 +448,11 @@ describe('ProductUpdateHandler', () => {
           authLogoutUsecase={new AuthLogoutUsecase(new MockAuthRepository())}
           productUpdateUsecase={productUpdateUsecase}
           variantDeleteUsecase={new VariantDeleteUsecase(variantRepo)}
+          materialListUsecase={new MaterialListUsecase(
+            new MockMaterialRepository(),
+            new MockMaterialListQueryRepository(),
+            { materials: [], totalItem: 0 }
+          )}
         />
       );
 
@@ -354,6 +502,11 @@ describe('ProductUpdateHandler', () => {
             { productId: 1, product: null, categories: [], variants: [] }
           )}
           variantDeleteUsecase={new VariantDeleteUsecase(new MockVariantRepository())}
+          materialListUsecase={new MaterialListUsecase(
+            new MockMaterialRepository(),
+            new MockMaterialListQueryRepository(),
+            { materials: [], totalItem: 0 }
+          )}
         />
       );
 

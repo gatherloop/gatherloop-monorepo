@@ -35,6 +35,10 @@ import { Resolver } from 'react-hook-form';
 import { Plus, X } from '@tamagui/lucide-icons';
 import { FlatList } from 'react-native';
 import { VariantListItem } from '../variants';
+import {
+  MaterialAmountFieldArray,
+  MaterialAmountFieldArrayProps,
+} from '../materials';
 import { ProductMenuCardPreview } from './ProductMenuCardPreview';
 
 const availabilityTrackingOptions: {
@@ -87,6 +91,7 @@ export type ProductFormViewProps = {
   onVariantEditMenuPress?: (variant: Variant) => void;
   onVariantPress?: (variant: Variant) => void;
   onVariantCreatePress?: () => void;
+  MaterialList: MaterialAmountFieldArrayProps['MaterialList'];
   serverError?: string;
 };
 
@@ -208,6 +213,18 @@ export const ProductFormView = (props: ProductFormViewProps) => {
                       }
                     />
                   </YStack>
+                ),
+              },
+              {
+                label: 'Materials',
+                value: 'materials',
+                content: (
+                  <MaterialAmountFieldArray
+                    title="Shared Materials"
+                    description="Used by every variant of this product. Put materials that only some variants need on those variants. Listing a shared material on a variant changes its amount for that variant."
+                    sheetDescription="Tap a material to add it to this product"
+                    MaterialList={props.MaterialList}
+                  />
                 ),
               },
               {

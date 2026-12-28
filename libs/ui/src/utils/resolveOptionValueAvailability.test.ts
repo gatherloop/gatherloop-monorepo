@@ -30,6 +30,7 @@ const esKopiSusu: Product = {
   status: 'published',
   isAvailable: true,
   availabilityTracking: 'none',
+  materials: [],
   isSellable: true,
   tags: [],
 };

@@ -17,6 +17,7 @@ const defaultValues: ProductForm = {
   saleType: 'purchase',
   status: 'published',
   availabilityTracking: 'none',
+  materials: [],
 };
 
 const baseProps: ProductFormViewProps = {
@@ -28,6 +29,7 @@ const baseProps: ProductFormViewProps = {
   categorySelectOptions: [{ label: 'Beverages', value: 1 }],
   isSubmitDisabled: false,
   isSubmitting: false,
+  MaterialList: () => null,
 };
 
 describe('ProductFormView', () => {

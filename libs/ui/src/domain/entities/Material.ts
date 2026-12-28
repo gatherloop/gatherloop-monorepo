@@ -35,6 +35,24 @@ export type Material = {
   createdAt: string;
 };
 
+export type MaterialAmount = {
+  id: number;
+  materialId: number;
+  amount: number;
+  material: Material;
+};
+
+export type MaterialAmountForm = {
+  id?: number;
+  materialId: number;
+  amount: number;
+  material: Material;
+};
+
+export const materialAmountFormSchema = z.array(
+  z.lazy(() => z.object({ materialId: z.number(), amount: z.number() }))
+);
+
 export type MaterialForm = {
   name: string;
   price: number;

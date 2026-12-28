@@ -1,9 +1,13 @@
 import { useRouter } from 'solito/router';
-import { AuthLogoutUsecase, ProductCreateUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  MaterialListUsecase,
+  ProductCreateUsecase,
+} from '../../../domain';
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout } from '../hooks';
+import { useUsecase, useAuthLogout, useMaterialList } from '../hooks';
 import {
   ProductCreateScreen,
   ProductCreateScreenProps,
@@ -12,14 +16,17 @@ import {
 export type ProductCreateHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
   productCreateUsecase: ProductCreateUsecase;
+  materialListUsecase: MaterialListUsecase;
 };
 
 export const ProductCreateHandler = ({
   authLogoutUsecase,
   productCreateUsecase,
+  materialListUsecase,
 }: ProductCreateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const productCreate = useUsecase(productCreateUsecase);
+  const materialList = useMaterialList(materialListUsecase);
   const router = useRouter();
   const toast = useToastController();
 
@@ -75,6 +82,31 @@ export const ProductCreateHandler = ({
       }))}
       variants={[]}
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
+      materialList={{
+        currentPage: materialList.state.page,
+        itemPerPage: materialList.state.itemPerPage,
+        onPageChange: (page) =>
+          materialList.dispatch({ type: 'CHANGE_PARAMS', page }),
+        onRetryButtonPress: () => materialList.dispatch({ type: 'FETCH' }),
+        onSearchValueChange: (query) =>
+          materialList.dispatch({ type: 'CHANGE_PARAMS', query }),
+        searchValue: materialList.state.query,
+        totalItem: materialList.state.totalItem,
+        variant: match(materialList.state)
+          .returnType<ProductCreateScreenProps['materialList']['variant']>()
+          .with({ type: P.union('idle', 'loading') }, () => ({
+            type: 'loading',
+          }))
+          .with(
+            { type: P.union('changingParams', 'loaded', 'revalidating') },
+            ({ materials }) => ({
+              type: materials.length > 0 ? 'loaded' : 'empty',
+              items: materials,
+            })
+          )
+          .with({ type: 'error' }, () => ({ type: 'error' }))
+          .exhaustive(),
+      }}
     />
   );
 };

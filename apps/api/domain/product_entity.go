@@ -41,6 +41,16 @@ type OptionValue struct {
 	Name     string
 }
 
+type ProductMaterial struct {
+	Id         int64
+	ProductId  int64
+	MaterialId int64
+	Material   Material
+	Amount     float32
+	DeletedAt  *time.Time
+	CreatedAt  time.Time
+}
+
 type Product struct {
 	Id                   int64
 	CategoryId           int64
@@ -58,6 +68,7 @@ type Product struct {
 	AvailabilityTracking AvailabilityTracking
 	AvailableQuantity    *int
 	Variants             []Variant
+	Materials            []ProductMaterial
 }
 
 func (product Product) SellableQuantity() *int {

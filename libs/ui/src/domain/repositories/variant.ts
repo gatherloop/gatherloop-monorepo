@@ -1,14 +1,20 @@
-import { Variant, VariantForm } from '../entities';
+import {
+  ProductSaleType,
+  Variant,
+  VariantForm,
+  VariantSortBy,
+} from '../entities';
 
 export interface VariantRepository {
   getVariantList: (params: {
     page: number;
     itemPerPage: number;
     query: string;
-    sortBy: 'created_at';
+    sortBy: VariantSortBy;
     orderBy: 'asc' | 'desc';
     productId?: number;
     optionValueIds: number[];
+    saleType?: ProductSaleType;
   }) => {
     variants: Variant[];
     totalItem: number;
@@ -18,10 +24,11 @@ export interface VariantRepository {
     page: number;
     itemPerPage: number;
     query: string;
-    sortBy: 'created_at';
+    sortBy: VariantSortBy;
     orderBy: 'asc' | 'desc';
     productId?: number;
     optionValueIds: number[];
+    saleType?: ProductSaleType;
   }) => Promise<{ variants: Variant[]; totalItem: number }>;
 
   fetchVariantById: (variantId: number) => Promise<Variant>;

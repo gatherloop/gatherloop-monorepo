@@ -129,7 +129,7 @@ func (handler PublicHandler) GetVariantList(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	variants, _, usecaseErr := handler.variantUsecase.GetVariantList(ctx, query, sortBy, order, skip, limit, productId, optionValueIds)
+	variants, _, usecaseErr := handler.variantUsecase.GetVariantList(ctx, query, sortBy, order, skip, limit, productId, optionValueIds, nil)
 	if usecaseErr != nil {
 		WriteError(ctx, w, apiContract.Error{Code: ToErrorCode(usecaseErr.Type), Message: usecaseErr.Message})
 		return

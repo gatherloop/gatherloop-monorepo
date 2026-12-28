@@ -144,6 +144,7 @@ export const mockProduct: Product = {
   status: 'published',
   isAvailable: true,
   availabilityTracking: 'none',
+  materials: [],
   isSellable: true,
   tags: [],
 };
@@ -162,6 +163,7 @@ export const mockProducts: Product[] = [
     status: 'published',
     isAvailable: true,
     availabilityTracking: 'none',
+    materials: [],
     isSellable: true,
     tags: [],
   },
@@ -177,6 +179,7 @@ export const mockProducts: Product[] = [
     status: 'published',
     isAvailable: true,
     availabilityTracking: 'none',
+    materials: [],
     isSellable: true,
     tags: [],
   },

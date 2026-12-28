@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS `tickets` (
-    `id`         BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`         INT          NOT NULL AUTO_INCREMENT,
     `code`       VARCHAR(255) NOT NULL,
     `name`       VARCHAR(255) NOT NULL,
     `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

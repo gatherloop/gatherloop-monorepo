@@ -19,6 +19,7 @@ func ToProductDB(domainProduct domain.Product) Product {
 		IsAvailable:          domainProduct.IsAvailable,
 		AvailabilityTracking: string(domainProduct.AvailabilityTracking),
 		AvailableQuantity:    domainProduct.AvailableQuantity,
+		Materials:            ToProductMaterialListDB(domainProduct.Materials),
 	}
 }
 
@@ -39,6 +40,7 @@ func ToProductDomain(dbProduct Product) domain.Product {
 		IsAvailable:          dbProduct.IsAvailable,
 		AvailabilityTracking: domain.AvailabilityTracking(dbProduct.AvailabilityTracking),
 		AvailableQuantity:    dbProduct.AvailableQuantity,
+		Materials:            ToProductMaterialListDomain(dbProduct.Materials),
 	}
 
 	for _, variant := range ToVariantsListDomain(dbProduct.Variants) {
@@ -113,4 +115,46 @@ func ToOptionListDB(domainOptions []domain.Option) []Option {
 		dbOptions = append(dbOptions, ToOptionDB(domainOption))
 	}
 	return dbOptions
+}
+
+func ToProductMaterialDomain(dbProductMaterial ProductMaterial) domain.ProductMaterial {
+	return domain.ProductMaterial{
+		Id:         dbProductMaterial.Id,
+		ProductId:  dbProductMaterial.ProductId,
+		MaterialId: dbProductMaterial.MaterialId,
+		Material:   ToMaterialDomain(dbProductMaterial.Material),
+		Amount:     dbProductMaterial.Amount,
+		DeletedAt:  dbProductMaterial.DeletedAt,
+		CreatedAt:  dbProductMaterial.CreatedAt,
+	}
+}
+
+func ToProductMaterialDB(domainProductMaterial domain.ProductMaterial) ProductMaterial {
+	return ProductMaterial{
+		Id:         domainProductMaterial.Id,
+		ProductId:  domainProductMaterial.ProductId,
+		MaterialId: domainProductMaterial.MaterialId,
+		Amount:     domainProductMaterial.Amount,
+		DeletedAt:  domainProductMaterial.DeletedAt,
+		CreatedAt:  domainProductMaterial.CreatedAt,
+	}
+}
+
+func ToProductMaterialListDomain(dbProductMaterials []ProductMaterial) []domain.ProductMaterial {
+	var domainProductMaterials []domain.ProductMaterial
+	for _, dbProductMaterial := range dbProductMaterials {
+		domainProductMaterials = append(domainProductMaterials, ToProductMaterialDomain(dbProductMaterial))
+	}
+	return domainProductMaterials
+}
+
+func ToProductMaterialListDB(domainProductMaterials []domain.ProductMaterial) []ProductMaterial {
+	if domainProductMaterials == nil {
+		return nil
+	}
+	dbProductMaterials := []ProductMaterial{}
+	for _, domainProductMaterial := range domainProductMaterials {
+		dbProductMaterials = append(dbProductMaterials, ToProductMaterialDB(domainProductMaterial))
+	}
+	return dbProductMaterials
 }

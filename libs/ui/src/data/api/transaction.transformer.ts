@@ -12,6 +12,7 @@ import {
 } from '../../domain';
 import { toProductTag, toTag } from './tag.transformer';
 import { toWallet } from './wallet.transformer';
+import { toProductMaterials } from './product.transformer';
 
 export function toTransactionStatistic(
   transactionStatistic: ApiTransactionStatistic
@@ -83,6 +84,7 @@ export function toTransaction(transaction: ApiTransaction): Transaction {
           status: item.variant.product.status,
           isAvailable: item.variant.product.isAvailable,
           availabilityTracking: item.variant.product.availabilityTracking,
+          materials: toProductMaterials(item.variant.product.materials),
           availableQuantity: item.variant.product.availableQuantity,
           isSellable: item.variant.product.isSellable,
           sellableQuantity: item.variant.product.sellableQuantity,

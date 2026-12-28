@@ -154,9 +154,9 @@ func TestPublicHandler_GetVariantList_stripsMaterialsAndExcludesNonPublicProduct
 		Product:   domain.Product{Id: 2, Status: domain.ProductStatusDraft, SaleType: domain.SaleTypePurchase},
 	}
 
-	variantRepo.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+	variantRepo.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Return([]domain.Variant{publicVariant, draftProductVariant}, nil)
-	variantRepo.EXPECT().GetVariantListTotal(gomock.Any(), gomock.Any()).Return(int64(2), nil)
+	variantRepo.EXPECT().GetVariantListTotal(gomock.Any(), gomock.Any(), gomock.Any()).Return(int64(2), nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/public/variants", nil)
 	w := httptest.NewRecorder()
@@ -207,7 +207,7 @@ func TestPublicHandler_recipeNeverExposed(t *testing.T) {
 	t.Run("GetVariantList", func(t *testing.T) {
 		handler, _, _, variantRepo, _ := newPublicHandler(t)
 
-		variantRepo.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+		variantRepo.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			Return([]domain.Variant{{
 				Id:        1,
 				ProductId: 1,
@@ -216,7 +216,7 @@ func TestPublicHandler_recipeNeverExposed(t *testing.T) {
 				Recipe:    &recipe,
 				Product:   domain.Product{Id: 1, Status: domain.ProductStatusPublished, SaleType: domain.SaleTypePurchase, Recipe: &recipe},
 			}}, nil)
-		variantRepo.EXPECT().GetVariantListTotal(gomock.Any(), gomock.Any()).Return(int64(1), nil)
+		variantRepo.EXPECT().GetVariantListTotal(gomock.Any(), gomock.Any(), gomock.Any()).Return(int64(1), nil)
 
 		req := httptest.NewRequest(http.MethodGet, "/public/variants", nil)
 		w := httptest.NewRecorder()

@@ -72,6 +72,7 @@ const buildProduct = (
   status: 'published',
   isAvailable: isSellable,
   availabilityTracking: 'none',
+  materials: [],
   isSellable,
   tags,
 });

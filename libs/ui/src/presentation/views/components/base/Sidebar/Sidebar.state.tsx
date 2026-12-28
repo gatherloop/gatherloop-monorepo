@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Box,
   DollarSign,
   LayoutDashboard,
@@ -22,6 +23,7 @@ type MenuItem = {
 
 const items: MenuItem[] = [
   { title: 'Dashboard', icon: LayoutDashboard, path: '/' },
+  { title: 'Recipes', icon: BookOpen, path: '/recipes' },
   {
     title: 'Sales',
     icon: ShoppingCart,

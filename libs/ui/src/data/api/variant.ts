@@ -10,7 +10,12 @@ import {
   variantListQueryKey,
   variantUpdateById,
 } from '../../../../api-contract/src';
-import { Variant, VariantRepository } from '../../domain';
+import {
+  ProductSaleType,
+  Variant,
+  VariantRepository,
+  VariantSortBy,
+} from '../../domain';
 import { RequestConfig } from '@kubb/swagger-client/client';
 import { toApiVariant, toVariant } from './variant.transformer';
 
@@ -56,6 +61,7 @@ export class ApiVariantRepository implements VariantRepository {
     sortBy,
     optionValueIds,
     productId,
+    saleType,
   }) => {
     const params = {
       query,
@@ -65,6 +71,7 @@ export class ApiVariantRepository implements VariantRepository {
       sortBy,
       optionValueIds,
       productId,
+      saleType,
     };
 
     const res = this.client.getQueryState<VariantList200>(
@@ -85,9 +92,10 @@ export class ApiVariantRepository implements VariantRepository {
       page: number;
       itemPerPage: number;
       orderBy: 'asc' | 'desc';
-      sortBy: 'created_at';
+      sortBy: VariantSortBy;
       productId?: number;
       optionValueIds: number[];
+      saleType?: ProductSaleType;
     },
     options?: Partial<RequestConfig>
   ) => {
@@ -99,6 +107,7 @@ export class ApiVariantRepository implements VariantRepository {
       sortBy: params.sortBy,
       productId: params.productId,
       optionValueIds: params.optionValueIds,
+      saleType: params.saleType,
     };
 
     return this.client

@@ -4,6 +4,7 @@ type SortBy int
 
 const (
 	CreatedAt SortBy = iota
+	Name
 )
 
 type Order int

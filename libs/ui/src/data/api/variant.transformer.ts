@@ -2,6 +2,7 @@
 import { Variant as ApiVariant } from '../../../../api-contract/src';
 import { Variant, VariantForm } from '../../domain';
 import { toMaterial } from './material.transformer';
+import { toProductMaterials } from './product.transformer';
 import { toProductTag, toTag } from './tag.transformer';
 
 export function toVariant(variant: ApiVariant): Variant {
@@ -37,6 +38,7 @@ export function toVariant(variant: ApiVariant): Variant {
       status: variant.product.status,
       isAvailable: variant.product.isAvailable,
       availabilityTracking: variant.product.availabilityTracking,
+      materials: toProductMaterials(variant.product.materials),
       availableQuantity: variant.product.availableQuantity,
       isSellable: variant.product.isSellable,
       tags: variant.product.tags.map(toProductTag),

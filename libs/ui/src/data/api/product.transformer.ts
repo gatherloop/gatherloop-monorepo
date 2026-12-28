@@ -1,7 +1,11 @@
 // eslint-disable-next-line @nx/enforce-module-boundaries
-import { Product as ApiProduct } from '../../../../api-contract/src';
+import {
+  Product as ApiProduct,
+  ProductMaterial as ApiProductMaterial,
+} from '../../../../api-contract/src';
 import { Product, ProductForm } from '../../domain';
 import { toCategory } from './category.transformer';
+import { toMaterial } from './material.transformer';
 import { toProductTag } from './tag.transformer';
 
 export function toProduct(product: ApiProduct): Product {
@@ -22,7 +26,19 @@ export function toProduct(product: ApiProduct): Product {
     isSellable: product.isSellable,
     sellableQuantity: product.sellableQuantity,
     tags: product.tags.map(toProductTag),
+    materials: toProductMaterials(product.materials),
   };
+}
+
+export function toProductMaterials(
+  productMaterials: ApiProductMaterial[] | undefined
+): Product['materials'] {
+  return (productMaterials ?? []).map(({ id, amount, material }) => ({
+    id,
+    materialId: material.id,
+    material: toMaterial(material),
+    amount,
+  }));
 }
 
 export function toApiProduct(form: ProductForm) {
@@ -36,5 +52,10 @@ export function toApiProduct(form: ProductForm) {
     saleType: form.saleType,
     status: form.status,
     availabilityTracking: form.availabilityTracking,
+    materials: form.materials.map(({ id, materialId, amount }) => ({
+      id,
+      materialId,
+      amount,
+    })),
   };
 }

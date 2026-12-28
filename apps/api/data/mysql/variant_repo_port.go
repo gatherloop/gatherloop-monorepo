@@ -21,7 +21,7 @@ func preloadVariantTags(db *gorm.DB) *gorm.DB {
 	return db.Order("variant_tags.created_at ASC")
 }
 
-func (repo Repository) GetVariantList(ctx context.Context, query string, sortBy domain.SortBy, order domain.Order, skip int, limit int, productId *int, optionValueIds []int) ([]domain.Variant, *domain.Error) {
+func (repo Repository) GetVariantList(ctx context.Context, query string, sortBy domain.SortBy, order domain.Order, skip int, limit int, productId *int, optionValueIds []int, saleType *domain.SaleType) ([]domain.Variant, *domain.Error) {
 	db := GetDbFromCtx(ctx, repo.db)
 
 	var variants []Variant
@@ -30,20 +30,20 @@ func (repo Repository) GetVariantList(ctx context.Context, query string, sortBy 
 		Preload("Product.Category").
 		Preload("Materials").
 		Preload("Materials.Material").
+		Preload("Product.Materials").
+		Preload("Product.Materials.Material").
 		Preload("VariantValues").
 		Preload("VariantValues.OptionValue").
 		Preload("PricingTiers", preloadVariantPricingTiers).
 		Preload("Tags", preloadVariantTags).
 		Preload("Tags.Tag").
 		Where("variants.deleted_at", nil).
-		Order(fmt.Sprintf("%s %s", ToSortByColumn(sortBy), ToOrderColumn(order)))
+		Order(variantListOrder(sortBy, order))
+
+	result = whereVariantListFilters(result, query, saleType)
 
 	if len(optionValueIds) > 0 {
 		result = result.Joins("JOIN variant_values ON variant_values.variant_id = variants.id").Where("variant_values.option_value_id IN ?", optionValueIds).Group("variants.id").Having("COUNT(*) = ?", len(optionValueIds))
-	}
-
-	if query != "" {
-		result = result.Where("variants.name LIKE ?", "%"+query+"%")
 	}
 
 	if skip > 0 {
@@ -63,18 +63,37 @@ func (repo Repository) GetVariantList(ctx context.Context, query string, sortBy 
 	return ToVariantsListDomain(variants), ToErrorCtx(ctx, result.Error, "GetVariantList")
 }
 
-func (repo Repository) GetVariantListTotal(ctx context.Context, query string) (int64, *domain.Error) {
+func (repo Repository) GetVariantListTotal(ctx context.Context, query string, saleType *domain.SaleType) (int64, *domain.Error) {
 	db := GetDbFromCtx(ctx, repo.db)
 	var count int64
-	result := db.Table("variants").Where("deleted_at", nil)
-
-	if query != "" {
-		result = result.Where("name LIKE ?", "%"+query+"%")
-	}
+	result := whereVariantListFilters(db.Table("variants").Where("variants.deleted_at", nil), query, saleType)
 
 	result = result.Count(&count)
 
 	return count, ToErrorCtx(ctx, result.Error, "GetVariantListTotal")
+}
+
+func variantListOrder(sortBy domain.SortBy, order domain.Order) string {
+	direction := ToOrderColumn(order)
+	if sortBy == domain.Name {
+		return fmt.Sprintf("products.name %s, variants.name %s", direction, direction)
+	}
+	return fmt.Sprintf("variants.%s %s", ToSortByColumn(sortBy), direction)
+}
+
+func whereVariantListFilters(db *gorm.DB, query string, saleType *domain.SaleType) *gorm.DB {
+	result := db.Joins("JOIN products ON products.id = variants.product_id AND products.deleted_at IS NULL")
+
+	if query != "" {
+		pattern := "%" + query + "%"
+		result = result.Where("(variants.name LIKE ? OR products.name LIKE ?)", pattern, pattern)
+	}
+
+	if saleType != nil {
+		result = result.Where("products.sale_type = ?", *saleType)
+	}
+
+	return result
 }
 
 func (repo Repository) GetVariantById(ctx context.Context, id int64) (domain.Variant, *domain.Error) {
@@ -86,6 +105,8 @@ func (repo Repository) GetVariantById(ctx context.Context, id int64) (domain.Var
 		Preload("Product.Options").
 		Preload("Materials").
 		Preload("Materials.Material").
+		Preload("Product.Materials").
+		Preload("Product.Materials.Material").
 		Preload("VariantValues").
 		Preload("VariantValues.OptionValue").
 		Preload("PricingTiers", preloadVariantPricingTiers).
@@ -123,6 +144,8 @@ func (repo Repository) CreateVariant(ctx context.Context, variant domain.Variant
 		Preload("Product.Category").
 		Preload("Materials").
 		Preload("Materials.Material").
+		Preload("Product.Materials").
+		Preload("Product.Materials.Material").
 		Preload("VariantValues").
 		Preload("VariantValues.OptionValue").
 		Preload("PricingTiers", preloadVariantPricingTiers).
@@ -193,6 +216,8 @@ func (repo Repository) UpdateVariantById(ctx context.Context, variant domain.Var
 		Preload("Product.Category").
 		Preload("Materials").
 		Preload("Materials.Material").
+		Preload("Product.Materials").
+		Preload("Product.Materials.Material").
 		Preload("VariantValues").
 		Preload("VariantValues.OptionValue").
 		Preload("PricingTiers", preloadVariantPricingTiers).

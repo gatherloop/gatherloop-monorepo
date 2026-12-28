@@ -64,6 +64,7 @@ export class ProductCreateUsecase extends Usecase<
       saleType: 'purchase',
       status: 'published',
       availabilityTracking: 'none',
+      materials: [],
     };
     return this.params.categories.length > 0
       ? {

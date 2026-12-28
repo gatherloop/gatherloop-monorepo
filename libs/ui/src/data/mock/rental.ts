@@ -22,6 +22,7 @@ const mockVariant = {
     status: 'published' as const,
     isAvailable: true,
     availabilityTracking: 'none' as const,
+    materials: [],
     isSellable: true,
     tags: [],
   },

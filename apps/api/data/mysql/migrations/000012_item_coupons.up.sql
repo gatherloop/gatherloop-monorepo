@@ -1,5 +1,5 @@
 ALTER TABLE transaction_coupons
-  ADD COLUMN transaction_item_id BIGINT NULL,
+  ADD COLUMN transaction_item_id INT    NULL,
   ADD KEY idx_tc_transaction_item_id (transaction_item_id),
   ADD CONSTRAINT fk_tc_transaction_item
       FOREIGN KEY (transaction_item_id) REFERENCES transaction_items(id);

@@ -1,4 +1,4 @@
-import { Variant, VariantForm } from '../../domain/entities';
+import { Variant, VariantForm, VariantSortBy } from '../../domain/entities';
 import { VariantRepository } from '../../domain/repositories/variant';
 import { mockTags } from './tag';
 
@@ -18,6 +18,7 @@ const mockProduct = {
   createdAt: '2024-03-20T00:00:00.000Z',
   isAvailable: true,
   availabilityTracking: 'none' as const,
+  materials: [],
   isSellable: true,
   tags: [],
 };
@@ -135,7 +136,7 @@ export class MockVariantRepository implements VariantRepository {
     page: number;
     itemPerPage: number;
     query: string;
-    sortBy: 'created_at';
+    sortBy: VariantSortBy;
     orderBy: 'asc' | 'desc';
     productId?: number;
     optionValueIds: number[];
@@ -147,7 +148,7 @@ export class MockVariantRepository implements VariantRepository {
     page: number;
     itemPerPage: number;
     query: string;
-    sortBy: 'created_at';
+    sortBy: VariantSortBy;
     orderBy: 'asc' | 'desc';
     productId?: number;
     optionValueIds: number[];

@@ -39,6 +39,7 @@ function addSingleOptionProduct(repository: MockMenuRepository): {
     createdAt: '2024-03-20T00:00:00.000Z',
     isAvailable: true,
     availabilityTracking: 'none',
+    materials: [],
     isSellable: true,
     tags: [],
   };

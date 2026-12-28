@@ -37,6 +37,7 @@ const esKopiSusu = {
   createdAt: '2024-03-20T00:00:00.000Z',
   isAvailable: true,
   availabilityTracking: 'none' as const,
+  materials: [],
   isSellable: true,
   tags: [],
 };
@@ -69,6 +70,7 @@ const nasiGoreng = {
   createdAt: '2024-03-21T00:00:00.000Z',
   isAvailable: true,
   availabilityTracking: 'none' as const,
+  materials: [],
   isSellable: true,
   tags: [],
 };
@@ -95,6 +97,7 @@ const softCookies = {
   createdAt: '2024-03-22T00:00:00.000Z',
   isAvailable: true,
   availabilityTracking: 'variant' as const,
+  materials: [],
   isSellable: true,
   tags: [],
 };

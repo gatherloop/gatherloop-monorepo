@@ -15,6 +15,8 @@ Gatherloop POS ships in small, sequential PRs, each backed by a written PRD in t
 
 **Catalog**
 - [Product draft status](/catalog/products) — research a new menu item without it showing up at checkout until it's published.
+- [Shared product materials](/catalog/products) — ingredients every variant uses are entered once on the product; a variant lists only what it adds, or a shared material in a different amount.
+- [Recipes](/catalog/recipes) — a read-only, price-free page where baristas search any variant and read its full recipe, with each material tagged Product, Variant, or Overrides product.
 
 **Inventory**
 - [Stock checks with frozen snapshots](/inventory/stock-checks) — a dated, permanent count of every material, with material price/thresholds frozen at count time.

@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS `whatsapp_number_verifications` (
-    `id`              BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`              INT          NOT NULL AUTO_INCREMENT,
     `whatsapp_number` VARCHAR(16)  NOT NULL,
     `verified_at`     DATETIME     NOT NULL,
     `created_at`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

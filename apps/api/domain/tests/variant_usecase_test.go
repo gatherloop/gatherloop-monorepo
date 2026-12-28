@@ -24,16 +24,16 @@ func TestVariantUsecase_GetVariantList(t *testing.T) {
 		{
 			name: "success",
 			setupMock: func(r *mock.MockVariantRepoPort) {
-				r.EXPECT().GetVariantList(gomock.Any(), "", domain.CreatedAt, domain.Ascending, 0, 10, nil, []int{}).
+				r.EXPECT().GetVariantList(gomock.Any(), "", domain.CreatedAt, domain.Ascending, 0, 10, nil, []int{}, nil).
 					Return([]domain.Variant{{Id: 1, Name: "Small"}, {Id: 2, Name: "Large"}}, nil)
-				r.EXPECT().GetVariantListTotal(gomock.Any(), "").Return(int64(2), nil)
+				r.EXPECT().GetVariantListTotal(gomock.Any(), "", nil).Return(int64(2), nil)
 			},
 			expectedLen: 2,
 		},
 		{
 			name: "error on list",
 			setupMock: func(r *mock.MockVariantRepoPort) {
-				r.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+				r.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 					Return(nil, &domain.Error{Type: domain.InternalServerError})
 			},
 			expectedError: &domain.Error{Type: domain.InternalServerError},
@@ -50,7 +50,7 @@ func TestVariantUsecase_GetVariantList(t *testing.T) {
 			tt.setupMock(variantRepo)
 
 			usecase := newVariantUsecase(ctrl, variantRepo, productRepo)
-			variants, _, err := usecase.GetVariantList(context.Background(), "", domain.CreatedAt, domain.Ascending, 0, 10, nil, []int{})
+			variants, _, err := usecase.GetVariantList(context.Background(), "", domain.CreatedAt, domain.Ascending, 0, 10, nil, []int{}, nil)
 
 			if tt.expectedError != nil {
 				assert.NotNil(t, err)

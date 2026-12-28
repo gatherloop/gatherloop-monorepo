@@ -1,6 +1,6 @@
 CREATE TABLE guest_notifications (
-  id             BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  transaction_id BIGINT      NOT NULL,
+  id             INT         NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  transaction_id INT         NOT NULL,
   session_id     CHAR(36)    NOT NULL,
   status         VARCHAR(20) NOT NULL DEFAULT 'pending',
   attempt_count  INT         NOT NULL DEFAULT 0,

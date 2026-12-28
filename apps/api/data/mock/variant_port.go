@@ -114,33 +114,33 @@ func (mr *MockVariantRepoPortMockRecorder) GetVariantById(ctx, id any) *gomock.C
 }
 
 // GetVariantList mocks base method.
-func (m *MockVariantRepoPort) GetVariantList(ctx context.Context, query string, sortBy domain.SortBy, order domain.Order, skip, limit int, productId *int, optionValues []int) ([]domain.Variant, *domain.Error) {
+func (m *MockVariantRepoPort) GetVariantList(ctx context.Context, query string, sortBy domain.SortBy, order domain.Order, skip, limit int, productId *int, optionValues []int, saleType *domain.SaleType) ([]domain.Variant, *domain.Error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetVariantList", ctx, query, sortBy, order, skip, limit, productId, optionValues)
+	ret := m.ctrl.Call(m, "GetVariantList", ctx, query, sortBy, order, skip, limit, productId, optionValues, saleType)
 	ret0, _ := ret[0].([]domain.Variant)
 	ret1, _ := ret[1].(*domain.Error)
 	return ret0, ret1
 }
 
 // GetVariantList indicates an expected call of GetVariantList.
-func (mr *MockVariantRepoPortMockRecorder) GetVariantList(ctx, query, sortBy, order, skip, limit, productId, optionValues any) *gomock.Call {
+func (mr *MockVariantRepoPortMockRecorder) GetVariantList(ctx, query, sortBy, order, skip, limit, productId, optionValues, saleType any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVariantList", reflect.TypeOf((*MockVariantRepoPort)(nil).GetVariantList), ctx, query, sortBy, order, skip, limit, productId, optionValues)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVariantList", reflect.TypeOf((*MockVariantRepoPort)(nil).GetVariantList), ctx, query, sortBy, order, skip, limit, productId, optionValues, saleType)
 }
 
 // GetVariantListTotal mocks base method.
-func (m *MockVariantRepoPort) GetVariantListTotal(ctx context.Context, query string) (int64, *domain.Error) {
+func (m *MockVariantRepoPort) GetVariantListTotal(ctx context.Context, query string, saleType *domain.SaleType) (int64, *domain.Error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetVariantListTotal", ctx, query)
+	ret := m.ctrl.Call(m, "GetVariantListTotal", ctx, query, saleType)
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(*domain.Error)
 	return ret0, ret1
 }
 
 // GetVariantListTotal indicates an expected call of GetVariantListTotal.
-func (mr *MockVariantRepoPortMockRecorder) GetVariantListTotal(ctx, query any) *gomock.Call {
+func (mr *MockVariantRepoPortMockRecorder) GetVariantListTotal(ctx, query, saleType any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVariantListTotal", reflect.TypeOf((*MockVariantRepoPort)(nil).GetVariantListTotal), ctx, query)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVariantListTotal", reflect.TypeOf((*MockVariantRepoPort)(nil).GetVariantListTotal), ctx, query, saleType)
 }
 
 // UpdateVariantById mocks base method.

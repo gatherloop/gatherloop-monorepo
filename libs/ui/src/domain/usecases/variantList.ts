@@ -1,10 +1,10 @@
 import { match, P } from 'ts-pattern';
-import { Variant } from '../entities';
+import { ProductSaleType, Variant, VariantSortBy } from '../entities';
 import { VariantRepository, VariantListQueryRepository } from '../repositories';
 import { createDebounce } from '../../utils';
 import { Usecase } from './IUsecase';
 
-type SortBy = 'created_at';
+type SortBy = VariantSortBy;
 
 type OrderBy = 'asc' | 'desc';
 
@@ -51,6 +51,7 @@ export type VariantListParams = {
   sortBy?: SortBy;
   orderBy?: OrderBy;
   itemPerPage?: number;
+  saleType?: ProductSaleType;
 };
 
 const changeParamsDebounce = createDebounce();
@@ -191,6 +192,7 @@ export class VariantListUsecase extends Usecase<
               query,
               sortBy,
               optionValueIds: [],
+              saleType: this.params.saleType,
             })
             .then(({ variants, totalItem }) =>
               dispatch({ type: 'FETCH_SUCCESS', variants, totalItem })
@@ -220,6 +222,7 @@ export class VariantListUsecase extends Usecase<
                 query,
                 sortBy,
                 optionValueIds: [],
+                saleType: this.params.saleType,
               });
 
             if (variants.length > 0) {
@@ -249,6 +252,7 @@ export class VariantListUsecase extends Usecase<
               query,
               sortBy,
               optionValueIds: [],
+              saleType: this.params.saleType,
             })
             .then(({ variants, totalItem }) =>
               dispatch({ type: 'REVALIDATE_FINISH', variants, totalItem })

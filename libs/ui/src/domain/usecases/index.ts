@@ -92,3 +92,4 @@ export * from './tagDelete';
 export * from './tagUpdate';
 export * from './tagCreate';
 export * from './tagAssignment';
+export * from './recipeDetail';

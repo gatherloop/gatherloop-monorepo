@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS `pricing_tiers` (
-  `id`            BIGINT       NOT NULL AUTO_INCREMENT,
-  `variant_id`    BIGINT       NOT NULL,
+  `id`            INT          NOT NULL AUTO_INCREMENT,
+  `variant_id`    INT          NOT NULL,
   `up_to_minutes` INT          NOT NULL,
   `price`         FLOAT        NOT NULL DEFAULT 0,
   `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

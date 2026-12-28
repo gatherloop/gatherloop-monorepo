@@ -4,6 +4,8 @@
 
 A product is a menu item as a customer would recognize it — "Iced Latte," "Butter Croissant," "Catan" — with a name, a description, a photo, and a [category](/catalog/categories) it belongs to. What a product does *not* carry is a single price or a single cost. Instead, a product declares its own **options** (like "Size" or "Temperature"), each with a set of possible **values** ("Small"/"Large", "Hot"/"Iced") — and every actual sellable combination of those values is a separate [Product Variant](/catalog/variants), each with its own price and its own bill of materials.
 
+A product can also hold **shared materials** — the ingredients every one of its variants uses. "Es Kopi Susu" lists its coffee, milk, ice, and cup once on the product; the Original, Vanilla, and Banana variants then only list what makes them different (the syrup). A variant's full bill of materials is the product's shared materials plus its own.
+
 A product also carries two distinct text fields that are easy to confuse with each other: **description** is a short, single-line, customer-facing blurb — it's the only product text shown in the [table-ordering](/sales/table-ordering) app. **Recipe** is the opposite: staff-only Markdown preparation notes (how to actually make the item), never sent to a customer's phone. Products and variants each have their own recipe, since preparation genuinely differs by size or option.
 
 A product also has two flags that shape how it behaves downstream:
@@ -16,6 +18,8 @@ A product also has two flags that shape how it behaves downstream:
 Splitting "the thing on the menu" from "the thing that's priced and costed" is what lets one product represent a whole family of choices without duplicating its name, description, and photo four times over. "Iced Latte" is one product with a "Size" option; Small, Medium, and Large are three variants underneath it, each free to have its own price and its own bill of materials (a large drink uses more milk).
 
 Splitting **description** from **recipe** protects customers from an internal detail leaking onto their phone. Before this split, staff wrote preparation steps straight into the description field a customer would eventually see; now the two are separate fields with separate audiences, and the recipe is never part of any public API response.
+
+Shared materials solve the same duplication problem for recipes. Before them, every variant of "Es Kopi Susu" carried its own full copy of the coffee, milk, and cup amounts — so a recipe change like "add 5 g of sugar" meant editing every variant one by one, and one missed variant meant a wrong food cost. Now the shared part is entered once and edited once.
 
 The draft/published split also protects the sales floor from half-finished setup: a manager building out next month's seasonal drink doesn't have to race to enter every variant, price, and recipe in one sitting — the draft stays invisible at checkout until it's genuinely ready.
 
@@ -31,6 +35,7 @@ The draft/published split also protects the sales floor from half-finished setup
 - **Show on menu card, per option** — each option has a "Show on menu card" switch in the product form's Options tab. Switched on, that option's values are listed on the product's card in the [table-ordering](/sales/table-ordering) menu, so a guest sees "Rasa: Original, Gula Aren, Pandan" under "Es Kopi Susu" without tapping it. Switch on the options a guest chooses a product by (flavour, size) and leave off the ones every drink has (temperature). Every option starts switched off, and a product with all options off shows only its name and description. A live preview above the options shows exactly what the card will list.
 - **Sale type: purchase vs. rental** — a structural flag that determines whether the product's variants are priced with a flat price or with duration-based [pricing tiers](/sales/rentals).
 - **Draft vs. published status** — draft products are fully editable but excluded from the checkout item picker; publishing is the one action that makes an item sellable.
+- **Shared materials** — a "Materials" tab on the product form lists the ingredients every variant inherits, each with its amount and subtotal. A variant adds its own materials on top; if a variant lists one of the shared materials itself, its amount replaces the shared amount for that variant only (a Large variant listing 250 ml of milk instead of the shared 150 ml). Changing a shared amount updates the food cost of every variant that doesn't override it.
 - **Variants managed inline** — the product edit screen embeds its full list of variants, so staff move between product-level details and variant-level pricing/recipes in one place.
 
 ## For engineers
@@ -41,4 +46,5 @@ The draft/published split also protects the sales floor from half-finished setup
 - `recipe` column, migration `000022_add_product_variant_recipe`, and the public-transformer strip that keeps it out of `/public/*` responses: `apps/api/presentation/restapi/product_transformer.go` (`ToApiProduct` vs. `ToPublicApiProduct`)
 - Draft status design: `docs/prd-product-draft-status.md`
 - Recipe/description split design: `docs/prd-order-app-ux-improvements.md`
+- Shared materials: `product_materials` table (migration `000050_create_product_materials`), `Product.Materials` in `apps/api/domain/product_entity.go`, and the Materials tab built from the shared `libs/ui/src/presentation/views/components/materials/MaterialAmountFieldArray.tsx`. Omitting `materials` from a product update leaves them untouched; sending an empty list clears them. Design in `docs/prd-product-materials.md`
 - Menu-card option visibility: `options.show_on_menu_card` (migration `000049_add_option_show_on_menu_card`, default off), the switch and preview in `ProductFormView.tsx` / `ProductMenuCardPreview.tsx`; design in `docs/prd-menu-card-option-visibility.md`

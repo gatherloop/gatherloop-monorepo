@@ -19,6 +19,17 @@ type Product struct {
 	AvailabilityTracking string `gorm:"default:none"`
 	AvailableQuantity    *int
 	Variants             []Variant
+	Materials            []ProductMaterial
+}
+
+type ProductMaterial struct {
+	Id         int64
+	ProductId  int64
+	MaterialId int64
+	Material   Material
+	Amount     float32
+	DeletedAt  *time.Time
+	CreatedAt  time.Time
 }
 
 type Option struct {

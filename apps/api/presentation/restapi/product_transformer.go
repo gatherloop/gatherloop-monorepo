@@ -74,6 +74,11 @@ func ToApiProduct(product domain.Product) apiContract.Product {
 		apiTags = append(apiTags, ToApiProductTag(productTag))
 	}
 
+	apiMaterials := []apiContract.ProductMaterial{}
+	for _, productMaterial := range product.Materials {
+		apiMaterials = append(apiMaterials, ToApiProductMaterial(productMaterial))
+	}
+
 	return apiContract.Product{
 		Id:                   product.Id,
 		Name:                 product.Name,
@@ -93,7 +98,36 @@ func ToApiProduct(product domain.Product) apiContract.Product {
 		IsSellable:           product.IsSellable(),
 		SellableQuantity:     ToApiQuantity(product.SellableQuantity()),
 		Tags:                 apiTags,
+		Materials:            apiMaterials,
 	}
+}
+
+func ToApiProductMaterial(productMaterial domain.ProductMaterial) apiContract.ProductMaterial {
+	return apiContract.ProductMaterial{
+		Id:         productMaterial.Id,
+		ProductId:  productMaterial.ProductId,
+		MaterialId: productMaterial.MaterialId,
+		Material:   ToApiMaterial(productMaterial.Material),
+		Amount:     productMaterial.Amount,
+		DeletedAt:  productMaterial.DeletedAt,
+		CreatedAt:  productMaterial.CreatedAt,
+	}
+}
+
+func ToProductMaterials(productMaterialRequests []apiContract.ProductMaterialRequest) []domain.ProductMaterial {
+	if productMaterialRequests == nil {
+		return nil
+	}
+
+	productMaterials := []domain.ProductMaterial{}
+	for _, productMaterialRequest := range productMaterialRequests {
+		productMaterials = append(productMaterials, domain.ProductMaterial{
+			Id:         productMaterialRequest.GetId(),
+			MaterialId: productMaterialRequest.MaterialId,
+			Amount:     productMaterialRequest.Amount,
+		})
+	}
+	return productMaterials
 }
 
 func ToProduct(productRequest apiContract.ProductRequest) domain.Product {
@@ -142,6 +176,7 @@ func ToProduct(productRequest apiContract.ProductRequest) domain.Product {
 		SaleType:             domain.SaleType(productRequest.SaleType),
 		Status:               domain.ProductStatus(productRequest.Status),
 		AvailabilityTracking: availabilityTracking,
+		Materials:            ToProductMaterials(productRequest.Materials),
 	}
 }
 

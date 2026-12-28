@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from '@storybook/test';
 import { ProductUpdateScreen } from './ProductUpdateScreen';
 import type { ProductForm } from '../../../../domain';
-import { mockCategories, mockVariants } from '../../../../../.storybook/mocks/mockData';
+import {
+  mockCategories,
+  mockMaterials,
+  mockVariants,
+} from '../../../../../.storybook/mocks/mockData';
 
 const defaultValues: ProductForm = {
   name: 'Iced Coffee Latte',
@@ -15,6 +19,7 @@ const defaultValues: ProductForm = {
   saleType: 'purchase',
   status: 'published',
   availabilityTracking: 'variant',
+  materials: [],
 };
 
 const loadingValues: ProductForm = {
@@ -27,6 +32,7 @@ const loadingValues: ProductForm = {
   saleType: 'purchase',
   status: 'published',
   availabilityTracking: 'none',
+  materials: [],
 };
 
 const categorySelectOptions = mockCategories.map((c) => ({ label: c.name, value: c.id }));
@@ -62,6 +68,16 @@ export const Default: Story = {
     onVariantCreatePress: fn(),
     variantDeleteAlert,
     onLogoutPress: fn(),
+    materialList: {
+      currentPage: 1,
+      itemPerPage: 10,
+      onPageChange: fn(),
+      onRetryButtonPress: fn(),
+      onSearchValueChange: fn(),
+      searchValue: '',
+      totalItem: mockMaterials.length,
+      variant: { type: 'loaded', items: mockMaterials },
+    },
   },
 };
 

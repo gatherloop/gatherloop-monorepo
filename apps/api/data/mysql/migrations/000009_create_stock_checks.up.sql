@@ -1,13 +1,13 @@
 CREATE TABLE stock_checks (
-    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id         INT    AUTO_INCREMENT PRIMARY KEY,
     created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at DATETIME     NULL
 );
 
 CREATE TABLE stock_check_items (
-    id                BIGINT       AUTO_INCREMENT PRIMARY KEY,
-    stock_check_id    BIGINT       NOT NULL,
-    material_id       BIGINT       NOT NULL,
+    id                INT          AUTO_INCREMENT PRIMARY KEY,
+    stock_check_id    INT          NOT NULL,
+    material_id       INT          NOT NULL,
     current_stock     INT          NOT NULL DEFAULT 0,
     material_name     VARCHAR(255) NOT NULL DEFAULT '',
     price             FLOAT        NOT NULL DEFAULT 0,

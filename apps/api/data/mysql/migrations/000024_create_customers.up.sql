@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS `customers` (
-    `id`         BIGINT      NOT NULL AUTO_INCREMENT,
+    `id`         INT         NOT NULL AUTO_INCREMENT,
     `session_id` CHAR(36)    NOT NULL,
     `name`       VARCHAR(60) NOT NULL,
     `created_at` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,

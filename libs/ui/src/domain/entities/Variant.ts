@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { Material } from './Material';
+import {
+  Material,
+  MaterialAmount,
+  MaterialAmountForm,
+  materialAmountFormSchema,
+} from './Material';
 import { Product } from './Product';
 import { VariantTag } from './Tag';
 
@@ -8,6 +13,8 @@ export type PricingTier = {
   price: number;
 };
 
+export type VariantSortBy = 'created_at' | 'name';
+
 export type Variant = {
   id: number;
   name: string;
@@ -15,12 +22,7 @@ export type Variant = {
   description?: string;
   recipe?: string;
   imageUrl?: string;
-  materials: {
-    id: number;
-    materialId: number;
-    amount: number;
-    material: Material;
-  }[];
+  materials: MaterialAmount[];
   product: Product;
   createdAt: string;
   values: VariantValue[];
@@ -48,12 +50,7 @@ export type VariantForm = {
   description?: string;
   recipe?: string;
   imageUrl?: string;
-  materials: {
-    id?: number;
-    materialId: number;
-    amount: number;
-    material: Material;
-  }[];
+  materials: MaterialAmountForm[];
   productId: number;
   values: {
     id?: number;
@@ -69,12 +66,64 @@ export const variantFormSchema = z.object({
   description: z.string(),
   recipe: z.string(),
   imageUrl: z.string().optional(),
-  materials: z.array(
-    z.lazy(() => z.object({ materialId: z.number(), amount: z.number() }))
-  ),
+  materials: materialAmountFormSchema,
   values: z.array(z.lazy(() => z.object({ optionValueId: z.number() }))),
   pricingTiers: z.array(
     z.lazy(() => z.object({ upToMinutes: z.number(), price: z.number() }))
   ),
   tagIds: z.array(z.number()),
 });
+
+export type EffectiveMaterialSource = 'product' | 'variant' | 'override';
+
+export type EffectiveMaterial = {
+  materialId: number;
+  amount: number;
+  material: Material;
+  source: EffectiveMaterialSource;
+};
+
+type MaterialAmountLike = Pick<
+  MaterialAmountForm,
+  'materialId' | 'amount' | 'material'
+>;
+
+export const getEffectiveMaterials = (
+  productMaterials: MaterialAmountLike[],
+  variantMaterials: MaterialAmountLike[]
+): EffectiveMaterial[] => {
+  const variantMaterialIds = new Set(
+    variantMaterials.map(({ materialId }) => materialId)
+  );
+  const productMaterialIds = new Set(
+    productMaterials.map(({ materialId }) => materialId)
+  );
+
+  const inherited = productMaterials
+    .filter(({ materialId }) => !variantMaterialIds.has(materialId))
+    .map(({ materialId, amount, material }) => ({
+      materialId,
+      amount,
+      material,
+      source: 'product' as const,
+    }));
+
+  const ownMaterials = variantMaterials.map(
+    ({ materialId, amount, material }) => ({
+      materialId,
+      amount,
+      material,
+      source: productMaterialIds.has(materialId)
+        ? ('override' as const)
+        : ('variant' as const),
+    })
+  );
+
+  return [...inherited, ...ownMaterials];
+};
+
+export const getFoodCost = (materials: MaterialAmountLike[]): number =>
+  materials.reduce(
+    (total, { material, amount }) => total + material.price * amount,
+    0
+  );

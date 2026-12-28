@@ -68,7 +68,7 @@ func (repo Repository) GetRentalById(ctx context.Context, id int64) (domain.Rent
 	db := GetDbFromCtx(ctx, repo.db)
 
 	var rental Rental
-	result := db.Table("rentals").Where("id = ?", id).Preload("Variant").Preload("Variant.Materials").Preload("Variant.Materials.Material").Preload("Variant.VariantValues").Preload("Variant.VariantValues.OptionValue").Preload("Variant.Product").First(&rental)
+	result := db.Table("rentals").Where("id = ?", id).Preload("Variant").Preload("Variant.Materials").Preload("Variant.Materials.Material").Preload("Variant.Product.Materials").Preload("Variant.Product.Materials.Material").Preload("Variant.VariantValues").Preload("Variant.VariantValues.OptionValue").Preload("Variant.Product").First(&rental)
 	return ToRentalDomain(rental), ToErrorCtx(ctx, result.Error, "GetRentalById")
 }
 
@@ -86,7 +86,7 @@ func (repo Repository) CheckinRentals(ctx context.Context, rentals []domain.Rent
 	}
 
 	var created []Rental
-	fetch := db.Table("rentals").Where("id IN ?", ids).Preload("Variant").Preload("Variant.Materials").Preload("Variant.Materials.Material").Preload("Variant.VariantValues").Preload("Variant.VariantValues.OptionValue").Preload("Variant.Product").Find(&created)
+	fetch := db.Table("rentals").Where("id IN ?", ids).Preload("Variant").Preload("Variant.Materials").Preload("Variant.Materials.Material").Preload("Variant.Product.Materials").Preload("Variant.Product.Materials.Material").Preload("Variant.VariantValues").Preload("Variant.VariantValues.OptionValue").Preload("Variant.Product").Find(&created)
 	return ToRentalListDomain(created), ToErrorCtx(ctx, fetch.Error, "CheckinRentals")
 }
 

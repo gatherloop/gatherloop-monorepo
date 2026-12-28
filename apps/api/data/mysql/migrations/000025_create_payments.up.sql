@@ -1,8 +1,8 @@
 CREATE TABLE IF NOT EXISTS `payments` (
-    `id`                   BIGINT      NOT NULL AUTO_INCREMENT,
-    `cart_id`              BIGINT      NOT NULL,
+    `id`                   INT         NOT NULL AUTO_INCREMENT,
+    `cart_id`              INT         NOT NULL,
     `session_id`           CHAR(36)    NOT NULL,
-    `transaction_id`       BIGINT      NULL,
+    `transaction_id`       INT         NULL,
     `partner_reference_no` VARCHAR(64) NOT NULL,
     `gateway_reference_no` VARCHAR(64) NOT NULL DEFAULT '',
     `method`               VARCHAR(16) NOT NULL DEFAULT 'qris',

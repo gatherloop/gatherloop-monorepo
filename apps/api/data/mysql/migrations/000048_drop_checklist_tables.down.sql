@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS `checklist_templates` (
-    `id`          BIGINT       NOT NULL AUTO_INCREMENT,
+    `id`          INT          NOT NULL AUTO_INCREMENT,
     `name`        VARCHAR(255) NOT NULL,
     `description` TEXT         NULL,
     `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -10,8 +10,8 @@ CREATE TABLE IF NOT EXISTS `checklist_templates` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `checklist_template_items` (
-    `id`                      BIGINT       NOT NULL AUTO_INCREMENT,
-    `checklist_template_id`   BIGINT       NOT NULL,
+    `id`                      INT          NOT NULL AUTO_INCREMENT,
+    `checklist_template_id`   INT          NOT NULL,
     `name`                    VARCHAR(255) NOT NULL,
     `description`             TEXT         NULL,
     `display_order`           INT          NOT NULL DEFAULT 0,
@@ -24,8 +24,8 @@ CREATE TABLE IF NOT EXISTS `checklist_template_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `checklist_template_sub_items` (
-    `id`                          BIGINT       NOT NULL AUTO_INCREMENT,
-    `checklist_template_item_id`  BIGINT       NOT NULL,
+    `id`                          INT          NOT NULL AUTO_INCREMENT,
+    `checklist_template_item_id`  INT          NOT NULL,
     `name`                        VARCHAR(255) NOT NULL,
     `display_order`               INT          NOT NULL DEFAULT 0,
     `created_at`                  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -37,8 +37,8 @@ CREATE TABLE IF NOT EXISTS `checklist_template_sub_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `checklist_sessions` (
-    `id`                      BIGINT   NOT NULL AUTO_INCREMENT,
-    `checklist_template_id`   BIGINT   NOT NULL,
+    `id`                      INT      NOT NULL AUTO_INCREMENT,
+    `checklist_template_id`   INT      NOT NULL,
     `date`                    DATE     NOT NULL,
     `completed_at`            DATETIME NULL,
     `created_at`              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -52,9 +52,9 @@ CREATE TABLE IF NOT EXISTS `checklist_sessions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `checklist_session_items` (
-    `id`                          BIGINT       NOT NULL AUTO_INCREMENT,
-    `checklist_session_id`        BIGINT       NOT NULL,
-    `checklist_template_item_id`  BIGINT       NULL,
+    `id`                          INT          NOT NULL AUTO_INCREMENT,
+    `checklist_session_id`        INT          NOT NULL,
+    `checklist_template_item_id`  INT          NULL,
     `name`                        VARCHAR(255) NOT NULL,
     `description`                 TEXT         NULL,
     `display_order`               INT          NOT NULL DEFAULT 0,
@@ -67,9 +67,9 @@ CREATE TABLE IF NOT EXISTS `checklist_session_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `checklist_session_sub_items` (
-    `id`                              BIGINT       NOT NULL AUTO_INCREMENT,
-    `checklist_session_item_id`       BIGINT       NOT NULL,
-    `checklist_template_sub_item_id`  BIGINT       NULL,
+    `id`                              INT          NOT NULL AUTO_INCREMENT,
+    `checklist_session_item_id`       INT          NOT NULL,
+    `checklist_template_sub_item_id`  INT          NULL,
     `name`                            VARCHAR(255) NOT NULL,
     `display_order`                   INT          NOT NULL DEFAULT 0,
     `completed_at`                    DATETIME     NULL,

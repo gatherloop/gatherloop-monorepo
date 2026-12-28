@@ -3,7 +3,7 @@ ALTER TABLE `payments`
   ADD COLUMN `verified_at`         DATETIME    NULL AFTER `verification_status`;
 
 CREATE TABLE `payment_verification_photos` (
-  `payment_id`   BIGINT      NOT NULL,
+  `payment_id`   INT         NOT NULL,
   `content_type` VARCHAR(32) NOT NULL,
   `byte_size`    INT         NOT NULL,
   `data`         MEDIUMBLOB  NOT NULL,

@@ -1,5 +1,5 @@
 CREATE TABLE web_push_subscriptions (
-  id           BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  id           INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
   session_id   CHAR(36)     NOT NULL,
   endpoint     VARCHAR(512) NOT NULL,
   p256dh_key   VARCHAR(255) NOT NULL,
