@@ -18,13 +18,13 @@ func NewVariantUsecase(variantRepoPort VariantRepoPort, productRepoPort ProductR
 	}
 }
 
-func (usecase VariantUsecase) GetVariantList(ctx context.Context, query string, sortBy SortBy, order Order, skip int, limit int, productId *int, optionValueIds []int) ([]Variant, int64, *Error) {
-	variants, err := usecase.variantRepoPort.GetVariantList(ctx, query, sortBy, order, skip, limit, productId, optionValueIds)
+func (usecase VariantUsecase) GetVariantList(ctx context.Context, query string, sortBy SortBy, order Order, skip int, limit int, productId *int, optionValueIds []int, saleType *SaleType) ([]Variant, int64, *Error) {
+	variants, err := usecase.variantRepoPort.GetVariantList(ctx, query, sortBy, order, skip, limit, productId, optionValueIds, saleType)
 	if err != nil {
 		return []Variant{}, 0, err
 	}
 
-	total, err := usecase.variantRepoPort.GetVariantListTotal(ctx, query)
+	total, err := usecase.variantRepoPort.GetVariantListTotal(ctx, query, saleType)
 	if err != nil {
 		return []Variant{}, 0, err
 	}

@@ -1316,6 +1316,7 @@ paths:
         - $ref: '#/components/parameters/Skip'
         - $ref: '#/components/parameters/ProductIdQuery'
         - $ref: '#/components/parameters/OptionValueIds'
+        - $ref: '#/components/parameters/SaleType'
       responses:
         '200':
           description: success response

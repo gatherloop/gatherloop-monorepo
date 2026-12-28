@@ -33,7 +33,15 @@ export const getServerSideProps: GetServerSideProps<RecipeListProps> = async (
   const orderBy = variantListQueryRepository.getOrderBy(url);
   const query = variantListQueryRepository.getSearchQuery(url);
   const { variants, totalItem } = await variantRepository.fetchVariantList(
-    { page, itemPerPage, orderBy, query, sortBy, optionValueIds: [] },
+    {
+      page,
+      itemPerPage,
+      orderBy,
+      query,
+      sortBy,
+      optionValueIds: [],
+      saleType: 'purchase',
+    },
     { headers: { Cookie: ctx.req.headers.cookie } }
   );
 

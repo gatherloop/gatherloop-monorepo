@@ -32,8 +32,28 @@ func TestVariantHandler_GetVariantList(t *testing.T) {
 			name: "success",
 			url:  "/variants",
 			setupMock: func(r *mock.MockVariantRepoPort) {
-				r.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return([]domain.Variant{{Id: 1}}, nil)
-				r.EXPECT().GetVariantListTotal(gomock.Any(), gomock.Any()).Return(int64(1), nil)
+				r.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return([]domain.Variant{{Id: 1}}, nil)
+				r.EXPECT().GetVariantListTotal(gomock.Any(), gomock.Any(), gomock.Any()).Return(int64(1), nil)
+			},
+			expectedStatus: http.StatusOK,
+		},
+		{
+			name: "passes the sale type filter",
+			url:  "/variants?saleType=purchase",
+			setupMock: func(r *mock.MockVariantRepoPort) {
+				purchase := domain.SaleTypePurchase
+				r.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), &purchase).Return([]domain.Variant{{Id: 1}}, nil)
+				r.EXPECT().GetVariantListTotal(gomock.Any(), gomock.Any(), &purchase).Return(int64(1), nil)
+			},
+			expectedStatus: http.StatusOK,
+		},
+		{
+			name: "no sale type filter by default",
+			url:  "/variants",
+			setupMock: func(r *mock.MockVariantRepoPort) {
+				var noSaleType *domain.SaleType
+				r.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), noSaleType).Return([]domain.Variant{{Id: 1}}, nil)
+				r.EXPECT().GetVariantListTotal(gomock.Any(), gomock.Any(), noSaleType).Return(int64(1), nil)
 			},
 			expectedStatus: http.StatusOK,
 		},
@@ -47,7 +67,7 @@ func TestVariantHandler_GetVariantList(t *testing.T) {
 			name: "repo error",
 			url:  "/variants",
 			setupMock: func(r *mock.MockVariantRepoPort) {
-				r.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, &domain.Error{Type: domain.InternalServerError, Message: "db error"})
+				r.EXPECT().GetVariantList(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, &domain.Error{Type: domain.InternalServerError, Message: "db error"})
 			},
 			expectedStatus: http.StatusInternalServerError,
 		},

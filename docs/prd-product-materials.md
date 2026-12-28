@@ -79,8 +79,9 @@ is the variant edit form, which sits behind the product form and shows prices an
   product is shown as overriding it. Cost and margin use effective materials.
 - **FR-5** A one-off migration moves materials that every live variant of a product shares to the
   product, so existing products benefit without anyone editing them (D4).
-- **FR-6** A **Recipes** page in POS (`/recipes`) lists all non-deleted variants with a search box
-  that matches variant and product names. It shows no prices or edit actions.
+- **FR-6** A **Recipes** page in POS (`/recipes`) lists all non-deleted variants of live purchase
+  products with a search box that matches variant and product names (D8, D11). It shows no prices
+  or edit actions.
 - **FR-7** A recipe detail page (`/recipes/[variantId]`) shows the variant's effective materials
   with name, amount and unit. Each row is tagged _Product_, _Variant_ or _Overrides product_. Below
   the materials it shows the product's recipe text, then the variant's.
@@ -122,7 +123,7 @@ is the variant edit form, which sits behind the product form and shows prices an
   no endpoint. The list query also matches `products.name`, so "kopi susu" finds every Es Kopi Susu
   variant whatever the variant is named.
 - **D8: The Recipes page shows all non-deleted variants, drafts and unavailable included.** Baristas
-  learn a new menu item before it is published.
+  learn a new menu item before it is published. Narrowed by D11.
 - **D9: The public API exposes neither materials nor effective materials.** `public_transformer.go`
   already blanks `Variant.materials`. It also blanks `effectiveMaterials` and `Product.materials`.
 - **D10: `effectiveMaterials` has its own `EffectiveMaterial` schema (refines D2).** Its fields are
@@ -130,6 +131,16 @@ is the variant edit form, which sits behind the product form and shows prices an
   An inherited row has no `variant_materials` id to report, so reusing `VariantMaterial` would mean
   inventing one. `source` is exactly what the Recipes page tags each row with (FR-7), so the client
   does not re-derive D1.
+- **D11: Variants of deleted products are never listed, and the Recipes page hides rentals (settled
+  in review, narrows D8).** Deleting a product only sets `products.deleted_at`; its variants stay
+  live, so on a copy of production 42 of 113 live variants belonged to deleted products.
+  `GET /variants` now joins only live products, for every caller, because a deleted product's
+  variant can be neither sold nor tagged. Rentals are excluded on the Recipes page only, through a new
+  optional `saleType` filter on `GET /variants` (the same `SaleType` parameter `GET /products`
+  takes): a board-game rental has no recipe to read. Other variant lists keep showing rentals.
+  _Alternative rejected:_ soft-deleting a product's variants when the product is deleted. It fixes
+  new deletions but not the 42 existing rows without a data migration, and it changes delete
+  behaviour this PRD does not own.
 
 ## Phased plan
 

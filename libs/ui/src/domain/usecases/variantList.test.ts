@@ -175,6 +175,60 @@ describe('VariantListUsecase', () => {
     });
   });
 
+  describe('sale type filter', () => {
+    const createTester = (params: VariantListParams) => {
+      const repository = new MockVariantRepository();
+      const fetchVariantList = jest.spyOn(repository, 'fetchVariantList');
+      const getVariantList = jest.spyOn(repository, 'getVariantList');
+      const tester = new UsecaseTester<
+        VariantListUsecase,
+        VariantListState,
+        VariantListAction,
+        VariantListParams
+      >(
+        new VariantListUsecase(
+          repository,
+          new MockVariantListQueryRepository(),
+          params
+        )
+      );
+      return { tester, fetchVariantList, getVariantList };
+    };
+
+    it('should send the sale type on fetch, search, and revalidate', async () => {
+      const { tester, fetchVariantList, getVariantList } = createTester({
+        variants: [],
+        totalItem: 0,
+        saleType: 'purchase',
+      });
+
+      await flushPromises();
+      expect(fetchVariantList).toHaveBeenLastCalledWith(
+        expect.objectContaining({ saleType: 'purchase' })
+      );
+
+      tester.dispatch({ type: 'CHANGE_PARAMS', query: 'kopi', fetchDebounceDelay: 0 });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      await flushPromises();
+
+      expect(getVariantList).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: 'kopi', saleType: 'purchase' })
+      );
+      expect(fetchVariantList).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: 'kopi', saleType: 'purchase' })
+      );
+    });
+
+    it('should not filter by sale type unless asked', async () => {
+      const { fetchVariantList } = createTester({ variants: [], totalItem: 0 });
+
+      await flushPromises();
+      expect(fetchVariantList).toHaveBeenLastCalledWith(
+        expect.objectContaining({ saleType: undefined })
+      );
+    });
+  });
+
   it('should show loaded state when initial data is given', async () => {
     const variantRepository = new MockVariantRepository();
     const variantListQueryRepository = new MockVariantListQueryRepository();

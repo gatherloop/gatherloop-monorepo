@@ -1,4 +1,4 @@
-import { Variant, VariantForm } from '../entities';
+import { ProductSaleType, Variant, VariantForm } from '../entities';
 
 export interface VariantRepository {
   getVariantList: (params: {
@@ -9,6 +9,7 @@ export interface VariantRepository {
     orderBy: 'asc' | 'desc';
     productId?: number;
     optionValueIds: number[];
+    saleType?: ProductSaleType;
   }) => {
     variants: Variant[];
     totalItem: number;
@@ -22,6 +23,7 @@ export interface VariantRepository {
     orderBy: 'asc' | 'desc';
     productId?: number;
     optionValueIds: number[];
+    saleType?: ProductSaleType;
   }) => Promise<{ variants: Variant[]; totalItem: number }>;
 
   fetchVariantById: (variantId: number) => Promise<Variant>;
