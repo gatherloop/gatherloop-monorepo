@@ -102,6 +102,23 @@ const softCookies = {
   tags: [],
 };
 
+const defaultOrdering = {
+  amount: 1,
+  onAmountChange: () => {
+    // Storybook action stand-in
+  },
+  note: '',
+  onNoteChange: () => {
+    // Storybook action stand-in
+  },
+  ctaState: 'incomplete' as const,
+  validationMessage: null,
+  onAddToCartPress: () => {
+    // Storybook action stand-in
+  },
+  lockedNotice: null,
+};
+
 const meta: Meta<typeof MenuItemDetailScreen> = {
   title: 'Screens/Order/MenuItemDetailScreen',
   component: MenuItemDetailScreen,
@@ -115,23 +132,11 @@ const meta: Meta<typeof MenuItemDetailScreen> = {
       // Storybook action stand-in
     },
     optionValueAvailability: {},
-    amount: 1,
-    onAmountChange: () => {
-      // Storybook action stand-in
-    },
-    note: '',
-    onNoteChange: () => {
-      // Storybook action stand-in
-    },
     missingOptionNames: [],
-    validationMessage: null,
-    onAddToCartPress: () => {
-      // Storybook action stand-in
-    },
     onRetryButtonPress: () => {
       // Storybook action stand-in
     },
-    lockedNotice: null,
+    ordering: defaultOrdering,
   },
 };
 
@@ -139,7 +144,7 @@ export default meta;
 type Story = StoryObj<typeof MenuItemDetailScreen>;
 
 export const Loading: Story = {
-  args: { variant: { type: 'loading' }, ctaState: 'incomplete' },
+  args: { variant: { type: 'loading' } },
 };
 
 export const IncompleteUntouched: Story = {
@@ -151,8 +156,11 @@ export const IncompleteUntouched: Story = {
       variantErrorMessage: null,
       isVariantSellable: null,
     },
-    ctaState: 'incomplete',
     missingOptionNames: ['Ukuran'],
+    ordering: {
+      ...defaultOrdering,
+      ctaState: 'incomplete',
+    },
   },
 };
 
@@ -165,9 +173,12 @@ export const IncompleteWithError: Story = {
       variantErrorMessage: null,
       isVariantSellable: null,
     },
-    ctaState: 'incomplete',
     missingOptionNames: ['Ukuran', 'Es'],
-    validationMessage: 'Lengkapi pilihan Ukuran dan Es',
+    ordering: {
+      ...defaultOrdering,
+      ctaState: 'incomplete',
+      validationMessage: 'Lengkapi pilihan Ukuran dan Es',
+    },
   },
 };
 
@@ -181,8 +192,11 @@ export const Ready: Story = {
       isVariantSellable: true,
     },
     selectedOptionValueIds: [1],
-    amount: 2,
-    ctaState: 'ready',
+    ordering: {
+      ...defaultOrdering,
+      amount: 2,
+      ctaState: 'ready',
+    },
   },
 };
 
@@ -197,8 +211,11 @@ export const NearRemainingQuantity: Story = {
       remainingQuantity: 3,
     },
     selectedOptionValueIds: [5],
-    amount: 3,
-    ctaState: 'ready',
+    ordering: {
+      ...defaultOrdering,
+      amount: 3,
+      ctaState: 'ready',
+    },
   },
 };
 
@@ -211,7 +228,10 @@ export const NoOptions: Story = {
       variantErrorMessage: null,
       isVariantSellable: true,
     },
-    ctaState: 'ready',
+    ordering: {
+      ...defaultOrdering,
+      ctaState: 'ready',
+    },
   },
 };
 
@@ -225,7 +245,10 @@ export const Resolving: Story = {
       isVariantSellable: null,
     },
     selectedOptionValueIds: [1],
-    ctaState: 'resolving',
+    ordering: {
+      ...defaultOrdering,
+      ctaState: 'resolving',
+    },
   },
 };
 
@@ -239,12 +262,15 @@ export const VariantError: Story = {
       isVariantSellable: null,
     },
     selectedOptionValueIds: [1],
-    ctaState: 'incomplete',
+    ordering: {
+      ...defaultOrdering,
+      ctaState: 'incomplete',
+    },
   },
 };
 
 export const Error: Story = {
-  args: { variant: { type: 'error' }, ctaState: 'incomplete' },
+  args: { variant: { type: 'error' } },
 };
 
 export const SoldOutOptionValue: Story = {
@@ -257,7 +283,10 @@ export const SoldOutOptionValue: Story = {
       isVariantSellable: null,
     },
     optionValueAvailability: { 5: true, 6: false },
-    ctaState: 'incomplete',
+    ordering: {
+      ...defaultOrdering,
+      ctaState: 'incomplete',
+    },
   },
 };
 
@@ -272,7 +301,10 @@ export const SoldOutVariant: Story = {
     },
     selectedOptionValueIds: [6],
     optionValueAvailability: { 5: true, 6: false },
-    ctaState: 'ready',
+    ordering: {
+      ...defaultOrdering,
+      ctaState: 'ready',
+    },
   },
 };
 
@@ -286,16 +318,19 @@ export const LockedByPendingPayment: Story = {
       isVariantSellable: true,
     },
     selectedOptionValueIds: [1],
-    amount: 2,
-    ctaState: 'ready',
-    lockedNotice: {
-      onContinuePress: () => {
-        // Storybook action stand-in
-      },
-      cancelAction: {
-        label: 'Batalkan & tambah item',
-        onPress: () => {
+    ordering: {
+      ...defaultOrdering,
+      amount: 2,
+      ctaState: 'ready',
+      lockedNotice: {
+        onContinuePress: () => {
           // Storybook action stand-in
+        },
+        cancelAction: {
+          label: 'Batalkan & tambah item',
+          onPress: () => {
+            // Storybook action stand-in
+          },
         },
       },
     },
@@ -325,7 +360,31 @@ export const ReadyWithVariantTags: Story = {
         },
       ],
     },
-    ctaState: 'ready',
     selectedOptionValueIds: [1],
+    ordering: {
+      ...defaultOrdering,
+      ctaState: 'ready',
+    },
+  },
+};
+
+export const BrowsePriceShown: Story = {
+  args: {
+    ...Ready.args,
+    ordering: null,
+  },
+};
+
+export const BrowseIncomplete: Story = {
+  args: {
+    ...IncompleteUntouched.args,
+    ordering: null,
+  },
+};
+
+export const BrowseSoldOut: Story = {
+  args: {
+    ...SoldOutVariant.args,
+    ordering: null,
   },
 };

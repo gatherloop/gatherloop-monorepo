@@ -296,24 +296,26 @@ const itemSheetOpenItemDetail = {
     // Storybook action stand-in
   },
   optionValueAvailability: {},
-  amount: 1,
-  onAmountChange: () => {
-    // Storybook action stand-in
-  },
-  note: '',
-  onNoteChange: () => {
-    // Storybook action stand-in
-  },
-  ctaState: 'incomplete' as const,
   missingOptionNames: [],
-  validationMessage: null,
-  onAddToCartPress: () => {
-    // Storybook action stand-in
-  },
   onRetryButtonPress: () => {
     // Storybook action stand-in
   },
-  lockedNotice: null,
+  ordering: {
+    amount: 1,
+    onAmountChange: () => {
+      // Storybook action stand-in
+    },
+    note: '',
+    onNoteChange: () => {
+      // Storybook action stand-in
+    },
+    ctaState: 'incomplete' as const,
+    validationMessage: null,
+    onAddToCartPress: () => {
+      // Storybook action stand-in
+    },
+    lockedNotice: null,
+  },
 };
 
 export const ItemSheetOpen: Story = {
@@ -328,14 +330,17 @@ export const ItemSheetLockedWithCancelOption: Story = {
     ...ItemSheetOpen.args,
     itemDetail: {
       ...itemSheetOpenItemDetail,
-      lockedNotice: {
-        onContinuePress: () => {
-          // Storybook action stand-in
-        },
-        cancelAction: {
-          label: 'Batalkan & tambah item',
-          onPress: () => {
+      ordering: {
+        ...itemSheetOpenItemDetail.ordering,
+        lockedNotice: {
+          onContinuePress: () => {
             // Storybook action stand-in
+          },
+          cancelAction: {
+            label: 'Batalkan & tambah item',
+            onPress: () => {
+              // Storybook action stand-in
+            },
           },
         },
       },

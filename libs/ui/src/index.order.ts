@@ -5,6 +5,7 @@ export * from './presentation/views/components/base/OrderLayout';
 export * from './presentation/views/components/menu/MenuItemThumbnail';
 export * from './utils/currency';
 export * from './app/order/MenuList';
+export * from './app/order/MenuBrowse';
 export * from './app/order/Cart';
 export * from './app/order/OrderStatus';
 export * from './app/order/OrderHistory';
