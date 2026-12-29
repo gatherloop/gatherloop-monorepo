@@ -3,3 +3,4 @@ export * from './Cart';
 export * from './OrderStatus';
 export * from './OrderHistory';
 export * from './TableScan';
+export * from './MenuBrowse';

@@ -149,7 +149,10 @@ export const MenuItemDetailScreen = ({
                       <OptionValueChipGroup
                         key={option.id}
                         option={option}
-                        hasError={missingOptionNames.includes(option.name)}
+                        hasError={
+                          ordering !== null &&
+                          missingOptionNames.includes(option.name)
+                        }
                         selectedOptionValueId={
                           selectedOptionValueIds.find((id) =>
                             option.values.some((value) => value.id === id)
