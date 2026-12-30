@@ -45,7 +45,7 @@ wallet, edit a budget or change product prices.
 ### Permission catalogue
 
 `PermissionModules` in `apps/api/domain/role_entity.go` is the source of truth. The `Permission`
-enum in `libs/api-contract/src/api.yaml` mirrors it, and `permission_contract_test.go` fails when
+enum in `libs/api-contract/src/api.yaml` mirrors it, and `profile_transformer_test.go` fails when
 they differ.
 
 | Module | Actions |
@@ -71,11 +71,12 @@ permissions:
 | Endpoint | Also allowed for |
 | --- | --- |
 | `/products`, `/variants` | transaction create/update, rental checkin; variants also recipe view, tag assign |
-| `/wallets` | transaction view, expense create/update, calculation create/update |
+| `/wallets` | transaction view, expense view, calculation create/update |
 | `/coupons` | transaction create/update |
 | `/tickets` | rental checkin |
-| `/budgets` | dashboard view, expense create/update |
-| `/categories`, `/materials`, `/tags` | product create/update |
+| `/budgets` | dashboard view, expense view |
+| `/categories`, `/tags` | product create/update |
+| `/materials` | product create/update, stock check create/update |
 | `/suppliers` | material create/update |
 
 ## Design decisions

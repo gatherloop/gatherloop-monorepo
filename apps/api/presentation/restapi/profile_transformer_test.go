@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestPermissionContract_MatchesDomainCatalogue(t *testing.T) {
+func TestToApiPermissions_MatchesDomainCatalogue(t *testing.T) {
 	catalogue := restapi.ToApiPermissions(domain.Role{IsSuperAdmin: true}.EffectivePermissions())
 
 	assert.ElementsMatch(t, apiContract.AllowedPermissionEnumValues, catalogue)

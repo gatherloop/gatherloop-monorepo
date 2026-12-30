@@ -1,6 +1,7 @@
 package restapi_test
 
 import (
+	"apps/api/domain"
 	"apps/api/presentation/restapi"
 	"net/http"
 	"net/http/httptest"
@@ -42,4 +43,23 @@ func TestCheckAuth_RejectsInvalidToken(t *testing.T) {
 
 	assert.False(t, called)
 	assert.Equal(t, http.StatusUnauthorized, w.Code)
+}
+
+func TestRequirePermission_RejectsUsersThatCannotBeLoaded(t *testing.T) {
+	inactive := newRouterAs(t, domain.User{}, &domain.Error{Type: domain.NotFound})
+	status, _ := requestAs(t, inactive, http.MethodGet, "/products")
+	assert.Equal(t, http.StatusUnauthorized, status)
+
+	failing := newRouterAs(t, domain.User{}, &domain.Error{Type: domain.InternalServerError})
+	status, _ = requestAs(t, failing, http.MethodGet, "/products")
+	assert.Equal(t, http.StatusInternalServerError, status)
+}
+
+func TestRequirePermission_SuperAdminReachesEveryRoute(t *testing.T) {
+	router := newRouterAs(t, domain.User{Id: 7, Role: domain.Role{IsSuperAdmin: true}}, nil)
+
+	for _, path := range []string{"/products", "/wallets", "/transactions/statistics"} {
+		_, reachedHandler := requestAs(t, router, http.MethodGet, path)
+		assert.True(t, reachedHandler, path)
+	}
 }

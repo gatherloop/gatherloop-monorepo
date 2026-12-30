@@ -1,25 +1,27 @@
 package restapi
 
 import (
+	"apps/api/domain"
 	"net/http"
 
 	"github.com/gorilla/mux"
 )
 
 type WalletRouter struct {
-	handler WalletHandler
+	handler        WalletHandler
+	authMiddleware AuthMiddleware
 }
 
-func NewWalletRouter(handler WalletHandler) WalletRouter {
-	return WalletRouter{handler: handler}
+func NewWalletRouter(handler WalletHandler, authMiddleware AuthMiddleware) WalletRouter {
+	return WalletRouter{handler: handler, authMiddleware: authMiddleware}
 }
 
 func (walletRouter WalletRouter) AddRouter(router *mux.Router) {
-	router.HandleFunc("/wallets", CheckAuth(walletRouter.handler.GetWalletList)).Methods(http.MethodGet)
-	router.HandleFunc("/wallets/{walletId}", CheckAuth(walletRouter.handler.GetWalletById)).Methods(http.MethodGet)
-	router.HandleFunc("/wallets/{walletId}", CheckAuth(walletRouter.handler.DeleteWalletById)).Methods(http.MethodDelete)
-	router.HandleFunc("/wallets/{walletId}", CheckAuth(walletRouter.handler.UpdateWalletById)).Methods(http.MethodPut, http.MethodOptions)
-	router.HandleFunc("/wallets", CheckAuth(walletRouter.handler.CreateWallet)).Methods(http.MethodPost, http.MethodOptions)
-	router.HandleFunc("/wallets/{walletId}/transfers", CheckAuth(walletRouter.handler.GetWalletTransferList)).Methods(http.MethodGet)
-	router.HandleFunc("/wallets/{walletId}/transfers", CheckAuth(walletRouter.handler.CreateWalletTransfer)).Methods(http.MethodPost, http.MethodOptions)
+	router.HandleFunc("/wallets", walletRouter.authMiddleware.RequirePermission(walletRouter.handler.GetWalletList, domain.PermissionWalletView, domain.PermissionTransactionView, domain.PermissionExpenseView, domain.PermissionCalculationCreate, domain.PermissionCalculationUpdate)).Methods(http.MethodGet)
+	router.HandleFunc("/wallets/{walletId}", walletRouter.authMiddleware.RequirePermission(walletRouter.handler.GetWalletById, domain.PermissionWalletView, domain.PermissionTransactionView, domain.PermissionExpenseView, domain.PermissionCalculationCreate, domain.PermissionCalculationUpdate)).Methods(http.MethodGet)
+	router.HandleFunc("/wallets/{walletId}", walletRouter.authMiddleware.RequirePermission(walletRouter.handler.DeleteWalletById, domain.PermissionWalletDelete)).Methods(http.MethodDelete)
+	router.HandleFunc("/wallets/{walletId}", walletRouter.authMiddleware.RequirePermission(walletRouter.handler.UpdateWalletById, domain.PermissionWalletUpdate)).Methods(http.MethodPut, http.MethodOptions)
+	router.HandleFunc("/wallets", walletRouter.authMiddleware.RequirePermission(walletRouter.handler.CreateWallet, domain.PermissionWalletCreate)).Methods(http.MethodPost, http.MethodOptions)
+	router.HandleFunc("/wallets/{walletId}/transfers", walletRouter.authMiddleware.RequirePermission(walletRouter.handler.GetWalletTransferList, domain.PermissionWalletView)).Methods(http.MethodGet)
+	router.HandleFunc("/wallets/{walletId}/transfers", walletRouter.authMiddleware.RequirePermission(walletRouter.handler.CreateWalletTransfer, domain.PermissionWalletTransfer)).Methods(http.MethodPost, http.MethodOptions)
 }

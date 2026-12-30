@@ -1,23 +1,25 @@
 package restapi
 
 import (
+	"apps/api/domain"
 	"net/http"
 
 	"github.com/gorilla/mux"
 )
 
 type BudgetRouter struct {
-	handler BudgetHandler
+	handler        BudgetHandler
+	authMiddleware AuthMiddleware
 }
 
-func NewBudgetRouter(handler BudgetHandler) BudgetRouter {
-	return BudgetRouter{handler: handler}
+func NewBudgetRouter(handler BudgetHandler, authMiddleware AuthMiddleware) BudgetRouter {
+	return BudgetRouter{handler: handler, authMiddleware: authMiddleware}
 }
 
 func (budgetRouter BudgetRouter) AddRouter(router *mux.Router) {
-	router.HandleFunc("/budgets", CheckAuth(budgetRouter.handler.GetBudgetList)).Methods(http.MethodGet)
-	router.HandleFunc("/budgets/{budgetId}", CheckAuth(budgetRouter.handler.GetBudgetById)).Methods(http.MethodGet)
-	router.HandleFunc("/budgets/{budgetId}", CheckAuth(budgetRouter.handler.DeleteBudgetById)).Methods(http.MethodDelete)
-	router.HandleFunc("/budgets/{budgetId}", CheckAuth(budgetRouter.handler.UpdateBudgetById)).Methods(http.MethodPut, http.MethodOptions)
-	router.HandleFunc("/budgets", CheckAuth(budgetRouter.handler.CreateBudget)).Methods(http.MethodPost, http.MethodOptions)
+	router.HandleFunc("/budgets", budgetRouter.authMiddleware.RequirePermission(budgetRouter.handler.GetBudgetList, domain.PermissionBudgetView, domain.PermissionDashboardView, domain.PermissionExpenseView)).Methods(http.MethodGet)
+	router.HandleFunc("/budgets/{budgetId}", budgetRouter.authMiddleware.RequirePermission(budgetRouter.handler.GetBudgetById, domain.PermissionBudgetView, domain.PermissionDashboardView, domain.PermissionExpenseView)).Methods(http.MethodGet)
+	router.HandleFunc("/budgets/{budgetId}", budgetRouter.authMiddleware.RequirePermission(budgetRouter.handler.DeleteBudgetById, domain.PermissionBudgetDelete)).Methods(http.MethodDelete)
+	router.HandleFunc("/budgets/{budgetId}", budgetRouter.authMiddleware.RequirePermission(budgetRouter.handler.UpdateBudgetById, domain.PermissionBudgetUpdate)).Methods(http.MethodPut, http.MethodOptions)
+	router.HandleFunc("/budgets", budgetRouter.authMiddleware.RequirePermission(budgetRouter.handler.CreateBudget, domain.PermissionBudgetCreate)).Methods(http.MethodPost, http.MethodOptions)
 }

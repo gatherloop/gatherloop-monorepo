@@ -1,23 +1,25 @@
 package restapi
 
 import (
+	"apps/api/domain"
 	"net/http"
 
 	"github.com/gorilla/mux"
 )
 
 type VariantRouter struct {
-	handler VariantHandler
+	handler        VariantHandler
+	authMiddleware AuthMiddleware
 }
 
-func NewVariantRouter(handler VariantHandler) VariantRouter {
-	return VariantRouter{handler: handler}
+func NewVariantRouter(handler VariantHandler, authMiddleware AuthMiddleware) VariantRouter {
+	return VariantRouter{handler: handler, authMiddleware: authMiddleware}
 }
 
 func (variantRouter VariantRouter) AddRouter(router *mux.Router) {
-	router.HandleFunc("/variants", CheckAuth(variantRouter.handler.GetVariantList)).Methods(http.MethodGet)
-	router.HandleFunc("/variants/{variantId}", CheckAuth(variantRouter.handler.GetVariantById)).Methods(http.MethodGet)
-	router.HandleFunc("/variants/{variantId}", CheckAuth(variantRouter.handler.DeleteVariantById)).Methods(http.MethodDelete)
-	router.HandleFunc("/variants/{variantId}", CheckAuth(variantRouter.handler.UpdateVariantById)).Methods(http.MethodPut, http.MethodOptions)
-	router.HandleFunc("/variants", CheckAuth(variantRouter.handler.CreateVariant)).Methods(http.MethodPost, http.MethodOptions)
+	router.HandleFunc("/variants", variantRouter.authMiddleware.RequirePermission(variantRouter.handler.GetVariantList, domain.PermissionProductView, domain.PermissionTransactionCreate, domain.PermissionTransactionUpdate, domain.PermissionRentalCheckin, domain.PermissionRecipeView, domain.PermissionTagAssign)).Methods(http.MethodGet)
+	router.HandleFunc("/variants/{variantId}", variantRouter.authMiddleware.RequirePermission(variantRouter.handler.GetVariantById, domain.PermissionProductView, domain.PermissionTransactionCreate, domain.PermissionTransactionUpdate, domain.PermissionRentalCheckin, domain.PermissionRecipeView, domain.PermissionTagAssign)).Methods(http.MethodGet)
+	router.HandleFunc("/variants/{variantId}", variantRouter.authMiddleware.RequirePermission(variantRouter.handler.DeleteVariantById, domain.PermissionProductUpdate)).Methods(http.MethodDelete)
+	router.HandleFunc("/variants/{variantId}", variantRouter.authMiddleware.RequirePermission(variantRouter.handler.UpdateVariantById, domain.PermissionProductUpdate)).Methods(http.MethodPut, http.MethodOptions)
+	router.HandleFunc("/variants", variantRouter.authMiddleware.RequirePermission(variantRouter.handler.CreateVariant, domain.PermissionProductUpdate)).Methods(http.MethodPost, http.MethodOptions)
 }

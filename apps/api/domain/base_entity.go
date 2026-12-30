@@ -19,6 +19,7 @@ type ErrorType int
 const (
 	BadRequest ErrorType = iota
 	Unauthorized
+	Forbidden
 	NotFound
 	InternalServerError
 	BadGateway

@@ -18,7 +18,8 @@ as the reference slice; every feature in `domain/` follows the same three-file-p
 | MySQL repository | `data/mysql/<feature>_repo.go`, `<feature>_entity.go`, `<feature>_transformer.go` | implements the domain interface with `gorm.DB` |
 | Mock repository | `data/mock/<feature>_repository.go` | generated — never hand-edit |
 | Handler | `presentation/restapi/<feature>_handler.go`, `_handler_test.go` | ctx → transformer → use case → `WriteResponse`/`WriteError` |
-| Route | `presentation/restapi/<feature>_route.go` | `gorilla/mux`, wrapped in `CheckAuth` |
+| Route | `presentation/restapi/<feature>_route.go` | `gorilla/mux`, each route wrapped in `RequirePermission`; registered in `base_routes.go` |
+| Middleware (only if the feature needs one) | `presentation/restapi/<feature>_middleware.go`, `_middleware_test.go` | wraps an `http.HandlerFunc`; `base_middlewares.go` is only for what belongs to no feature |
 | Transformer | `presentation/restapi/<feature>_transformer.go` | `Get<Feature>Id`, `Get<Feature>Request`, `ToApi<Feature>`, `To<Feature>` |
 | Scheduled job (only if the feature sweeps) | `presentation/scheduler/<feature>_job.go`, `_job_test.go` | `Name()` + `Run(ctx) *domain.Error` per sweep, and an `Add<Feature>Jobs(scheduler, usecase)` that registers them |
 
@@ -57,10 +58,14 @@ call site, where the mapping has nothing to map.
 
 ## Public vs authenticated routes
 
-Every `<feature>_route.go` wraps its handler in `CheckAuth` (`presentation/restapi/base_middlewares.go`).
+Every `<feature>_route.go` wraps its handler in `authMiddleware.RequirePermission(handler, permissions...)`
+(`presentation/restapi/auth_middleware.go`); holding any one of the permissions is enough. A new
+permission goes in `PermissionModules` (`domain/role_entity.go`) and the `Permission` enum in
+`api.yaml`. `CheckAuth` alone only proves someone is logged in, and is for routes every user needs,
+such as `/profile`.
 Customer-facing routes that must skip auth live in `presentation/restapi/public_route.go`/`public_handler.go`
 under `/public/*` instead (see the `publicCategoryList`-style entries in `api.yaml`) — do not
-strip `CheckAuth` from an existing authenticated route to make it public. `POST`/`PUT` routes
+strip `RequirePermission` from an existing authenticated route to make it public. `POST`/`PUT` routes
 also list `http.MethodOptions` for CORS preflight.
 
 ## Migrations
@@ -81,7 +86,7 @@ entity, the API contract, and both transformers need the same field.
   at the handler, not at the method itself.
 - `data/mock/` edited by hand instead of regenerated with `go generate ./...` after a repository
   interface changes.
-- A new route left off `CheckAuth`, or a public route added to an authenticated router instead of
+- A permission too broad for its route, or a public route added to an authenticated router instead of
   `public_route.go`.
 - A contract field change shipped without regenerating the TS client, so `libs/ui` silently keeps
   building against the stale generated type until someone notices the API response doesn't match.

@@ -240,7 +240,7 @@ func TestPaymentVerificationRoutes_RequireAuth(t *testing.T) {
 	)
 	handler := restapi.NewPaymentVerificationHandler(usecase)
 	router := mux.NewRouter()
-	restapi.NewPaymentVerificationRouter(handler).AddRouter(router)
+	restapi.NewPaymentVerificationRouter(handler, restapi.AuthMiddleware{}).AddRouter(router)
 
 	tests := []struct {
 		method string

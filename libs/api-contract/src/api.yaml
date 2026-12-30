@@ -5321,6 +5321,7 @@ components:
         - bad_request
         - not_found
         - unauthorized
+        - forbidden
     ErrorReason:
       type: string
       enum:
