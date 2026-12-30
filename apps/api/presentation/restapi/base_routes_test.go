@@ -18,6 +18,7 @@ import (
 
 var routesWithoutPermission = map[string]bool{
 	"POST /auth/login":                           true,
+	"POST /auth/refresh":                         true,
 	"GET /auth/logout":                           true,
 	"GET /profile":                               true,
 	"PUT /profile":                               true,

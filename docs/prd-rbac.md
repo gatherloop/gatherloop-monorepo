@@ -87,7 +87,8 @@ permissions:
   never be granted to another role by mistake.
 - **D3: The API enforces access; the POS only hides.** A hidden button is not a control.
 - **D4: Access is read from the database on each request, not stored in the JWT.** Tokens have no
-  expiry, so access stored in them could never be withdrawn.
+  expiry, so access stored in them could never be withdrawn. **Superseded by D12 from phase 4**, once
+  tokens expire.
 - **D5: Every action needs its module's `view`.** The API adds it when a role is saved.
 - **D6: Variants belong to `product`.** Adding, editing or deleting a variant needs
   `product.update`.
@@ -101,33 +102,47 @@ permissions:
   rejects any permission outside `PermissionModules`. **Alternative rejected:** a `permissions`
   table with a foreign key also catches typos in manual SQL, but every new permission would need a
   migration as well as a code change.
+- **D12: Access tokens last 10 minutes and carry the permissions.** Refreshing re-reads the user, so
+  a role change or deactivation applies within 10 minutes. Managing roles and users still checks the
+  database, so a demoted super admin loses that at once.
+- **D13: The refresh token is a random value stored only as a SHA-256 hash.** It lasts 30 days,
+  extended on each use, and can be revoked. A leaked database does not leak sessions.
+- **D14: The refresh token is not replaced on each use.** Several tabs and server-rendered pages
+  refresh at the same time. **Alternative rejected:** replacing it each time detects a stolen token,
+  but logs out whichever request arrives second.
+- **D15: Web scripts never see the refresh token.** It travels in an HttpOnly cookie. The mobile apps
+  ask for it at login with `includeRefreshToken` and send it back as `X-Refresh-Token`.
+- **D16: `UserInfo` is a readable cookie for display only.** The API never reads it, so editing it
+  reveals buttons but grants nothing.
 
 ## Phased plan
 
-Each phase is one commit. Nobody has a restricted role until phase 7, so every phase can ship on its
+Each phase is one commit. Nobody has a restricted role until phase 9, so every phase can ship on its
 own.
 
 | Phase | Scope | Acceptance check |
 | --- | --- | --- |
 | 1 | Role tables, permission catalogue, role and permissions in `GET /profile` | Existing users report full access |
 | 2 | Permission required on every authenticated route | A role with no permissions gets 403 everywhere |
-| 3 | Role and user management endpoints | Only a super admin can call them |
-| 4 | Page and sidebar access in the POS | A blocked module is hidden and its URL redirects |
-| 5 | Action access in the POS | Products is visible without a way to create one |
-| 6 | Roles page | A super admin edits a role's access |
-| 7 | Users page | A super admin moves a user to a restricted role |
-| 8 | End-to-end spec, docs site, contributor docs | The new spec passes |
+| 3 | Refresh tokens in the API; access tokens do not expire yet | A refresh issues a new token until logout |
+| 4 | Clients refresh; access tokens expire and carry permissions | Users stay logged in past 10 minutes |
+| 5 | Role and user management endpoints | Only a super admin can call them |
+| 6 | Page and sidebar access in the POS | A blocked module is hidden and its URL redirects |
+| 7 | Action access in the POS | Products is visible without a way to create one |
+| 8 | Roles page | A super admin edits a role's access |
+| 9 | Users page | A super admin moves a user to a restricted role |
+| 10 | End-to-end spec, docs site, contributor docs | The new spec passes |
 
 ## Risks
 
 - **Wallet balances.** `/wallets` returns balances, so a cashier's session can read them through the
   API even when the Wallets page is hidden.
-- **A lookup missing from the table above** would break a page for a restricted role. Phase 5 is
+- **A lookup missing from the table above** would break a page for a restricted role. Phase 7 is
   checked by completing a sale without product access.
 
 ## Rollout Notes
 
-- Run migration `000053` before deploying the API. Deployments do not run migrations, and the new
+- Run migrations `000053` and `000054` before deploying the API. Deployments do not run migrations, and the new
   API fails without the new tables. The previous API works with them.
 - Deploy the API before the POS apps.
 - Keep the end-to-end test account on Super Admin. KDS tablet accounts need `kds_device` access.
@@ -135,4 +150,4 @@ own.
 ## Out of Scope
 
 - Several roles per user, and per-user exceptions.
-- Token expiry. Resetting a password does not end open sessions; deactivating the user does.
+- Showing the name and username from `UserInfo` instead of `/profile`.

@@ -3,6 +3,7 @@ package domain
 import (
 	"apps/api/utils"
 	"context"
+	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
@@ -16,24 +17,92 @@ func NewAuthUsecase(authRepoPort AuthRepoPort) AuthUsecase {
 	return AuthUsecase{authRepoPort: authRepoPort}
 }
 
-func (usecase AuthUsecase) Login(ctx context.Context, loginRequest LoginRequest) (string, *Error) {
+func (usecase AuthUsecase) Login(ctx context.Context, loginRequest LoginRequest) (Session, *Error) {
 	user, err := usecase.authRepoPort.GetUserByUsername(ctx, loginRequest.Username)
 	if err != nil {
-		return "", err
+		return Session{}, err
 	}
 
-	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(loginRequest.Password)); err != nil {
-		return "", &Error{Type: BadRequest, Message: "wrong credential"}
+	passwordMismatch := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(loginRequest.Password))
+	if passwordMismatch != nil || user.DeletedAt != nil {
+		return Session{}, &Error{Type: BadRequest, Message: "wrong credential"}
 	}
 
+	accessToken, err := createAccessToken(user)
+	if err != nil {
+		return Session{}, err
+	}
+
+	refreshToken, err := GenerateRefreshToken()
+	if err != nil {
+		return Session{}, err
+	}
+
+	expiresAt := time.Now().Add(RefreshTokenLifetime)
+	if err := usecase.authRepoPort.CreateRefreshToken(ctx, RefreshToken{
+		UserId:    user.Id,
+		TokenHash: HashRefreshToken(refreshToken),
+		ExpiresAt: expiresAt,
+	}); err != nil {
+		return Session{}, err
+	}
+
+	return Session{AccessToken: accessToken, RefreshToken: refreshToken, RefreshExpiresAt: expiresAt, User: user}, nil
+}
+
+func (usecase AuthUsecase) RefreshSession(ctx context.Context, token string) (Session, *Error) {
+	sessionExpired := &Error{Type: Unauthorized, Message: "session expired"}
+
+	refreshToken, err := usecase.authRepoPort.GetRefreshTokenByHash(ctx, HashRefreshToken(token))
+	if err != nil {
+		if err.Type == NotFound {
+			return Session{}, sessionExpired
+		}
+		return Session{}, err
+	}
+
+	now := time.Now()
+	if !refreshToken.IsActive(now) {
+		return Session{}, sessionExpired
+	}
+
+	user, err := usecase.authRepoPort.GetUserById(ctx, refreshToken.UserId)
+	if err != nil {
+		if err.Type == NotFound {
+			return Session{}, sessionExpired
+		}
+		return Session{}, err
+	}
+
+	accessToken, err := createAccessToken(user)
+	if err != nil {
+		return Session{}, err
+	}
+
+	expiresAt := now.Add(RefreshTokenLifetime)
+	if err := usecase.authRepoPort.ExtendRefreshTokenById(ctx, refreshToken.Id, expiresAt); err != nil {
+		return Session{}, err
+	}
+
+	return Session{AccessToken: accessToken, RefreshToken: token, RefreshExpiresAt: expiresAt, User: user}, nil
+}
+
+func (usecase AuthUsecase) Logout(ctx context.Context, token string) *Error {
+	if token == "" {
+		return nil
+	}
+	return usecase.authRepoPort.RevokeRefreshTokenByHash(ctx, HashRefreshToken(token), time.Now())
+}
+
+func createAccessToken(user User) (string, *Error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"id":       user.Id,
 		"username": user.Username,
 	})
 
-	tokenString, tokenError := token.SignedString([]byte(utils.GetEnv().JwtSecret))
-	if tokenError != nil {
-		return "", &Error{Type: InternalServerError, Message: tokenError.Error()}
+	tokenString, err := token.SignedString([]byte(utils.GetEnv().JwtSecret))
+	if err != nil {
+		return "", &Error{Type: InternalServerError, Message: err.Error()}
 	}
 
 	return tokenString, nil

@@ -34,12 +34,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /auth/refresh:
+    post:
+      summary: Issue a new access token from a refresh token
+      operationId: authRefresh
+      tags:
+        - auth
+      parameters:
+        - $ref: '#/components/parameters/RefreshToken'
+      responses:
+        '200':
+          description: success response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthRefreshResponse'
+        '401':
+          description: refresh token is missing, expired or revoked, or the user is deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /auth/logout:
     get:
       summary: Logout to system
       operationId: authLogout
       tags:
         - auth
+      parameters:
+        - $ref: '#/components/parameters/RefreshToken'
       responses:
         '200':
           description: success response
@@ -3138,6 +3161,9 @@ components:
           type: string
         password:
           type: string
+        includeRefreshToken:
+          type: boolean
+          description: Set by the mobile apps, which cannot rely on cookies. Web clients leave it out so the refresh token stays in its HttpOnly cookie.
     Profile:
       type: object
       required:
@@ -3158,6 +3184,29 @@ components:
         createdAt:
           type: string
           format: date-time
+        role:
+          $ref: '#/components/schemas/ProfileRole'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+    UserInfo:
+      type: object
+      description: For display only; the API never reads it back. Permissions are empty for a super admin, whose role flag already grants everything.
+      required:
+        - id
+        - username
+        - name
+        - role
+        - permissions
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        name:
+          type: string
         role:
           $ref: '#/components/schemas/ProfileRole'
         permissions:
@@ -5346,9 +5395,24 @@ components:
       type: object
       required:
         - data
+        - userInfo
       properties:
         data:
           type: string
+        refreshToken:
+          type: string
+        userInfo:
+          $ref: '#/components/schemas/UserInfo'
+    AuthRefreshResponse:
+      type: object
+      required:
+        - data
+        - userInfo
+      properties:
+        data:
+          type: string
+        userInfo:
+          $ref: '#/components/schemas/UserInfo'
     ProfileFindResponse:
       type: object
       required:
@@ -6200,6 +6264,13 @@ components:
       schema:
         type: string
       required: true
+    RefreshToken:
+      name: X-Refresh-Token
+      in: header
+      description: Sent by the mobile apps. Web clients send the RefreshToken cookie instead.
+      required: false
+      schema:
+        type: string
     OrderAccessKey:
       name: X-Order-Access-Key
       in: header

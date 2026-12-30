@@ -12,6 +12,13 @@ type User struct {
 	DeletedAt *time.Time
 }
 
+type Session struct {
+	AccessToken      string
+	RefreshToken     string
+	RefreshExpiresAt time.Time
+	User             User
+}
+
 type LoginRequest struct {
 	Username string
 	Password string

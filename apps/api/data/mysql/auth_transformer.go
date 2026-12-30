@@ -25,3 +25,25 @@ func ToUserDomain(dbUser User) domain.User {
 		DeletedAt: dbUser.DeletedAt,
 	}
 }
+
+func ToRefreshTokenDB(refreshToken domain.RefreshToken) RefreshToken {
+	return RefreshToken{
+		Id:        refreshToken.Id,
+		UserId:    refreshToken.UserId,
+		TokenHash: refreshToken.TokenHash,
+		ExpiresAt: refreshToken.ExpiresAt,
+		RevokedAt: refreshToken.RevokedAt,
+		CreatedAt: refreshToken.CreatedAt,
+	}
+}
+
+func ToRefreshTokenDomain(refreshToken RefreshToken) domain.RefreshToken {
+	return domain.RefreshToken{
+		Id:        refreshToken.Id,
+		UserId:    refreshToken.UserId,
+		TokenHash: refreshToken.TokenHash,
+		ExpiresAt: refreshToken.ExpiresAt,
+		RevokedAt: refreshToken.RevokedAt,
+		CreatedAt: refreshToken.CreatedAt,
+	}
+}
