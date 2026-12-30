@@ -8,6 +8,7 @@ func ToUserDB(domainUser domain.User) User {
 		Username:  domainUser.Username,
 		Name:      domainUser.Name,
 		Password:  domainUser.Password,
+		RoleId:    domainUser.Role.Id,
 		CreatedAt: domainUser.CreatedAt,
 		DeletedAt: domainUser.DeletedAt,
 	}
@@ -19,6 +20,7 @@ func ToUserDomain(dbUser User) domain.User {
 		Username:  dbUser.Username,
 		Name:      dbUser.Name,
 		Password:  dbUser.Password,
+		Role:      ToRoleDomain(dbUser.Role),
 		CreatedAt: dbUser.CreatedAt,
 		DeletedAt: dbUser.DeletedAt,
 	}

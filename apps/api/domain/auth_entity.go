@@ -7,6 +7,7 @@ type User struct {
 	Username  string
 	Name      string
 	Password  string
+	Role      Role
 	CreatedAt time.Time
 	DeletedAt *time.Time
 }

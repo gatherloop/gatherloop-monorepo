@@ -3145,6 +3145,8 @@ components:
         - username
         - name
         - createdAt
+        - role
+        - permissions
       properties:
         id:
           type: integer
@@ -3156,6 +3158,104 @@ components:
         createdAt:
           type: string
           format: date-time
+        role:
+          $ref: '#/components/schemas/ProfileRole'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+    ProfileRole:
+      type: object
+      required:
+        - id
+        - name
+        - isSuperAdmin
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        isSuperAdmin:
+          type: boolean
+    Permission:
+      type: string
+      enum:
+        - dashboard.view
+        - transaction.view
+        - transaction.create
+        - transaction.update
+        - transaction.delete
+        - transaction.pay
+        - transaction.unpay
+        - transaction.complete
+        - transaction.uncomplete
+        - transaction.verify
+        - rental.view
+        - rental.checkin
+        - rental.checkout
+        - rental.delete
+        - coupon.view
+        - coupon.create
+        - coupon.update
+        - coupon.delete
+        - ticket.view
+        - ticket.create
+        - ticket.update
+        - ticket.delete
+        - table.view
+        - table.create
+        - table.update
+        - table.delete
+        - table.regenerate_code
+        - category.view
+        - category.create
+        - category.update
+        - category.delete
+        - tag.view
+        - tag.create
+        - tag.update
+        - tag.delete
+        - tag.assign
+        - product.view
+        - product.create
+        - product.update
+        - product.delete
+        - recipe.view
+        - material.view
+        - material.create
+        - material.update
+        - material.delete
+        - supplier.view
+        - supplier.create
+        - supplier.update
+        - supplier.delete
+        - stock_check.view
+        - stock_check.create
+        - stock_check.update
+        - stock_check.delete
+        - availability.view
+        - availability.update
+        - expense.view
+        - expense.create
+        - expense.update
+        - expense.delete
+        - wallet.view
+        - wallet.create
+        - wallet.update
+        - wallet.delete
+        - wallet.transfer
+        - calculation.view
+        - calculation.create
+        - calculation.update
+        - calculation.delete
+        - calculation.complete
+        - budget.view
+        - budget.create
+        - budget.update
+        - budget.delete
+        - kds_device.view
+        - kds_device.manage
     ProfileRequest:
       type: object
       required:

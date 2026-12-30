@@ -7,6 +7,8 @@ type User struct {
 	Username  string
 	Name      string
 	Password  string
+	RoleId    int64
+	Role      Role
 	CreatedAt time.Time
 	DeletedAt *time.Time
 }

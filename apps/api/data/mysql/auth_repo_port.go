@@ -21,7 +21,7 @@ func (repo Repository) GetUserByUsername(ctx context.Context, username string) (
 func (repo Repository) GetUserById(ctx context.Context, id int64) (domain.User, *domain.Error) {
 	db := GetDbFromCtx(ctx, repo.db)
 	var user User
-	result := db.Table("users").Where("id = ? AND deleted_at IS NULL", id).First(&user)
+	result := db.Table("users").Preload("Role.Permissions").Where("id = ? AND deleted_at IS NULL", id).First(&user)
 	return ToUserDomain(user), ToErrorCtx(ctx, result.Error, "GetUserById")
 }
 
