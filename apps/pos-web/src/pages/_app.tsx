@@ -6,7 +6,10 @@ import { AppProps } from 'next/app';
 import Head from 'next/head';
 import React from 'react';
 import { RootProvider } from '@gatherloop-pos/provider';
-import { registerAuthTokenInterceptor } from '@gatherloop-pos/ui';
+import {
+  registerAuthTokenInterceptor,
+  UserInfoProvider,
+} from '@gatherloop-pos/ui';
 import NextNProgress from 'nextjs-progressbar';
 
 if (process.env.NODE_ENV === 'production') {
@@ -28,7 +31,12 @@ if (typeof window !== 'undefined') {
 export default function App({ Component, pageProps }: AppProps) {
   const [theme, setTheme] = useRootTheme();
 
-  const contents = <Component {...pageProps} />;
+  const { userInfo = null, ...componentProps } = pageProps;
+  const contents = (
+    <UserInfoProvider userInfo={userInfo}>
+      <Component {...componentProps} />
+    </UserInfoProvider>
+  );
 
   return (
     <>

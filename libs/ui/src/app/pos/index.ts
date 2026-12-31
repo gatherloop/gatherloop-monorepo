@@ -57,3 +57,5 @@ export * from './TagAssignment';
 export * from './RecipeList';
 export * from './RecipeDetail';
 export * from './ProfileUpdate';
+export * from './NoAccess';
+export * from './PageAccess';

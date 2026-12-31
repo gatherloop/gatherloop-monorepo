@@ -59,3 +59,4 @@ export * from './TagAssignmentScreen';
 export * from './RecipeListScreen';
 export * from './RecipeDetailScreen';
 export * from './ProfileUpdateScreen';
+export * from './NoAccessScreen';

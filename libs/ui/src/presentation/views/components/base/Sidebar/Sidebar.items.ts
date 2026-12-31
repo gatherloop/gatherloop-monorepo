@@ -1,0 +1,106 @@
+import {
+  BookOpen,
+  Box,
+  DollarSign,
+  LayoutDashboard,
+  ShoppingCart,
+} from '@tamagui/lucide-icons';
+import { NamedExoticComponent } from 'react';
+import { canAccess, Permission, UserInfo } from '../../../../../domain';
+
+type MenuItem = {
+  title: string;
+  icon: NamedExoticComponent<{ size: string }>;
+  path?: string;
+  permission?: Permission;
+  subItems?: {
+    title: string;
+    path: string;
+    permission: Permission;
+  }[];
+};
+
+const items: MenuItem[] = [
+  {
+    title: 'Dashboard',
+    icon: LayoutDashboard,
+    path: '/',
+    permission: 'dashboard.view',
+  },
+  {
+    title: 'Recipes',
+    icon: BookOpen,
+    path: '/recipes',
+    permission: 'recipe.view',
+  },
+  {
+    title: 'Sales',
+    icon: ShoppingCart,
+    subItems: [
+      {
+        title: 'Transactions',
+        path: '/transactions',
+        permission: 'transaction.view',
+      },
+      { title: 'Rentals', path: '/rentals', permission: 'rental.view' },
+      { title: 'Coupons', path: '/coupons', permission: 'coupon.view' },
+      { title: 'Tickets', path: '/tickets', permission: 'ticket.view' },
+      { title: 'Tables', path: '/tables', permission: 'table.view' },
+    ],
+  },
+  {
+    title: 'Inventory',
+    icon: Box,
+    subItems: [
+      { title: 'Categories', path: '/categories', permission: 'category.view' },
+      { title: 'Tags', path: '/tags', permission: 'tag.view' },
+      { title: 'Products', path: '/products', permission: 'product.view' },
+      { title: 'Materials', path: '/materials', permission: 'material.view' },
+      { title: 'Suppliers', path: '/suppliers', permission: 'supplier.view' },
+      {
+        title: 'Stock Checks',
+        path: '/stock-checks',
+        permission: 'stock_check.view',
+      },
+      {
+        title: 'Availability',
+        path: '/availability',
+        permission: 'availability.view',
+      },
+    ],
+  },
+  {
+    title: 'Finance',
+    icon: DollarSign,
+    subItems: [
+      { title: 'Expenses', path: '/expenses', permission: 'expense.view' },
+      { title: 'Wallets', path: '/wallets', permission: 'wallet.view' },
+      {
+        title: 'Calculations',
+        path: '/calculations',
+        permission: 'calculation.view',
+      },
+      { title: 'Budgets', path: '/budgets', permission: 'budget.view' },
+    ],
+  },
+];
+
+export const getAccessibleItems = (userInfo: UserInfo | null): MenuItem[] =>
+  items
+    .filter(({ permission }) => !permission || canAccess(userInfo, permission))
+    .map((item) =>
+      item.subItems
+        ? {
+            ...item,
+            subItems: item.subItems.filter(({ permission }) =>
+              canAccess(userInfo, permission)
+            ),
+          }
+        : item
+    )
+    .filter(({ subItems }) => subItems?.length !== 0);
+
+export const getLandingPath = (userInfo: UserInfo | null): string | null =>
+  getAccessibleItems(userInfo).flatMap(({ path, subItems }) =>
+    path ? [path] : (subItems ?? []).map((subItem) => subItem.path)
+  )[0] ?? null;

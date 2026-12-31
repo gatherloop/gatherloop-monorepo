@@ -120,6 +120,11 @@ permissions:
   are 8 to 72 characters, bcrypt's limit, and are never returned.
 - **D19: Usernames of deactivated users stay taken**, so past activity cannot be mistaken for a new
   person's.
+- **D20: Page access is checked around the page, not inside it.** `withPageAccess` on web and
+  `PageAccess` on mobile name the permission where the page is registered, so a blocked page never
+  loads its data. A blocked home page moves on to the first page the user can open.
+- **D21: Without readable user info nothing is hidden.** The API still rejects the request, and a
+  rejected web page load shows the "no access" page.
 
 ## Phased plan
 

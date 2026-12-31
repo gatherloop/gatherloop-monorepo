@@ -5,20 +5,11 @@ import {
 } from '@gatherloop-pos/ui/pos';
 import { QueryClient } from '@tanstack/react-query';
 import { GetServerSideProps } from 'next';
+import { withPageAccess } from '../../utils/withPageAccess';
 
 export const getServerSideProps: GetServerSideProps<
   WalletListProps
-> = async (ctx) => {
-  const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
-  if (!isLoggedIn) {
-    return {
-      redirect: {
-        destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`,
-        permanent: false,
-      },
-    };
-  }
-
+> = withPageAccess('wallet.view', async (ctx) => {
   const client = new QueryClient();
   const walletRepository = new ApiWalletRepository(client);
   const wallets = await walletRepository.fetchWalletList({
@@ -28,6 +19,6 @@ export const getServerSideProps: GetServerSideProps<
   return {
     props: { walletListParams: { wallets } },
   };
-};
+});
 
 export default WalletList;

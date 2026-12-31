@@ -6,15 +6,17 @@ import {
   getRefreshTokenHeader,
   setStoredAuthToken,
   setStoredRefreshToken,
+  setStoredUserInfo,
 } from './authToken.native';
 
 export class ApiAuthRepository implements AuthRepository {
   login: AuthRepository['login'] = async (authLoginForm) => {
-    const { data, refreshToken } = await authLogin({
+    const { data, refreshToken, userInfo } = await authLogin({
       ...authLoginForm,
       includeRefreshToken: true,
     });
     await setStoredAuthToken(data);
+    await setStoredUserInfo(userInfo);
     if (refreshToken) {
       await setStoredRefreshToken(refreshToken);
     }

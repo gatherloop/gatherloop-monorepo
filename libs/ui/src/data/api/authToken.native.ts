@@ -3,10 +3,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authRefresh } from '../../../../api-contract/src';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { axiosInstance } from '../../../../api-contract/src/client';
+import { parseUserInfo, UserInfo } from '../../domain';
 import { registerSessionRefresh } from './sessionRefresh';
 
 const AUTH_TOKEN_STORAGE_KEY = 'gl_auth_token';
 const REFRESH_TOKEN_STORAGE_KEY = 'gl_refresh_token';
+const USER_INFO_STORAGE_KEY = 'gl_user_info';
+
+type UserInfoListener = (userInfo: UserInfo | null) => void;
+
+const userInfoListeners = new Set<UserInfoListener>();
 
 export const getStoredAuthToken = (): Promise<string | null> =>
   AsyncStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
@@ -24,8 +30,30 @@ export const getRefreshTokenHeader = async (): Promise<{
   return refreshToken ? { 'X-Refresh-Token': refreshToken } : {};
 };
 
-export const clearStoredSession = (): Promise<void> =>
-  AsyncStorage.multiRemove([AUTH_TOKEN_STORAGE_KEY, REFRESH_TOKEN_STORAGE_KEY]);
+export const getStoredUserInfo = async (): Promise<UserInfo | null> =>
+  parseUserInfo((await AsyncStorage.getItem(USER_INFO_STORAGE_KEY)) ?? '');
+
+export const setStoredUserInfo = async (userInfo: unknown): Promise<void> => {
+  const json = JSON.stringify(userInfo);
+  await AsyncStorage.setItem(USER_INFO_STORAGE_KEY, json);
+  userInfoListeners.forEach((onChange) => onChange(parseUserInfo(json)));
+};
+
+export const subscribeToStoredUserInfo = (
+  onChange: UserInfoListener
+): (() => void) => {
+  userInfoListeners.add(onChange);
+  return () => userInfoListeners.delete(onChange);
+};
+
+export const clearStoredSession = async (): Promise<void> => {
+  await AsyncStorage.multiRemove([
+    AUTH_TOKEN_STORAGE_KEY,
+    REFRESH_TOKEN_STORAGE_KEY,
+    USER_INFO_STORAGE_KEY,
+  ]);
+  userInfoListeners.forEach((onChange) => onChange(null));
+};
 
 export const registerAuthTokenInterceptor = (
   onSessionExpired: () => void
@@ -44,8 +72,11 @@ export const registerAuthTokenInterceptor = (
 
   const unregisterSessionRefresh = registerSessionRefresh(axiosInstance, {
     refreshSession: async () => {
-      const { data } = await authRefresh(await getRefreshTokenHeader());
+      const { data, userInfo } = await authRefresh(
+        await getRefreshTokenHeader()
+      );
       await setStoredAuthToken(data);
+      await setStoredUserInfo(userInfo);
     },
     onSessionExpired: async () => {
       await clearStoredSession();

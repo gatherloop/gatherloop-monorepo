@@ -1,5 +1,6 @@
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { authRefresh, axiosInstance } from '../../../../api-contract/src';
+import { UserInfo } from '../../domain';
 import { registerSessionRefresh } from './sessionRefresh';
 
 export const getStoredAuthToken = (): Promise<string | null> =>
@@ -15,3 +16,12 @@ export const registerAuthTokenInterceptor = (
     refreshSession: () => authRefresh(),
     onSessionExpired,
   });
+
+export const getStoredUserInfo = (): Promise<UserInfo | null> =>
+  Promise.resolve(null);
+
+export const subscribeToStoredUserInfo =
+  (_onChange: (userInfo: UserInfo | null) => void): (() => void) =>
+  () => {
+    // noop
+  };

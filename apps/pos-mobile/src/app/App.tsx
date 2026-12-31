@@ -4,7 +4,12 @@ import {
   DEFAULT_EXPENSE_STATISTIC_VIEW,
   getDateRangeForPreset,
   getStoredAuthToken,
+  getStoredUserInfo,
+  Permission,
   registerAuthTokenInterceptor,
+  subscribeToStoredUserInfo,
+  UserInfo,
+  UserInfoProvider,
 } from '@gatherloop-pos/ui';
 import {
   CategoryList,
@@ -61,6 +66,7 @@ import {
   StockCheckCreate,
   StockCheckList,
   StockCheckPurchaseList,
+  PageAccess,
 } from '@gatherloop-pos/ui/pos';
 import { RootProvider } from '@gatherloop-pos/provider';
 import {
@@ -71,7 +77,7 @@ import {
   createNativeStackNavigator,
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 
 export type RootStackParamList = {
   authLogin: undefined;
@@ -141,17 +147,39 @@ const resetToLogin = () => {
   }
 };
 
+const withAccess =
+  <Props,>(
+    permission: Permission,
+    renderPage: (props: Props) => ReactNode,
+    { isHome }: { isHome?: boolean } = {}
+  ) =>
+  (props: Props) =>
+    (
+      <PageAccess permission={permission} isHome={isHome}>
+        {renderPage(props)}
+      </PageAccess>
+    );
+
 export const App = () => {
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [initialRouteName, setInitialRouteName] = useState<
     'dashboard' | 'authLogin' | null
   >(null);
 
   useEffect(() => {
-    const unregisterAuthTokenInterceptor = registerAuthTokenInterceptor(resetToLogin);
-    getStoredAuthToken().then((token) => {
-      setInitialRouteName(token ? 'dashboard' : 'authLogin');
-    });
-    return unregisterAuthTokenInterceptor;
+    const unregisterAuthTokenInterceptor =
+      registerAuthTokenInterceptor(resetToLogin);
+    const unsubscribeFromUserInfo = subscribeToStoredUserInfo(setUserInfo);
+    Promise.all([getStoredAuthToken(), getStoredUserInfo()]).then(
+      ([token, storedUserInfo]) => {
+        setUserInfo(storedUserInfo);
+        setInitialRouteName(token ? 'dashboard' : 'authLogin');
+      }
+    );
+    return () => {
+      unregisterAuthTokenInterceptor();
+      unsubscribeFromUserInfo();
+    };
   }, []);
 
   if (initialRouteName === null) {
@@ -326,669 +354,929 @@ export const App = () => {
       }}
     >
       <RootProvider>
-        <Stack.Navigator
-          initialRouteName={initialRouteName}
-          screenOptions={{ header: () => null }}
-        >
-          <Stack.Screen
-            name="authLogin"
-            component={AuthLogin}
-            options={{ title: 'Login' }}
-          />
-          <Stack.Screen
-            name="dashboard"
-            children={() => {
-              const defaultTransactionRange = getDateRangeForPreset(
-                DEFAULT_TRANSACTION_STATISTIC_PRESET
-              );
-              const defaultExpenseRange = getDateRangeForPreset(
-                DEFAULT_EXPENSE_STATISTIC_PRESET
-              );
-              return (
-                <DashboardApp
-                  transactionStatisticListParams={{
-                    transactionStatistics: [],
-                    preset: DEFAULT_TRANSACTION_STATISTIC_PRESET,
-                    groupBy: defaultTransactionRange.groupBy,
-                    startDate: defaultTransactionRange.startDate,
-                    endDate: defaultTransactionRange.endDate,
-                  }}
-                  expenseStatisticListParams={{
-                    expenseStatistics: [],
-                    view: DEFAULT_EXPENSE_STATISTIC_VIEW,
-                    preset: DEFAULT_EXPENSE_STATISTIC_PRESET,
-                    groupBy: defaultExpenseRange.groupBy,
-                    startDate: defaultExpenseRange.startDate,
-                    endDate: defaultExpenseRange.endDate,
-                  }}
-                  expenseRevenueStatisticListParams={{
-                    transactionStatistics: [],
-                    preset: DEFAULT_EXPENSE_STATISTIC_PRESET,
-                    groupBy: defaultExpenseRange.groupBy,
-                    startDate: defaultExpenseRange.startDate,
-                    endDate: defaultExpenseRange.endDate,
-                  }}
-                />
-              );
-            }}
-            options={{ title: 'Dashboard' }}
-          />
-          <Stack.Screen
-            name="categoryList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'categoryList'>
-            ) => <CategoryList categoryListParams={{ categories: [] }} />}
-          />
-          <Stack.Screen name="categoryCreate" component={CategoryCreate} />
-          <Stack.Screen
-            name="categoryUpdate"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'categoryUpdate'
-              >
-            ) => (
-              <CategoryUpdate
-                categoryUpdateParams={{
-                  category: null,
-                  categoryId: props.route.params?.categoryId,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="couponList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'couponList'>
-            ) => <CouponList couponListParams={{ coupons: [] }} />}
-          />
-          <Stack.Screen name="couponCreate" component={CouponCreate} />
-          <Stack.Screen
-            name="couponUpdate"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'couponUpdate'>
-            ) => (
-              <CouponUpdate
-                couponUpdateParams={{
-                  coupon: null,
-                  couponId: props.route.params?.couponId,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="ticketList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'ticketList'>
-            ) => <TicketList ticketListParams={{ tickets: [] }} />}
-          />
-          <Stack.Screen name="ticketCreate" component={TicketCreate} />
-          <Stack.Screen
-            name="ticketUpdate"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'ticketUpdate'>
-            ) => (
-              <TicketUpdate
-                ticketUpdateParams={{
-                  ticket: null,
-                  ticketId: props.route.params?.ticketId,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="materialList"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'materialList'>
-            ) => (
-              <MaterialList
-                materialListParams={{
-                  materials: [],
-                  totalItem: 0,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen name="materialCreate" component={MaterialCreate} />
-          <Stack.Screen
-            name="materialUpdate"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'materialUpdate'
-              >
-            ) => (
-              <MaterialUpdate
-                materialUpdateParams={{
-                  material: null,
-                  materialId: props.route.params?.materialId,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="profileUpdate"
-            children={() => (
-              <ProfileUpdate profileUpdateParams={{ profile: null }} />
-            )}
-          />
-          <Stack.Screen
-            name="supplierList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'supplierList'>
-            ) => (
-              <SupplierList
-                supplierListParams={{
-                  suppliers: [],
-                  totalItem: 0,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen name="supplierCreate" component={SupplierCreate} />
-          <Stack.Screen
-            name="supplierUpdate"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'supplierUpdate'
-              >
-            ) => (
-              <SupplierUpdate
-                supplierUpdateParams={{
-                  supplier: null,
-                  supplierId: props.route.params?.supplierId,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="walletList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'walletList'>
-            ) => (
-              <WalletList
-                walletListParams={{
-                  wallets: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen name="walletCreate" component={WalletCreate} />
-          <Stack.Screen
-            name="walletUpdate"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'walletUpdate'>
-            ) => (
-              <WalletUpdate
-                walletUpdateParams={{
-                  wallet: null,
-                  walletId: props.route.params?.walletId,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="walletTransferList"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'walletTransferList'
-              >
-            ) => (
-              <WalletTransferList
-                walletDetailParams={{
-                  wallet: null,
-                  walletId: props.route.params.walletId,
-                }}
-                walletTransferListParams={{
-                  walletId: props.route.params.walletId,
-                  walletTransfers: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="walletTransferCreate"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'walletTransferCreate'
-              >
-            ) => (
-              <WalletTransferCreate
-                walletTransferCreateParams={{
-                  fromWalletId: props.route.params.walletId,
-                  wallets: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="productList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'productList'>
-            ) => (
-              <ProductList
-                productListParams={{
-                  products: [],
-                  totalItem: 0,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="productCreate"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'productCreate'
-              >
-            ) => <ProductCreate productCreateParams={{ categories: [] }} />}
-          />
-          <Stack.Screen
-            name="productUpdate"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'productUpdate'>
-            ) => (
-              <ProductUpdate
-                productUpdateParams={{
-                  categories: [],
-                  product: null,
-                  productId: props.route.params.productId,
-                  variants: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="variantList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'variantList'>
-            ) => (
-              <VariantList
-                variantListParams={{
-                  variants: [],
-                  totalItem: 0,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="recipeList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'recipeList'>
-            ) => (
-              <RecipeList
-                variantListParams={{
-                  variants: [],
-                  totalItem: 0,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="recipeDetail"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'recipeDetail'>
-            ) => (
-              <RecipeDetail
-                recipeDetailParams={{
-                  variantId: props.route.params.variantId,
-                  variant: null,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="variantCreate"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'variantCreate'>
-            ) => (
-              <VariantCreate
-                variantCreateParams={{
-                  product: null,
-                  productId: props.route.params.productId,
-                }}
-                materialListParam={{
-                  materials: [],
-                  totalItem: 0,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="variantUpdate"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'variantUpdate'>
-            ) => (
-              <VariantUpdate
-                variantUpdateParams={{
-                  product: null,
-                  variant: null,
-                  variantId: props.route.params?.variantId,
-                  productId: props.route.params?.productId,
-                }}
-                materialListParams={{
-                  materials: [],
-                  totalItem: 0,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="budgetList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'budgetList'>
-            ) => <BudgetList budgetListParams={{ budgets: [] }} />}
-          />
-          <Stack.Screen name="budgetCreate" component={BudgetCreate} />
-          <Stack.Screen
-            name="budgetUpdate"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'budgetUpdate'>
-            ) => (
-              <BudgetUpdate
-                budgetUpdateParams={{
-                  budget: null,
-                  budgetId: props.route.params?.budgetId,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="transactionList"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'transactionList'
-              >
-            ) => (
-              <TransactionList
-                transactionListParams={{
-                  transactions: [],
-                  totalItem: 0,
-                  wallets: [],
-                }}
-                transactionPayParams={{ wallets: [] }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="transactionCreate"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'transactionCreate'
-              >
-            ) => (
-              <TransactionCreate
-                transactionItemSelectParams={{
-                  products: [],
-                  totalItem: 0,
-                }}
-                transactionPayParams={{
-                  wallets: [],
-                }}
-                couponListParams={{
-                  coupons: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="transactionUpdate"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'transactionUpdate'
-              >
-            ) => (
-              <TransactionUpdate
-                transactionItemSelectParams={{
-                  products: [],
-                  totalItem: 0,
-                }}
-                transactionUpdateParams={{
-                  transaction: null,
-                  transactionId: props.route.params.transactionId,
-                }}
-                transactionPayParams={{
-                  wallets: [],
-                }}
-                couponListParams={{
-                  coupons: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="transactionDetail"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'transactionDetail'
-              >
-            ) => (
-              <TransactionDetail
-                transactionDetailParams={{
-                  transaction: null,
-                  transactionId: props.route.params.transactionId,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="expenseList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'expenseList'>
-            ) => (
-              <ExpenseList
-                expenseListParams={{
-                  expenses: [],
-                  budgets: [],
-                  totalItem: 0,
-                  wallets: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="expenseCreate"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'expenseCreate'
-              >
-            ) => (
-              <ExpenseCreate
-                expenseCreateParams={{
-                  budgets: [],
-                  wallets: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="expenseUpdate"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'expenseUpdate'>
-            ) => (
-              <ExpenseUpdate
-                expenseUpdateParams={{
-                  budgets: [],
-                  expense: null,
-                  expenseId: props.route.params.expenseId,
-                  wallets: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="calculationList"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'calculationList'
-              >
-            ) => (
-              <CalculationList
-                calculationListParams={{
-                  calculations: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="calculationCreate"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'calculationCreate'
-              >
-            ) => (
-              <CalculationCreate calculationCreateParams={{ wallets: [] }} />
-            )}
-          />
-          <Stack.Screen
-            name="calculationUpdate"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'calculationUpdate'
-              >
-            ) => (
-              <CalculationUpdate
-                calculationUpdateParams={{
-                  calculation: null,
-                  calculationId: props.route.params.calculationId,
-                  wallets: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="rentalList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'rentalList'>
-            ) => (
-              <RentalList rentalListParams={{ rentals: [], totalItem: 0 }} />
-            )}
-          />
-          <Stack.Screen
-            name="rentalCheckin"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'rentalCheckin'
-              >
-            ) => (
-              <RentalCheckin
-                transactionItemSelectParams={{ products: [], totalItem: 0 }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="rentalCheckout"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'rentalCheckout'
-              >
-            ) => (
-              <RentalCheckout
-                rentalListParams={{ rentals: [], totalItem: 0 }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="stockCheckList"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'stockCheckList'
-              >
-            ) => (
-              <StockCheckList
-                stockCheckListParams={{
-                  stockChecks: [],
-                  totalItem: 0,
-                  itemPerPage: 10,
-                  orderBy: 'desc',
-                  page: 1,
-                  sortBy: 'created_at',
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="stockCheckCreate"
-            children={(
-              _props: NativeStackScreenProps<
-                RootStackParamList,
-                'stockCheckCreate'
-              >
-            ) => <StockCheckCreate stockCheckCreateParams={{ items: [] }} />}
-          />
-          <Stack.Screen
-            name="stockCheckUpdate"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'stockCheckUpdate'
-              >
-            ) => (
-              <StockCheckUpdate
-                stockCheckUpdateParams={{
-                  stockCheckId: props.route.params.stockCheckId,
-                  stockCheck: null,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="stockCheckPurchaseList"
-            children={(
-              props: NativeStackScreenProps<
-                RootStackParamList,
-                'stockCheckPurchaseList'
-              >
-            ) => (
-              <StockCheckPurchaseList
-                purchaseListGetParams={{
-                  stockCheckId: props.route.params.stockCheckId,
-                  purchaseList: null,
-                }}
-              />
-            )}
-          />
-          <Stack.Screen
-            name="tableList"
-            children={(
-              _props: NativeStackScreenProps<RootStackParamList, 'tableList'>
-            ) => (
-              <TableList
-                tableListParams={{
-                  tables: [],
-                }}
-              />
-            )}
-          />
-          <Stack.Screen name="tableCreate" component={TableCreate} />
-          <Stack.Screen
-            name="tableUpdate"
-            children={(
-              props: NativeStackScreenProps<RootStackParamList, 'tableUpdate'>
-            ) => (
-              <TableUpdate
-                tableUpdateParams={{
-                  table: null,
-                  tableId: props.route.params.tableId,
-                }}
-              />
-            )}
-          />
-        </Stack.Navigator>
+        <UserInfoProvider userInfo={userInfo}>
+          <Stack.Navigator
+            initialRouteName={initialRouteName}
+            screenOptions={{ header: () => null }}
+          >
+            <Stack.Screen
+              name="authLogin"
+              component={AuthLogin}
+              options={{ title: 'Login' }}
+            />
+            <Stack.Screen
+              name="dashboard"
+              children={withAccess(
+                'dashboard.view',
+                () => {
+                  const defaultTransactionRange = getDateRangeForPreset(
+                    DEFAULT_TRANSACTION_STATISTIC_PRESET
+                  );
+                  const defaultExpenseRange = getDateRangeForPreset(
+                    DEFAULT_EXPENSE_STATISTIC_PRESET
+                  );
+                  return (
+                    <DashboardApp
+                      transactionStatisticListParams={{
+                        transactionStatistics: [],
+                        preset: DEFAULT_TRANSACTION_STATISTIC_PRESET,
+                        groupBy: defaultTransactionRange.groupBy,
+                        startDate: defaultTransactionRange.startDate,
+                        endDate: defaultTransactionRange.endDate,
+                      }}
+                      expenseStatisticListParams={{
+                        expenseStatistics: [],
+                        view: DEFAULT_EXPENSE_STATISTIC_VIEW,
+                        preset: DEFAULT_EXPENSE_STATISTIC_PRESET,
+                        groupBy: defaultExpenseRange.groupBy,
+                        startDate: defaultExpenseRange.startDate,
+                        endDate: defaultExpenseRange.endDate,
+                      }}
+                      expenseRevenueStatisticListParams={{
+                        transactionStatistics: [],
+                        preset: DEFAULT_EXPENSE_STATISTIC_PRESET,
+                        groupBy: defaultExpenseRange.groupBy,
+                        startDate: defaultExpenseRange.startDate,
+                        endDate: defaultExpenseRange.endDate,
+                      }}
+                    />
+                  );
+                },
+                { isHome: true }
+              )}
+              options={{ title: 'Dashboard' }}
+            />
+            <Stack.Screen
+              name="categoryList"
+              children={withAccess(
+                'category.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'categoryList'
+                  >
+                ) => (
+                  <CategoryList categoryListParams={{ categories: [] }} />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="categoryCreate"
+              children={withAccess('category.create', () => (
+                <CategoryCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="categoryUpdate"
+              children={withAccess(
+                'category.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'categoryUpdate'
+                  >
+                ) => (
+                  <CategoryUpdate
+                    categoryUpdateParams={{
+                      category: null,
+                      categoryId: props.route.params?.categoryId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="couponList"
+              children={withAccess(
+                'coupon.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'couponList'
+                  >
+                ) => (
+                  <CouponList couponListParams={{ coupons: [] }} />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="couponCreate"
+              children={withAccess('coupon.create', () => (
+                <CouponCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="couponUpdate"
+              children={withAccess(
+                'coupon.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'couponUpdate'
+                  >
+                ) => (
+                  <CouponUpdate
+                    couponUpdateParams={{
+                      coupon: null,
+                      couponId: props.route.params?.couponId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="ticketList"
+              children={withAccess(
+                'ticket.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'ticketList'
+                  >
+                ) => (
+                  <TicketList ticketListParams={{ tickets: [] }} />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="ticketCreate"
+              children={withAccess('ticket.create', () => (
+                <TicketCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="ticketUpdate"
+              children={withAccess(
+                'ticket.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'ticketUpdate'
+                  >
+                ) => (
+                  <TicketUpdate
+                    ticketUpdateParams={{
+                      ticket: null,
+                      ticketId: props.route.params?.ticketId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="materialList"
+              children={withAccess(
+                'material.view',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'materialList'
+                  >
+                ) => (
+                  <MaterialList
+                    materialListParams={{
+                      materials: [],
+                      totalItem: 0,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="materialCreate"
+              children={withAccess('material.create', () => (
+                <MaterialCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="materialUpdate"
+              children={withAccess(
+                'material.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'materialUpdate'
+                  >
+                ) => (
+                  <MaterialUpdate
+                    materialUpdateParams={{
+                      material: null,
+                      materialId: props.route.params?.materialId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="profileUpdate"
+              children={() => (
+                <ProfileUpdate profileUpdateParams={{ profile: null }} />
+              )}
+            />
+            <Stack.Screen
+              name="supplierList"
+              children={withAccess(
+                'supplier.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'supplierList'
+                  >
+                ) => (
+                  <SupplierList
+                    supplierListParams={{
+                      suppliers: [],
+                      totalItem: 0,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="supplierCreate"
+              children={withAccess('supplier.create', () => (
+                <SupplierCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="supplierUpdate"
+              children={withAccess(
+                'supplier.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'supplierUpdate'
+                  >
+                ) => (
+                  <SupplierUpdate
+                    supplierUpdateParams={{
+                      supplier: null,
+                      supplierId: props.route.params?.supplierId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="walletList"
+              children={withAccess(
+                'wallet.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'walletList'
+                  >
+                ) => (
+                  <WalletList
+                    walletListParams={{
+                      wallets: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="walletCreate"
+              children={withAccess('wallet.create', () => (
+                <WalletCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="walletUpdate"
+              children={withAccess(
+                'wallet.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'walletUpdate'
+                  >
+                ) => (
+                  <WalletUpdate
+                    walletUpdateParams={{
+                      wallet: null,
+                      walletId: props.route.params?.walletId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="walletTransferList"
+              children={withAccess(
+                'wallet.view',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'walletTransferList'
+                  >
+                ) => (
+                  <WalletTransferList
+                    walletDetailParams={{
+                      wallet: null,
+                      walletId: props.route.params.walletId,
+                    }}
+                    walletTransferListParams={{
+                      walletId: props.route.params.walletId,
+                      walletTransfers: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="walletTransferCreate"
+              children={withAccess(
+                'wallet.transfer',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'walletTransferCreate'
+                  >
+                ) => (
+                  <WalletTransferCreate
+                    walletTransferCreateParams={{
+                      fromWalletId: props.route.params.walletId,
+                      wallets: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="productList"
+              children={withAccess(
+                'product.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'productList'
+                  >
+                ) => (
+                  <ProductList
+                    productListParams={{
+                      products: [],
+                      totalItem: 0,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="productCreate"
+              children={withAccess(
+                'product.create',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'productCreate'
+                  >
+                ) => (
+                  <ProductCreate productCreateParams={{ categories: [] }} />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="productUpdate"
+              children={withAccess(
+                'product.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'productUpdate'
+                  >
+                ) => (
+                  <ProductUpdate
+                    productUpdateParams={{
+                      categories: [],
+                      product: null,
+                      productId: props.route.params.productId,
+                      variants: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="variantList"
+              children={withAccess(
+                'product.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'variantList'
+                  >
+                ) => (
+                  <VariantList
+                    variantListParams={{
+                      variants: [],
+                      totalItem: 0,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="recipeList"
+              children={withAccess(
+                'recipe.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'recipeList'
+                  >
+                ) => (
+                  <RecipeList
+                    variantListParams={{
+                      variants: [],
+                      totalItem: 0,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="recipeDetail"
+              children={withAccess(
+                'recipe.view',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'recipeDetail'
+                  >
+                ) => (
+                  <RecipeDetail
+                    recipeDetailParams={{
+                      variantId: props.route.params.variantId,
+                      variant: null,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="variantCreate"
+              children={withAccess(
+                'product.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'variantCreate'
+                  >
+                ) => (
+                  <VariantCreate
+                    variantCreateParams={{
+                      product: null,
+                      productId: props.route.params.productId,
+                    }}
+                    materialListParam={{
+                      materials: [],
+                      totalItem: 0,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="variantUpdate"
+              children={withAccess(
+                'product.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'variantUpdate'
+                  >
+                ) => (
+                  <VariantUpdate
+                    variantUpdateParams={{
+                      product: null,
+                      variant: null,
+                      variantId: props.route.params?.variantId,
+                      productId: props.route.params?.productId,
+                    }}
+                    materialListParams={{
+                      materials: [],
+                      totalItem: 0,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="budgetList"
+              children={withAccess(
+                'budget.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'budgetList'
+                  >
+                ) => (
+                  <BudgetList budgetListParams={{ budgets: [] }} />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="budgetCreate"
+              children={withAccess('budget.create', () => (
+                <BudgetCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="budgetUpdate"
+              children={withAccess(
+                'budget.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'budgetUpdate'
+                  >
+                ) => (
+                  <BudgetUpdate
+                    budgetUpdateParams={{
+                      budget: null,
+                      budgetId: props.route.params?.budgetId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="transactionList"
+              children={withAccess(
+                'transaction.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'transactionList'
+                  >
+                ) => (
+                  <TransactionList
+                    transactionListParams={{
+                      transactions: [],
+                      totalItem: 0,
+                      wallets: [],
+                    }}
+                    transactionPayParams={{ wallets: [] }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="transactionCreate"
+              children={withAccess(
+                'transaction.create',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'transactionCreate'
+                  >
+                ) => (
+                  <TransactionCreate
+                    transactionItemSelectParams={{
+                      products: [],
+                      totalItem: 0,
+                    }}
+                    transactionPayParams={{
+                      wallets: [],
+                    }}
+                    couponListParams={{
+                      coupons: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="transactionUpdate"
+              children={withAccess(
+                'transaction.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'transactionUpdate'
+                  >
+                ) => (
+                  <TransactionUpdate
+                    transactionItemSelectParams={{
+                      products: [],
+                      totalItem: 0,
+                    }}
+                    transactionUpdateParams={{
+                      transaction: null,
+                      transactionId: props.route.params.transactionId,
+                    }}
+                    transactionPayParams={{
+                      wallets: [],
+                    }}
+                    couponListParams={{
+                      coupons: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="transactionDetail"
+              children={withAccess(
+                'transaction.view',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'transactionDetail'
+                  >
+                ) => (
+                  <TransactionDetail
+                    transactionDetailParams={{
+                      transaction: null,
+                      transactionId: props.route.params.transactionId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="expenseList"
+              children={withAccess(
+                'expense.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'expenseList'
+                  >
+                ) => (
+                  <ExpenseList
+                    expenseListParams={{
+                      expenses: [],
+                      budgets: [],
+                      totalItem: 0,
+                      wallets: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="expenseCreate"
+              children={withAccess(
+                'expense.create',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'expenseCreate'
+                  >
+                ) => (
+                  <ExpenseCreate
+                    expenseCreateParams={{
+                      budgets: [],
+                      wallets: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="expenseUpdate"
+              children={withAccess(
+                'expense.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'expenseUpdate'
+                  >
+                ) => (
+                  <ExpenseUpdate
+                    expenseUpdateParams={{
+                      budgets: [],
+                      expense: null,
+                      expenseId: props.route.params.expenseId,
+                      wallets: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="calculationList"
+              children={withAccess(
+                'calculation.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'calculationList'
+                  >
+                ) => (
+                  <CalculationList
+                    calculationListParams={{
+                      calculations: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="calculationCreate"
+              children={withAccess(
+                'calculation.create',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'calculationCreate'
+                  >
+                ) => (
+                  <CalculationCreate
+                    calculationCreateParams={{ wallets: [] }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="calculationUpdate"
+              children={withAccess(
+                'calculation.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'calculationUpdate'
+                  >
+                ) => (
+                  <CalculationUpdate
+                    calculationUpdateParams={{
+                      calculation: null,
+                      calculationId: props.route.params.calculationId,
+                      wallets: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="rentalList"
+              children={withAccess(
+                'rental.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'rentalList'
+                  >
+                ) => (
+                  <RentalList
+                    rentalListParams={{ rentals: [], totalItem: 0 }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="rentalCheckin"
+              children={withAccess(
+                'rental.checkin',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'rentalCheckin'
+                  >
+                ) => (
+                  <RentalCheckin
+                    transactionItemSelectParams={{ products: [], totalItem: 0 }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="rentalCheckout"
+              children={withAccess(
+                'rental.checkout',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'rentalCheckout'
+                  >
+                ) => (
+                  <RentalCheckout
+                    rentalListParams={{ rentals: [], totalItem: 0 }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="stockCheckList"
+              children={withAccess(
+                'stock_check.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'stockCheckList'
+                  >
+                ) => (
+                  <StockCheckList
+                    stockCheckListParams={{
+                      stockChecks: [],
+                      totalItem: 0,
+                      itemPerPage: 10,
+                      orderBy: 'desc',
+                      page: 1,
+                      sortBy: 'created_at',
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="stockCheckCreate"
+              children={withAccess(
+                'stock_check.create',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'stockCheckCreate'
+                  >
+                ) => (
+                  <StockCheckCreate stockCheckCreateParams={{ items: [] }} />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="stockCheckUpdate"
+              children={withAccess(
+                'stock_check.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'stockCheckUpdate'
+                  >
+                ) => (
+                  <StockCheckUpdate
+                    stockCheckUpdateParams={{
+                      stockCheckId: props.route.params.stockCheckId,
+                      stockCheck: null,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="stockCheckPurchaseList"
+              children={withAccess(
+                'stock_check.view',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'stockCheckPurchaseList'
+                  >
+                ) => (
+                  <StockCheckPurchaseList
+                    purchaseListGetParams={{
+                      stockCheckId: props.route.params.stockCheckId,
+                      purchaseList: null,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="tableList"
+              children={withAccess(
+                'table.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'tableList'
+                  >
+                ) => (
+                  <TableList
+                    tableListParams={{
+                      tables: [],
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="tableCreate"
+              children={withAccess('table.create', () => (
+                <TableCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="tableUpdate"
+              children={withAccess(
+                'table.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'tableUpdate'
+                  >
+                ) => (
+                  <TableUpdate
+                    tableUpdateParams={{
+                      table: null,
+                      tableId: props.route.params.tableId,
+                    }}
+                  />
+                )
+              )}
+            />
+          </Stack.Navigator>
+        </UserInfoProvider>
       </RootProvider>
     </NavigationContainer>
   );

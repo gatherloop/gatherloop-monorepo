@@ -27,3 +27,5 @@ export * from './Payment';
 export * from './KdsDevice';
 export * from './Tag';
 export * from './Profile';
+export * from './Permission';
+export * from './UserInfo';

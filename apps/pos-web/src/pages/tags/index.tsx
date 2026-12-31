@@ -5,20 +5,9 @@ import {
 } from '@gatherloop-pos/ui/pos';
 import { GetServerSideProps } from 'next';
 import { QueryClient } from '@tanstack/react-query';
+import { withPageAccess } from '../../utils/withPageAccess';
 
-export const getServerSideProps: GetServerSideProps<TagListProps> = async (
-  ctx
-) => {
-  const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
-  if (!isLoggedIn) {
-    return {
-      redirect: {
-        destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`,
-        permanent: false,
-      },
-    };
-  }
-
+export const getServerSideProps: GetServerSideProps<TagListProps> = withPageAccess('tag.view', async (ctx) => {
   const client = new QueryClient();
   const tagRepository = new ApiTagRepository(client);
   const tags = await tagRepository.fetchTagList({
@@ -28,6 +17,6 @@ export const getServerSideProps: GetServerSideProps<TagListProps> = async (
   return {
     props: { tagListParams: { tags } },
   };
-};
+});
 
 export default TagList;

@@ -3,6 +3,8 @@ import { ApiAuthRepository } from '../../../../libs/ui/src/data/api/auth.native'
 import {
   getRefreshTokenHeader,
   getStoredAuthToken,
+  getStoredUserInfo,
+  subscribeToStoredUserInfo,
   registerAuthTokenInterceptor,
   // eslint-disable-next-line @nx/enforce-module-boundaries
 } from '../../../../libs/ui/src/data/api/authToken.native';
@@ -69,6 +71,14 @@ describe('ApiAuthRepository (native)', () => {
   });
 });
 
+const createUserInfo = (permissions: string[]) => ({
+  id: 1,
+  username: 'kasir',
+  name: 'Kasir',
+  role: { id: 2, name: 'Cashier', isSuperAdmin: false },
+  permissions,
+});
+
 describe('registerAuthTokenInterceptor', () => {
   const failWith401 = () => {
     const [, onRejected] = jest
@@ -84,7 +94,11 @@ describe('registerAuthTokenInterceptor', () => {
   };
 
   const login = () => {
-    mockAuthLogin.mockResolvedValue({ data: 'old', refreshToken: 'refresh' });
+    mockAuthLogin.mockResolvedValue({
+      data: 'old',
+      refreshToken: 'refresh',
+      userInfo: createUserInfo(['product.view']),
+    });
     return new ApiAuthRepository().login({ username: 'a', password: 'b' });
   };
 
@@ -93,7 +107,10 @@ describe('registerAuthTokenInterceptor', () => {
     expect(mockAuthLogin).toHaveBeenCalledWith(
       expect.objectContaining({ includeRefreshToken: true })
     );
-    mockAuthRefresh.mockResolvedValue({ data: 'new' });
+    const userInfo = createUserInfo(['product.view', 'wallet.view']);
+    mockAuthRefresh.mockResolvedValue({ data: 'new', userInfo });
+    const onUserInfoChange = jest.fn();
+    const unsubscribe = subscribeToStoredUserInfo(onUserInfoChange);
     const onSessionExpired = jest.fn();
     registerAuthTokenInterceptor(onSessionExpired);
 
@@ -103,6 +120,9 @@ describe('registerAuthTokenInterceptor', () => {
       'X-Refresh-Token': 'refresh',
     });
     await expect(getStoredAuthToken()).resolves.toBe('new');
+    await expect(getStoredUserInfo()).resolves.toEqual(userInfo);
+    expect(onUserInfoChange).toHaveBeenCalledWith(userInfo);
+    unsubscribe();
     expect(axiosInstance.request).toHaveBeenCalledTimes(1);
     expect(onSessionExpired).not.toHaveBeenCalled();
   });
@@ -117,6 +137,7 @@ describe('registerAuthTokenInterceptor', () => {
 
     await expect(getStoredAuthToken()).resolves.toBeNull();
     await expect(getRefreshTokenHeader()).resolves.toEqual({});
+    await expect(getStoredUserInfo()).resolves.toBeNull();
     expect(onSessionExpired).toHaveBeenCalledTimes(1);
   });
 

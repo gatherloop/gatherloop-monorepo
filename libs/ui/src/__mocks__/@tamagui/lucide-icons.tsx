@@ -57,3 +57,4 @@ export const ClipboardList = NullIcon;
 export const Coffee = NullIcon;
 export const Utensils = NullIcon;
 export const History = NullIcon;
+export const Lock = NullIcon;

@@ -59,3 +59,4 @@ export * from './TagAssignmentHandler';
 export * from './RecipeListHandler';
 export * from './RecipeDetailHandler';
 export * from './ProfileUpdateHandler';
+export * from './NoAccessHandler';

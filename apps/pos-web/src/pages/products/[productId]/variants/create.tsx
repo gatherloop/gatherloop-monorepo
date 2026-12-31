@@ -11,16 +11,12 @@ import {
 } from '@gatherloop-pos/ui/pos';
 import { GetServerSideProps } from 'next';
 import { QueryClient } from '@tanstack/react-query';
+import { withPageAccess } from '../../../../utils/withPageAccess';
 
 export const getServerSideProps: GetServerSideProps<
   VariantCreateProps,
   { productId: string }
-> = async (ctx) => {
-  const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
-  if (!isLoggedIn) {
-    return { redirect: { destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`, permanent: false } };
-  }
-
+> = withPageAccess('product.update', async (ctx) => {
   const productId = parseInt(ctx.params?.productId ?? '');
 
   const url = getUrlFromCtx(ctx);
@@ -64,6 +60,6 @@ export const getServerSideProps: GetServerSideProps<
       },
     }),
   };
-};
+});
 
 export default VariantCreate;

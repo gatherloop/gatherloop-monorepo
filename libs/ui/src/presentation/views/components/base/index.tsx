@@ -20,3 +20,5 @@ export * from './SkeletonView';
 export * from './useIsCompactLayout';
 export * from './FloatingCartButton';
 export * from './PinnedActionBar';
+export * from './UserInfo';
+export * from './NoAccessView';

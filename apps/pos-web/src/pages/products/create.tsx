@@ -5,15 +5,11 @@ import {
 } from '@gatherloop-pos/ui/pos';
 import { GetServerSideProps } from 'next';
 import { QueryClient } from '@tanstack/react-query';
+import { withPageAccess } from '../../utils/withPageAccess';
 
 export const getServerSideProps: GetServerSideProps<
   ProductCreateProps
-> = async (ctx) => {
-  const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
-  if (!isLoggedIn) {
-    return { redirect: { destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`, permanent: false } };
-  }
-
+> = withPageAccess('product.create', async (ctx) => {
   const client = new QueryClient();
   const categoryRepository = new ApiCategoryRepository(client);
   const categories = await categoryRepository.fetchCategoryList({
@@ -23,6 +19,6 @@ export const getServerSideProps: GetServerSideProps<
   return {
     props: { productCreateParams: { categories } },
   };
-};
+});
 
 export default ProductCreate;
