@@ -72,7 +72,8 @@ Three files per feature in `presentation/restapi/`:
   `return`; on success, `WriteResponse(w, apiContract.<Feature><Action>Response{Data: ...})`. A
   request-decode failure (not a usecase error) writes `apiContract.BAD_REQUEST` directly, not
   through `ToErrorCode`.
-- **`<feature>_route.go`** — `gorilla/mux`, every route wrapped in `CheckAuth`; `POST`/`PUT`
+- **`<feature>_route.go`** — `gorilla/mux`, every route wrapped in
+  `authMiddleware.RequirePermission(handler, permissions...)`; `POST`/`PUT`
   routes list `http.MethodOptions` alongside their verb for CORS preflight
   (`.Methods(http.MethodPost, http.MethodOptions)`).
 - **`<feature>_transformer.go`** — `Get<Feature>Id` (path param via `mux.Vars`), 
@@ -88,11 +89,20 @@ step compiles; the route is just never reachable.
 
 ## 6. Public vs authenticated
 
-Every `<feature>_route.go` wraps its handlers in `CheckAuth`. A customer-facing route that must
+Every `<feature>_route.go` wraps its handlers in `authMiddleware.RequirePermission(...)`; holding any
+one of the listed permissions is enough, so a lookup another page needs also lists that page's
+permissions. A new permission (`<module>.<action>`) goes in four places, and the tests or
+the typechecker fail when they disagree: `PermissionModules` (`domain/role_entity.go`), the `Permission` enum in `api.yaml`,
+`permissionModules` (`libs/ui/src/domain/entities/Permission.ts`), and, for a new module, its label
+in `libs/ui/src/presentation/views/components/roles/permissionLabels.ts`. Existing custom roles do not
+get a new permission until a super admin grants it. `CheckAuth` alone is only for routes every
+logged-in user needs, such as `/profile`; `RequireSuperAdmin` is only for role and user management.
+
+A customer-facing route that must
 skip auth (contract tag `public`, e.g. `publicCategoryList`) does **not** get its own
-`CheckAuth`-free route file next to the authenticated ones — it goes in the existing
+unauthenticated route file next to the authenticated ones — it goes in the existing
 `presentation/restapi/public_route.go` / `public_handler.go` / `public_transformer.go`, under
-`/public/*`, alongside `GetCategoryList`, `GetProductList`, etc. Do not strip `CheckAuth` from an
+`/public/*`, alongside `GetCategoryList`, `GetProductList`, etc. Do not strip `RequirePermission` from an
 existing authenticated route to make it public.
 
 ## Gotchas

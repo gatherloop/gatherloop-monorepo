@@ -79,6 +79,10 @@ Specs that depend on infrastructure staging does not expose skip themselves unle
 - `transactions.fulfillment.spec.ts` needs `DOKU_STUB_URL` (marks the order paid through
   `apps/api/cmd/dokustub`).
 
+The staff account must stay **Super Admin**: specs seed data in every module, and `roles.spec.ts`
+manages roles and users. That spec logs its restricted user in through a second browser context,
+and each run leaves one deactivated `e2e-role-<timestamp>` user, since users are never hard-deleted.
+
 Project routing:
 
 - A spec that must run **unauthenticated** goes in `auth.spec.ts` — that filename routes it to

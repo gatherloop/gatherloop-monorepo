@@ -135,11 +135,17 @@ export function BudgetCreate() {
 ```
 
 `app/order/**` bans importing `react` outright; POS roots follow the same shape by convention.
-A page (`apps/pos-web/src/pages/...`) is `getServerSideProps` (auth-cookie check, plus a
+A page (`apps/pos-web/src/pages/...`) is `getServerSideProps` (wrapped in
+`withPageAccess('<module>.<action>', …)` from `apps/pos-web/src/utils/withPageAccess.ts`, plus a
 repository prefetch when the composition root takes seeded `params`) and `export default
 <CompositionRoot>` — no JSX of its own. Import the repository/entity from `@gatherloop-pos/ui`
 and the composition root from `@gatherloop-pos/ui/pos` or `/order`, never from a relative
 `libs/ui/src/**` path.
+
+Access is named in three more places: `withAccess('<module>.<action>', …)` around the screen in
+`apps/pos-mobile/src/app/App.tsx`, the item's `permission` in
+`presentation/views/components/base/Sidebar/Sidebar.items.ts`, and `usePermission()` in the handler,
+which passes an action to its screen only when `can('<module>.<action>')` is true.
 
 ## Tests
 

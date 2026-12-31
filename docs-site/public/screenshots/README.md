@@ -65,6 +65,8 @@ Use Playwright against the running app (`playwright` is already a workspace depe
 | `wallets.png` | `/finance/wallets-transfers` |
 | `calculations.png` | `/finance/calculations` |
 | `tickets.png` | `/operations/tickets` |
+| `roles.png` | `/operations/roles-and-users` (POS `/roles/{id}`; a "Cashier" role with Transactions View/Create/Pay and Rentals View/Check in/Check out) |
+| `users.png` | `/operations/roles-and-users` (POS `/users`; one super admin and one user per custom role) |
 
 ## 4. Sanity-check before committing
 

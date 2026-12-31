@@ -32,7 +32,7 @@ features:
     link: /finance/dashboard-statistics
   - icon: ✅
     title: Operations
-    details: Ticket tracking for day-to-day issues.
+    details: Rental tickets, plus roles and users that decide who can see and do what.
     link: /operations/tickets
   - icon: 🏗️
     title: Under the Hood
