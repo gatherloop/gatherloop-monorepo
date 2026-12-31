@@ -58,3 +58,5 @@ export const Coffee = NullIcon;
 export const Utensils = NullIcon;
 export const History = NullIcon;
 export const Lock = NullIcon;
+export const Settings = NullIcon;
+export const ShieldCheck = NullIcon;

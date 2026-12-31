@@ -48,3 +48,5 @@ export * from './tag';
 export * from './tag.transformer';
 export * from './profile';
 export * from './profile.transformer';
+export * from './role';
+export * from './role.transformer';

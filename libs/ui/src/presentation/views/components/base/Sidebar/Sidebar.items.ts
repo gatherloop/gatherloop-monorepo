@@ -3,20 +3,21 @@ import {
   Box,
   DollarSign,
   LayoutDashboard,
+  Settings,
   ShoppingCart,
 } from '@tamagui/lucide-icons';
 import { NamedExoticComponent } from 'react';
-import { canAccess, Permission, UserInfo } from '../../../../../domain';
+import { AccessRequirement, canAccess, UserInfo } from '../../../../../domain';
 
 type MenuItem = {
   title: string;
   icon: NamedExoticComponent<{ size: string }>;
   path?: string;
-  permission?: Permission;
+  permission?: AccessRequirement;
   subItems?: {
     title: string;
     path: string;
-    permission: Permission;
+    permission: AccessRequirement;
   }[];
 };
 
@@ -82,6 +83,11 @@ const items: MenuItem[] = [
       },
       { title: 'Budgets', path: '/budgets', permission: 'budget.view' },
     ],
+  },
+  {
+    title: 'Settings',
+    icon: Settings,
+    subItems: [{ title: 'Roles', path: '/roles', permission: 'super_admin' }],
   },
 ];
 

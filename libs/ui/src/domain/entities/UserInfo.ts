@@ -27,10 +27,12 @@ export const parseUserInfo = (json: string): UserInfo | null => {
   }
 };
 
+export type AccessRequirement = Permission | 'super_admin';
+
 export const canAccess = (
   userInfo: UserInfo | null,
-  permission: Permission
+  requirement: AccessRequirement
 ): boolean =>
   userInfo === null ||
   userInfo.role.isSuperAdmin ||
-  userInfo.permissions.includes(permission);
+  (requirement !== 'super_admin' && userInfo.permissions.includes(requirement));

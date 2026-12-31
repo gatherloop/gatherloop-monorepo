@@ -14,6 +14,7 @@ import type {
   WalletTransfer,
   Calculation,
   Rental,
+  Role,
   Supplier,
   OptionValue,
   Table,
@@ -615,5 +616,27 @@ export const mockTags: Tag[] = [
     sortOrder: 3,
     variantCount: 1,
     createdAt: '2024-03-22T00:00:00.000Z',
+  },
+];
+
+export const mockRoles: Role[] = [
+  {
+    id: 1,
+    name: 'Super Admin',
+    isSuperAdmin: true,
+    permissions: [],
+    createdAt: '2024-01-15T08:00:00.000Z',
+  },
+  {
+    id: 2,
+    name: 'Cashier',
+    isSuperAdmin: false,
+    permissions: [
+      'transaction.view',
+      'transaction.create',
+      'transaction.pay',
+      'rental.view',
+    ],
+    createdAt: '2024-01-16T08:00:00.000Z',
   },
 ];

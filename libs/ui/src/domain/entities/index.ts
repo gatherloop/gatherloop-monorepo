@@ -29,3 +29,5 @@ export * from './Tag';
 export * from './Profile';
 export * from './Permission';
 export * from './UserInfo';
+export * from './RequestRejectedError';
+export * from './Role';

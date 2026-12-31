@@ -1,7 +1,7 @@
 import {
+  AccessRequirement,
   canAccess,
   parseUserInfo,
-  Permission,
   UserInfo,
 } from '@gatherloop-pos/ui';
 import { getLandingPath } from '@gatherloop-pos/ui/pos';
@@ -22,7 +22,7 @@ const isForbidden = (error: unknown): boolean =>
 
 export const withPageAccess =
   <Props extends { [key: string]: unknown }, Params extends ParsedUrlQuery>(
-    permission: Permission | null,
+    permission: AccessRequirement | null,
     getProps: GetServerSideProps<Props, Params>
   ): GetServerSideProps<Props, Params> =>
   async (ctx) => {

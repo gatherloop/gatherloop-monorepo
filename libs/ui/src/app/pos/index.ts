@@ -59,3 +59,6 @@ export * from './RecipeDetail';
 export * from './ProfileUpdate';
 export * from './NoAccess';
 export * from './PageAccess';
+export * from './RoleList';
+export * from './RoleCreate';
+export * from './RoleUpdate';

@@ -60,3 +60,6 @@ export * from './RecipeListHandler';
 export * from './RecipeDetailHandler';
 export * from './ProfileUpdateHandler';
 export * from './NoAccessHandler';
+export * from './RoleListHandler';
+export * from './RoleCreateHandler';
+export * from './RoleUpdateHandler';

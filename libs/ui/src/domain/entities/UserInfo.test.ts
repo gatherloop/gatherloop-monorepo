@@ -31,6 +31,7 @@ describe('canAccess', () => {
   it('allows only granted permissions', () => {
     expect(canAccess(userInfo, 'transaction.view')).toBe(true);
     expect(canAccess(userInfo, 'transaction.create')).toBe(false);
+    expect(canAccess(userInfo, 'super_admin')).toBe(false);
   });
 
   it('allows a super admin everything', () => {
@@ -42,6 +43,7 @@ describe('canAccess', () => {
       })
     );
     expect(canAccess(superAdmin, 'wallet.delete')).toBe(true);
+    expect(canAccess(superAdmin, 'super_admin')).toBe(true);
   });
 
   it('hides nothing when the user is not known', () => {

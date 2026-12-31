@@ -130,6 +130,10 @@ permissions:
   a row does not open its edit page; a transaction opens its details instead.
 - **D23: A sale can be created without `transaction.pay`.** The payment step is skipped and the
   transaction stays unpaid for someone who can take payment.
+- **D24: Super admin pages use the requirement `super_admin`, which is not a permission.** The page
+  and sidebar checks accept it, but it is missing from the catalogue, so no role can be granted it.
+- **D25: Any action in the role form turns on `view`, and removing `view` clears the module.** The
+  form shows what the API will save, instead of the API adding `view` afterwards.
 
 ## Phased plan
 

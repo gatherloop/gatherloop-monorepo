@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Sidebar } from './Sidebar';
 import { getAccessibleItems, getLandingPath } from './Sidebar.items';
 import { UserInfoProvider } from '../UserInfo';
-import { Permission, UserInfo } from '../../../../../domain';
+import { allPermissions, Permission, UserInfo } from '../../../../../domain';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -49,8 +49,18 @@ describe('menu items', () => {
   });
 
   it('shows everything to a super admin and when the user is unknown', () => {
-    expect(getAccessibleItems(createUserInfo([], true))).toHaveLength(5);
-    expect(getAccessibleItems(null)).toHaveLength(5);
+    expect(getAccessibleItems(createUserInfo([], true))).toHaveLength(6);
+    expect(getAccessibleItems(null)).toHaveLength(6);
+  });
+
+  it('shows Settings only to a super admin', () => {
+    const getTitles = (userInfo: UserInfo) =>
+      getAccessibleItems(userInfo).map(({ title }) => title);
+
+    expect(getTitles(createUserInfo([], true))).toContain('Settings');
+    expect(getTitles(createUserInfo([...allPermissions]))).not.toContain(
+      'Settings'
+    );
   });
 
   it('lands on the first accessible page', () => {

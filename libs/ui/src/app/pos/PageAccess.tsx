@@ -1,11 +1,11 @@
 import { ReactNode } from 'react';
-import { canAccess, Permission } from '../../domain';
+import { AccessRequirement, canAccess } from '../../domain';
 import { useUserInfo } from '../../presentation';
 import { getLandingPath } from '../../presentation/views/components/base/Sidebar/Sidebar.items';
 import { NoAccess } from './NoAccess';
 
 export type PageAccessProps = {
-  permission: Permission;
+  permission: AccessRequirement;
   isHome?: boolean;
   children: ReactNode;
 };

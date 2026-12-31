@@ -1,11 +1,11 @@
 import {
+  AccessRequirement,
   DEFAULT_TRANSACTION_STATISTIC_PRESET,
   DEFAULT_EXPENSE_STATISTIC_PRESET,
   DEFAULT_EXPENSE_STATISTIC_VIEW,
   getDateRangeForPreset,
   getStoredAuthToken,
   getStoredUserInfo,
-  Permission,
   registerAuthTokenInterceptor,
   subscribeToStoredUserInfo,
   UserInfo,
@@ -32,6 +32,9 @@ import {
   BudgetList,
   BudgetCreate,
   BudgetUpdate,
+  RoleList,
+  RoleCreate,
+  RoleUpdate,
   WalletTransferList,
   WalletTransferCreate,
   TransactionList,
@@ -114,6 +117,9 @@ export type RootStackParamList = {
   budgetList: undefined;
   budgetCreate: undefined;
   budgetUpdate: { budgetId: number };
+  roleList: undefined;
+  roleCreate: undefined;
+  roleUpdate: { roleId: number };
   transactionList: undefined;
   transactionCreate: undefined;
   transactionUpdate: { transactionId: number };
@@ -149,7 +155,7 @@ const resetToLogin = () => {
 
 const withAccess =
   <Props,>(
-    permission: Permission,
+    permission: AccessRequirement,
     renderPage: (props: Props) => ReactNode,
     { isHome }: { isHome?: boolean } = {}
   ) =>
@@ -308,6 +314,14 @@ export const App = () => {
               path: 'budgets/:budgetId',
               parse: {
                 budgetId: (budgetId) => parseInt(budgetId),
+              },
+            },
+            roleList: 'roles',
+            roleCreate: 'roles/create',
+            roleUpdate: {
+              path: 'roles/:roleId',
+              parse: {
+                roleId: (roleId) => parseInt(roleId),
               },
             },
             transactionList: 'transactions',
@@ -895,6 +909,45 @@ export const App = () => {
                     budgetUpdateParams={{
                       budget: null,
                       budgetId: props.route.params?.budgetId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="roleList"
+              children={withAccess(
+                'super_admin',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'roleList'
+                  >
+                ) => (
+                  <RoleList roleListParams={{ roles: [] }} />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="roleCreate"
+              children={withAccess('super_admin', () => (
+                <RoleCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="roleUpdate"
+              children={withAccess(
+                'super_admin',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'roleUpdate'
+                  >
+                ) => (
+                  <RoleUpdate
+                    roleUpdateParams={{
+                      role: null,
+                      roleId: props.route.params?.roleId,
                     }}
                   />
                 )
