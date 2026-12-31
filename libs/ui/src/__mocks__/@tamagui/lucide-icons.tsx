@@ -60,3 +60,5 @@ export const History = NullIcon;
 export const Lock = NullIcon;
 export const Settings = NullIcon;
 export const ShieldCheck = NullIcon;
+export const KeyRound = NullIcon;
+export const UserX = NullIcon;

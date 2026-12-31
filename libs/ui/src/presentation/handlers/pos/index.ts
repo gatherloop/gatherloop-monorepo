@@ -63,3 +63,6 @@ export * from './NoAccessHandler';
 export * from './RoleListHandler';
 export * from './RoleCreateHandler';
 export * from './RoleUpdateHandler';
+export * from './UserListHandler';
+export * from './UserCreateHandler';
+export * from './UserUpdateHandler';

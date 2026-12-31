@@ -23,3 +23,4 @@ export * from './purchaseLists';
 export * from './availability';
 export * from './profile';
 export * from './roles';
+export * from './users';

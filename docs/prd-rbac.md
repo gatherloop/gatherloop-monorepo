@@ -134,6 +134,10 @@ permissions:
   and sidebar checks accept it, but it is missing from the catalogue, so no role can be granted it.
 - **D25: Any action in the role form turns on `view`, and removing `view` clears the module.** The
   form shows what the API will save, instead of the API adding `view` afterwards.
+- **D26: Resetting a password is a separate form on the user's page.** Saving a name or role never
+  touches the password.
+- **D27: The Users page offers no "Deactivate" on your own account.** There is no way to reactivate a
+  user yet, so a slip would lock you out. The API still allows it unless you are the last super admin.
 
 ## Phased plan
 

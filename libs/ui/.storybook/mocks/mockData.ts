@@ -15,6 +15,7 @@ import type {
   Calculation,
   Rental,
   Role,
+  User,
   Supplier,
   OptionValue,
   Table,
@@ -637,6 +638,23 @@ export const mockRoles: Role[] = [
       'transaction.pay',
       'rental.view',
     ],
+    createdAt: '2024-01-16T08:00:00.000Z',
+  },
+];
+
+export const mockUsers: User[] = [
+  {
+    id: 1,
+    username: 'admin',
+    name: 'Admin User',
+    role: mockRoles[0],
+    createdAt: '2024-01-15T08:00:00.000Z',
+  },
+  {
+    id: 2,
+    username: 'kasir',
+    name: 'Kasir',
+    role: mockRoles[1],
     createdAt: '2024-01-16T08:00:00.000Z',
   },
 ];

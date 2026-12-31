@@ -87,7 +87,10 @@ const items: MenuItem[] = [
   {
     title: 'Settings',
     icon: Settings,
-    subItems: [{ title: 'Roles', path: '/roles', permission: 'super_admin' }],
+    subItems: [
+      { title: 'Users', path: '/users', permission: 'super_admin' },
+      { title: 'Roles', path: '/roles', permission: 'super_admin' },
+    ],
   },
 ];
 

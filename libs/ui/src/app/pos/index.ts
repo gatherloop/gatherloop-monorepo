@@ -62,3 +62,6 @@ export * from './PageAccess';
 export * from './RoleList';
 export * from './RoleCreate';
 export * from './RoleUpdate';
+export * from './UserList';
+export * from './UserCreate';
+export * from './UserUpdate';

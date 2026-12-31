@@ -35,6 +35,9 @@ import {
   RoleList,
   RoleCreate,
   RoleUpdate,
+  UserList,
+  UserCreate,
+  UserUpdate,
   WalletTransferList,
   WalletTransferCreate,
   TransactionList,
@@ -120,6 +123,9 @@ export type RootStackParamList = {
   roleList: undefined;
   roleCreate: undefined;
   roleUpdate: { roleId: number };
+  userList: undefined;
+  userCreate: undefined;
+  userUpdate: { userId: number };
   transactionList: undefined;
   transactionCreate: undefined;
   transactionUpdate: { transactionId: number };
@@ -322,6 +328,14 @@ export const App = () => {
               path: 'roles/:roleId',
               parse: {
                 roleId: (roleId) => parseInt(roleId),
+              },
+            },
+            userList: 'users',
+            userCreate: 'users/create',
+            userUpdate: {
+              path: 'users/:userId',
+              parse: {
+                userId: (userId) => parseInt(userId),
               },
             },
             transactionList: 'transactions',
@@ -948,6 +962,46 @@ export const App = () => {
                     roleUpdateParams={{
                       role: null,
                       roleId: props.route.params?.roleId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="userList"
+              children={withAccess(
+                'super_admin',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'userList'
+                  >
+                ) => (
+                  <UserList userListParams={{ users: [] }} />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="userCreate"
+              children={withAccess('super_admin', () => (
+                <UserCreate userCreateParams={{ roles: [] }} />
+              ))}
+            />
+            <Stack.Screen
+              name="userUpdate"
+              children={withAccess(
+                'super_admin',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'userUpdate'
+                  >
+                ) => (
+                  <UserUpdate
+                    userUpdateParams={{
+                      user: null,
+                      roles: [],
+                      userId: props.route.params?.userId,
                     }}
                   />
                 )

@@ -40,3 +40,4 @@ export * from './pushToken';
 export * from './tag';
 export * from './profile';
 export * from './role';
+export * from './user';

@@ -31,3 +31,4 @@ export * from './Permission';
 export * from './UserInfo';
 export * from './RequestRejectedError';
 export * from './Role';
+export * from './User';
