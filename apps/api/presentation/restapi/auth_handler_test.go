@@ -134,6 +134,7 @@ func TestAuthHandler_SessionCookiesFitTheBrowserLimit(t *testing.T) {
 	restapi.NewAuthHandler(domain.NewAuthUsecase(mockRepo)).Login(w, httptest.NewRequest(http.MethodPost, "/auth/login", bytes.NewBufferString(`{"username": "a", "password": "secret"}`)))
 
 	assert.Less(t, len(cookiesByName(w)["UserInfo"].String()), 4096)
+	assert.Less(t, len(cookiesByName(w)["Authorization"].String()), 4096)
 }
 
 func TestAuthHandler_Refresh(t *testing.T) {

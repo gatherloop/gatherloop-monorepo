@@ -63,7 +63,10 @@ import {
   StockCheckPurchaseList,
 } from '@gatherloop-pos/ui/pos';
 import { RootProvider } from '@gatherloop-pos/provider';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  createNavigationContainerRef,
+  NavigationContainer,
+} from '@react-navigation/native';
 import {
   createNativeStackNavigator,
   NativeStackScreenProps,
@@ -130,13 +133,21 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
+
+const resetToLogin = () => {
+  if (navigationRef.isReady()) {
+    navigationRef.resetRoot({ index: 0, routes: [{ name: 'authLogin' }] });
+  }
+};
+
 export const App = () => {
   const [initialRouteName, setInitialRouteName] = useState<
     'dashboard' | 'authLogin' | null
   >(null);
 
   useEffect(() => {
-    const unregisterAuthTokenInterceptor = registerAuthTokenInterceptor();
+    const unregisterAuthTokenInterceptor = registerAuthTokenInterceptor(resetToLogin);
     getStoredAuthToken().then((token) => {
       setInitialRouteName(token ? 'dashboard' : 'authLogin');
     });
@@ -149,6 +160,7 @@ export const App = () => {
 
   return (
     <NavigationContainer<RootStackParamList>
+      ref={navigationRef}
       linking={{
         prefixes: ['/'],
         config: {

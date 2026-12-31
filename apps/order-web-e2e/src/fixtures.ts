@@ -12,6 +12,21 @@ const toReadableApiError = (error: unknown): never => {
   throw new Error(`${method} ${url} failed: ${status} ${body}`);
 };
 
+const ACCESS_TOKEN_REUSE_MS = 5 * 60 * 1000;
+
+const createAccessTokenProvider = () => {
+  let accessToken: Promise<string> | undefined;
+  let requestedAt = 0;
+
+  return () => {
+    if (!accessToken || Date.now() - requestedAt > ACCESS_TOKEN_REUSE_MS) {
+      requestedAt = Date.now();
+      accessToken = authLogin(getE2ECredentials()).then(({ data }) => data);
+    }
+    return accessToken;
+  };
+};
+
 export const test = base.extend<object, { apiClient: void }>({
   apiClient: [
     // eslint-disable-next-line no-empty-pattern -- Playwright requires a destructured first argument
@@ -21,10 +36,16 @@ export const test = base.extend<object, { apiClient: void }>({
       ).replace(/\/$/, '')}/api`;
       axiosInstance.interceptors.response.use(undefined, toReadableApiError);
 
-      const { data: token } = await authLogin(getE2ECredentials());
-      axiosInstance.defaults.headers.common[
-        'Authorization'
-      ] = `Bearer ${token}`;
+      const getAccessToken = createAccessTokenProvider();
+      axiosInstance.interceptors.request.use(async (config) => {
+        if (config.url !== '/auth/login') {
+          config.headers.set(
+            'Authorization',
+            `Bearer ${await getAccessToken()}`
+          );
+        }
+        return config;
+      });
 
       await use();
     },

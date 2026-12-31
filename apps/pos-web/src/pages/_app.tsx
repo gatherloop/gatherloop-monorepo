@@ -6,10 +6,23 @@ import { AppProps } from 'next/app';
 import Head from 'next/head';
 import React from 'react';
 import { RootProvider } from '@gatherloop-pos/provider';
+import { registerAuthTokenInterceptor } from '@gatherloop-pos/ui';
 import NextNProgress from 'nextjs-progressbar';
 
 if (process.env.NODE_ENV === 'production') {
   require('../../public/tamagui.css');
+}
+
+const redirectToLogin = () => {
+  const { pathname, search } = window.location;
+  if (pathname === '/auth/login') return;
+  window.location.assign(
+    `/auth/login?redirect_to=${encodeURIComponent(pathname + search)}`
+  );
+};
+
+if (typeof window !== 'undefined') {
+  registerAuthTokenInterceptor(redirectToLogin);
 }
 
 export default function App({ Component, pageProps }: AppProps) {

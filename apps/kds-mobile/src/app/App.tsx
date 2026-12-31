@@ -9,7 +9,10 @@ import {
   KdsDeviceSetup,
 } from '@gatherloop-pos/ui/kds';
 import { RootProvider } from '@gatherloop-pos/provider';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  createNavigationContainerRef,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 export type RootStackParamList = {
@@ -19,6 +22,14 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
+
+const resetToLogin = () => {
+  if (navigationRef.isReady()) {
+    navigationRef.resetRoot({ index: 0, routes: [{ name: 'authLogin' }] });
+  }
+};
+
 const pushTokenRepository = new ExpoPushTokenRepository();
 
 export const App = () => {
@@ -27,7 +38,7 @@ export const App = () => {
   >(null);
 
   useEffect(() => {
-    const unregisterAuthTokenInterceptor = registerAuthTokenInterceptor();
+    const unregisterAuthTokenInterceptor = registerAuthTokenInterceptor(resetToLogin);
     getStoredAuthToken().then((token) => {
       setInitialRouteName(token ? 'deviceSetup' : 'authLogin');
     });
@@ -40,6 +51,7 @@ export const App = () => {
 
   return (
     <NavigationContainer<RootStackParamList>
+      ref={navigationRef}
       linking={{
         prefixes: ['/'],
         config: {

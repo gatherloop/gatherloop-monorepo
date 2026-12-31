@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"regexp"
 	"testing"
+	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/gorilla/mux"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -43,19 +43,23 @@ var routesWithoutPermission = map[string]bool{
 
 var pathVariable = regexp.MustCompile(`\{[^}]+\}`)
 
-func newRouterAs(t *testing.T, user domain.User, err *domain.Error) *mux.Router {
+func newRouter(t *testing.T) *mux.Router {
 	t.Setenv("JWT_SECRET", "test-secret")
 	repo := mock.NewMockAuthRepoPort(gomock.NewController(t))
-	repo.EXPECT().GetUserById(gomock.Any(), int64(7)).Return(user, err).AnyTimes()
 
 	router := mux.NewRouter()
 	restapi.AddRoutes(router, restapi.Handlers{}, restapi.NewAuthMiddleware(domain.NewAuthUsecase(repo)))
 	return router
 }
 
-func requestAs(t *testing.T, router *mux.Router, method string, path string) (status int, reachedHandler bool) {
-	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"id": 7}).SignedString([]byte("test-secret"))
-	require.NoError(t, err)
+func signAccessToken(t *testing.T, role domain.Role, expiresAt time.Time) string {
+	token, err := domain.AccessToken{UserId: 7, Role: role, ExpiresAt: expiresAt}.Sign()
+	require.Nil(t, err)
+	return token
+}
+
+func requestAs(t *testing.T, router *mux.Router, role domain.Role, method string, path string) (status int, reachedHandler bool) {
+	token := signAccessToken(t, role, time.Now().Add(time.Minute))
 	req := httptest.NewRequest(method, path, nil)
 	req.Header.Set("Authorization", "Bearer "+token)
 	w := httptest.NewRecorder()
@@ -70,7 +74,7 @@ func requestAs(t *testing.T, router *mux.Router, method string, path string) (st
 }
 
 func TestAddRoutes_EveryRouteOutsideTheListRequiresAPermission(t *testing.T) {
-	router := newRouterAs(t, domain.User{Id: 7}, nil)
+	router := newRouter(t)
 	seen := map[string]bool{}
 	guarded := 0
 
@@ -89,7 +93,7 @@ func TestAddRoutes_EveryRouteOutsideTheListRequiresAPermission(t *testing.T) {
 
 			guarded++
 			path := pathVariable.ReplaceAllString(template, "1")
-			status, _ := requestAs(t, router, method, path)
+			status, _ := requestAs(t, router, domain.Role{}, method, path)
 			assert.Equal(t, http.StatusForbidden, status, name)
 
 			anonymous := httptest.NewRecorder()
@@ -143,9 +147,9 @@ func TestAddRoutes_PermissionDecidesWhichRoutesAreReachable(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(string(tt.permission)+" "+tt.method+" "+tt.path, func(t *testing.T) {
 			role := domain.Role{Permissions: []domain.Permission{tt.permission}}
-			router := newRouterAs(t, domain.User{Id: 7, Role: role}, nil)
+			router := newRouter(t)
 
-			_, reachedHandler := requestAs(t, router, tt.method, tt.path)
+			_, reachedHandler := requestAs(t, router, role, tt.method, tt.path)
 
 			assert.Equal(t, tt.reachable, reachedHandler)
 		})

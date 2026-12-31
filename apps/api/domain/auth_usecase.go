@@ -5,7 +5,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -95,34 +94,22 @@ func (usecase AuthUsecase) Logout(ctx context.Context, token string) *Error {
 }
 
 func createAccessToken(user User) (string, *Error) {
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"id":       user.Id,
-		"username": user.Username,
-	})
-
-	tokenString, err := token.SignedString([]byte(utils.GetEnv().JwtSecret))
-	if err != nil {
-		return "", &Error{Type: InternalServerError, Message: err.Error()}
-	}
-
-	return tokenString, nil
+	lifetime := time.Duration(utils.GetEnv().AccessTokenLifetimeSeconds) * time.Second
+	return AccessToken{
+		UserId:    user.Id,
+		Username:  user.Username,
+		Role:      user.Role,
+		ExpiresAt: time.Now().Add(lifetime),
+	}.Sign()
 }
 
 func (usecase AuthUsecase) GetProfile(ctx context.Context, userId int64) (User, *Error) {
 	return usecase.authRepoPort.GetUserById(ctx, userId)
 }
 
-func (usecase AuthUsecase) Authorize(ctx context.Context, userId int64, anyOf []Permission) *Error {
-	user, err := usecase.authRepoPort.GetUserById(ctx, userId)
-	if err != nil {
-		if err.Type == NotFound {
-			return &Error{Type: Unauthorized, Message: "user is not active"}
-		}
-		return err
-	}
-
+func (usecase AuthUsecase) Authorize(role Role, anyOf []Permission) *Error {
 	for _, permission := range anyOf {
-		if user.Role.Can(permission) {
+		if role.Can(permission) {
 			return nil
 		}
 	}

@@ -2,16 +2,12 @@ package restapi
 
 import (
 	"apps/api/domain"
-	"apps/api/utils"
 	"apps/api/utils/logger"
 	"context"
-	"fmt"
 	apiContract "libs/api-contract"
 	"log/slog"
 	"net/http"
 	"strings"
-
-	"github.com/golang-jwt/jwt/v5"
 )
 
 func CheckAuth(next http.HandlerFunc) http.HandlerFunc {
@@ -32,29 +28,18 @@ func CheckAuth(next http.HandlerFunc) http.HandlerFunc {
 			tokenString = tokenSplit[1]
 		}
 
-		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-				return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
-			}
-			return []byte(utils.GetEnv().JwtSecret), nil
-		})
-
-		if err != nil {
+		accessToken, tokenErr := domain.ParseAccessToken(tokenString)
+		if tokenErr != nil {
 			log := logger.FromCtx(r.Context(), slog.Default())
 			log.WarnContext(r.Context(), "authentication failed",
-				slog.String("error", err.Error()),
+				slog.String("error", tokenErr.Message),
 			)
 			WriteError(r.Context(), w, apiContract.Error{Code: apiContract.UNAUTHORIZED, Message: "Credential Error"})
 			return
 		}
 
-		if claims, ok := token.Claims.(jwt.MapClaims); ok {
-			if id, ok := claims["id"].(float64); ok {
-				r = r.WithContext(WithUserId(r.Context(), int64(id)))
-			}
-		}
-
-		next.ServeHTTP(w, r)
+		ctx := WithUserId(r.Context(), accessToken.UserId)
+		next.ServeHTTP(w, r.WithContext(withRole(ctx, accessToken.Role)))
 	})
 }
 
@@ -69,6 +54,17 @@ func GetUserIdFromContext(ctx context.Context) (int64, bool) {
 	return userId, ok
 }
 
+type roleContextKey struct{}
+
+func withRole(ctx context.Context, role domain.Role) context.Context {
+	return context.WithValue(ctx, roleContextKey{}, role)
+}
+
+func getRoleFromContext(ctx context.Context) domain.Role {
+	role, _ := ctx.Value(roleContextKey{}).(domain.Role)
+	return role
+}
+
 type AuthMiddleware struct {
 	usecase domain.AuthUsecase
 }
@@ -81,13 +77,7 @@ func (middleware AuthMiddleware) RequirePermission(next http.HandlerFunc, anyOf 
 	return CheckAuth(func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 
-		userId, ok := GetUserIdFromContext(ctx)
-		if !ok {
-			WriteError(ctx, w, apiContract.Error{Code: apiContract.UNAUTHORIZED, Message: "Credential Error"})
-			return
-		}
-
-		if err := middleware.usecase.Authorize(ctx, userId, anyOf); err != nil {
+		if err := middleware.usecase.Authorize(getRoleFromContext(ctx), anyOf); err != nil {
 			WriteError(ctx, w, apiContract.Error{Code: ToErrorCode(err.Type), Message: err.Message})
 			return
 		}

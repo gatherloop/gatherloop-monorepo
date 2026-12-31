@@ -142,9 +142,13 @@ own.
 
 ## Rollout Notes
 
-- Run migrations `000053` and `000054` before deploying the API. Deployments do not run migrations, and the new
-  API fails without the new tables. The previous API works with them.
-- Deploy the API before the POS apps.
+- Run migrations `000053` and `000054` before deploying the API. Deployments do not run migrations,
+  and the new API fails without the new tables. The previous API works with them.
+- Release phases 1 to 3 of the API first. Then release `pos-web` and the mobile builds, which need
+  `/auth/refresh`, and only then the phase 4 API, which starts expiring access tokens.
+- Phase 4 asks for a new login once from anyone whose session has no refresh token. Older mobile and
+  KDS builds need a new login every 10 minutes until they are updated.
+- `ACCESS_TOKEN_LIFETIME_SECONDS` defaults to 600; a lower value makes expiry easy to test.
 - Keep the end-to-end test account on Super Admin. KDS tablet accounts need `kds_device` access.
 
 ## Out of Scope

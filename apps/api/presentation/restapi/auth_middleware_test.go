@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
@@ -14,8 +15,7 @@ import (
 
 func TestCheckAuth_PutsUserIdInContext(t *testing.T) {
 	t.Setenv("JWT_SECRET", "test-secret")
-	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"id": 7, "username": "admin"}).SignedString([]byte("test-secret"))
-	require.NoError(t, err)
+	token := signAccessToken(t, domain.Role{}, time.Now().Add(time.Minute))
 
 	var userId int64
 	var found bool
@@ -31,35 +31,43 @@ func TestCheckAuth_PutsUserIdInContext(t *testing.T) {
 	assert.Equal(t, int64(7), userId)
 }
 
-func TestCheckAuth_RejectsInvalidToken(t *testing.T) {
+func TestCheckAuth_RejectsUnusableTokens(t *testing.T) {
 	t.Setenv("JWT_SECRET", "test-secret")
-	called := false
-	handler := restapi.CheckAuth(func(w http.ResponseWriter, r *http.Request) { called = true })
+	withoutExpiry, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"id": 7, "isSuperAdmin": true}).SignedString([]byte("test-secret"))
+	require.NoError(t, err)
+	inAMinute := time.Now().Add(time.Minute)
+	otherSecret, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"id": 7, "exp": inAMinute.Unix()}).SignedString([]byte("other-secret"))
+	require.NoError(t, err)
+	unsigned, err := jwt.NewWithClaims(jwt.SigningMethodNone, jwt.MapClaims{"id": 7, "exp": inAMinute.Unix()}).SignedString(jwt.UnsafeAllowNoneSignatureType)
+	require.NoError(t, err)
 
-	req := httptest.NewRequest(http.MethodGet, "/profile", nil)
-	req.Header.Set("Authorization", "Bearer invalid")
-	w := httptest.NewRecorder()
-	handler(w, req)
+	for name, token := range map[string]string{
+		"malformed":      "invalid",
+		"without expiry": withoutExpiry,
+		"expired":        signAccessToken(t, domain.Role{IsSuperAdmin: true}, time.Now().Add(-time.Second)),
+		"other secret":   otherSecret,
+		"unsigned":       unsigned,
+	} {
+		t.Run(name, func(t *testing.T) {
+			called := false
+			handler := restapi.CheckAuth(func(w http.ResponseWriter, r *http.Request) { called = true })
+			req := httptest.NewRequest(http.MethodGet, "/profile", nil)
+			req.Header.Set("Authorization", "Bearer "+token)
+			w := httptest.NewRecorder()
 
-	assert.False(t, called)
-	assert.Equal(t, http.StatusUnauthorized, w.Code)
-}
+			handler(w, req)
 
-func TestRequirePermission_RejectsUsersThatCannotBeLoaded(t *testing.T) {
-	inactive := newRouterAs(t, domain.User{}, &domain.Error{Type: domain.NotFound})
-	status, _ := requestAs(t, inactive, http.MethodGet, "/products")
-	assert.Equal(t, http.StatusUnauthorized, status)
-
-	failing := newRouterAs(t, domain.User{}, &domain.Error{Type: domain.InternalServerError})
-	status, _ = requestAs(t, failing, http.MethodGet, "/products")
-	assert.Equal(t, http.StatusInternalServerError, status)
+			assert.False(t, called)
+			assert.Equal(t, http.StatusUnauthorized, w.Code)
+		})
+	}
 }
 
 func TestRequirePermission_SuperAdminReachesEveryRoute(t *testing.T) {
-	router := newRouterAs(t, domain.User{Id: 7, Role: domain.Role{IsSuperAdmin: true}}, nil)
+	router := newRouter(t)
 
 	for _, path := range []string{"/products", "/wallets", "/transactions/statistics"} {
-		_, reachedHandler := requestAs(t, router, http.MethodGet, path)
+		_, reachedHandler := requestAs(t, router, domain.Role{IsSuperAdmin: true}, http.MethodGet, path)
 		assert.True(t, reachedHandler, path)
 	}
 }

@@ -131,30 +131,24 @@ func TestAuthUsecase_UpdateProfile(t *testing.T) {
 }
 
 func TestAuthUsecase_Authorize(t *testing.T) {
-	cashier := domain.User{Id: 1, Role: domain.Role{Permissions: []domain.Permission{domain.PermissionTransactionCreate}}}
+	cashier := domain.Role{Permissions: []domain.Permission{domain.PermissionTransactionCreate}}
 
 	tests := []struct {
 		name          string
-		user          domain.User
-		repoError     *domain.Error
+		role          domain.Role
 		anyOf         []domain.Permission
 		expectedError *domain.Error
 	}{
-		{name: "one of the permissions is granted", user: cashier, anyOf: []domain.Permission{domain.PermissionProductView, domain.PermissionTransactionCreate}},
-		{name: "super admin", user: domain.User{Role: domain.Role{IsSuperAdmin: true}}, anyOf: []domain.Permission{domain.PermissionProductView}},
-		{name: "not granted", user: cashier, anyOf: []domain.Permission{domain.PermissionProductView}, expectedError: &domain.Error{Type: domain.Forbidden, Message: "you don't have access to this feature"}},
-		{name: "inactive user", repoError: &domain.Error{Type: domain.NotFound}, anyOf: []domain.Permission{domain.PermissionProductView}, expectedError: &domain.Error{Type: domain.Unauthorized, Message: "user is not active"}},
-		{name: "repository failure", repoError: &domain.Error{Type: domain.InternalServerError}, anyOf: []domain.Permission{domain.PermissionProductView}, expectedError: &domain.Error{Type: domain.InternalServerError}},
+		{name: "one of the permissions is granted", role: cashier, anyOf: []domain.Permission{domain.PermissionProductView, domain.PermissionTransactionCreate}},
+		{name: "super admin", role: domain.Role{IsSuperAdmin: true}, anyOf: []domain.Permission{domain.PermissionProductView}},
+		{name: "not granted", role: cashier, anyOf: []domain.Permission{domain.PermissionProductView}, expectedError: &domain.Error{Type: domain.Forbidden, Message: "you don't have access to this feature"}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			mockRepo := mock.NewMockAuthRepoPort(gomock.NewController(t))
-			mockRepo.EXPECT().GetUserById(gomock.Any(), int64(1)).Return(tt.user, tt.repoError)
+			usecase := domain.NewAuthUsecase(mock.NewMockAuthRepoPort(gomock.NewController(t)))
 
-			err := domain.NewAuthUsecase(mockRepo).Authorize(context.Background(), 1, tt.anyOf)
-
-			assert.Equal(t, tt.expectedError, err)
+			assert.Equal(t, tt.expectedError, usecase.Authorize(tt.role, tt.anyOf))
 		})
 	}
 }
