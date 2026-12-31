@@ -11,7 +11,7 @@ import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
 import { useFocusEffect } from '../../../utils';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 
 export type StockCheckListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
@@ -28,6 +28,7 @@ export const StockCheckListHandler = ({
 }: StockCheckListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const stockCheckList = useUsecase(stockCheckListUsecase);
   const stockCheckDelete = useUsecase(stockCheckDeleteUsecase);
   const router = useRouter();
@@ -57,22 +58,35 @@ export const StockCheckListHandler = ({
     <StockCheckListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onViewMenuPress={(stockCheck: StockCheck) =>
-        router.push(`/stock-checks/${stockCheck.id}/edit`)
+      onViewMenuPress={
+        can('stock_check.update')
+          ? (stockCheck: StockCheck) =>
+            router.push(`/stock-checks/${stockCheck.id}/edit`)
+          : undefined
       }
-      onEditMenuPress={(stockCheck: StockCheck) =>
-        router.push(`/stock-checks/${stockCheck.id}/edit`)
+      onEditMenuPress={
+        can('stock_check.update')
+          ? (stockCheck: StockCheck) =>
+            router.push(`/stock-checks/${stockCheck.id}/edit`)
+          : undefined
       }
-      onDeleteMenuPress={(stockCheck: StockCheck) =>
-        stockCheckDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          stockCheckId: stockCheck.id,
-        })
+      onDeleteMenuPress={
+        can('stock_check.delete')
+          ? (stockCheck: StockCheck) =>
+            stockCheckDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              stockCheckId: stockCheck.id,
+            })
+          : undefined
       }
       onViewPurchaseListMenuPress={(stockCheck: StockCheck) =>
         router.push(`/stock-checks/${stockCheck.id}/purchase-list`)
       }
-      onEmptyActionPress={() => router.push('/stock-checks/create')}
+      onEmptyActionPress={
+        can('stock_check.create')
+          ? () => router.push('/stock-checks/create')
+          : undefined
+      }
       onRetryButtonPress={() => stockCheckList.dispatch({ type: 'FETCH' })}
       isRevalidating={stockCheckList.state.type === 'revalidating'}
       variant={match(stockCheckList.state)

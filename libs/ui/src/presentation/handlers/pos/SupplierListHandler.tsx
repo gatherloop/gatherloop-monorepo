@@ -10,7 +10,7 @@ import { SupplierListScreen, SupplierListScreenProps } from '../../views/screens
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useSupplierList, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useSupplierList, useCurrentProfile, usePermission } from '../hooks';
 
 export type SupplierListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
@@ -27,6 +27,7 @@ export const SupplierListHandler = ({
 }: SupplierListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const supplierList = useSupplierList(supplierListUsecase);
   const supplierDelete = useUsecase(supplierDeleteUsecase);
   const router = useRouter();
@@ -50,22 +51,35 @@ export const SupplierListHandler = ({
     <SupplierListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onDeleteMenuPress={(supplier: Supplier) =>
-        supplierDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          supplierId: supplier.id,
-        })
+      onDeleteMenuPress={
+        can('supplier.delete')
+          ? (supplier: Supplier) =>
+            supplierDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              supplierId: supplier.id,
+            })
+          : undefined
       }
       onOpenMapMenuPress={(supplier: Supplier) =>
         router.push(supplier.mapsLink)
       }
-      onEditMenuPress={(supplier: Supplier) =>
-        router.push(`/suppliers/${supplier.id}`)
+      onEditMenuPress={
+        can('supplier.update')
+          ? (supplier: Supplier) =>
+            router.push(`/suppliers/${supplier.id}`)
+          : undefined
       }
-      onItemPress={(supplier: Supplier) =>
-        router.push(`/suppliers/${supplier.id}`)
+      onItemPress={
+        can('supplier.update')
+          ? (supplier: Supplier) =>
+            router.push(`/suppliers/${supplier.id}`)
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/suppliers/create')}
+      onEmptyActionPress={
+        can('supplier.create')
+          ? () => router.push('/suppliers/create')
+          : undefined
+      }
       onRetryButtonPress={() => supplierList.dispatch({ type: 'FETCH' })}
       isRevalidating={supplierList.state.type === 'revalidating'}
       isChangingParams={supplierList.state.type === 'changingParams'}

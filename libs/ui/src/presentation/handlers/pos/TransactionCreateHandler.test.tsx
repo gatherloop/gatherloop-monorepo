@@ -21,6 +21,7 @@ import {
   ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -355,6 +356,33 @@ describe('TransactionCreateHandler', () => {
       expect(screen.queryByRole('button', { name: 'Close Cart' })).toBeNull();
       expect(screen.getByText('Pay Transaction')).toBeTruthy();
       expect(screen.getByRole('option', { name: 'Cash' })).toBeTruthy();
+    });
+
+    it('returns to the list instead of asking for payment without permission to take it', async () => {
+      const user = userEvent.setup();
+      renderWithPermissions(<TransactionCreateHandler {...createProps()} />, [
+        'transaction.create',
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await addItemToCart(user);
+
+      await user.click(screen.getByText(/View Cart/));
+      await user.type(
+        screen.getByRole('textbox', { name: 'Customer Name' }),
+        'Table 1'
+      );
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+      await act(async () => {
+        await flushPromises();
+        await flushPromises();
+      });
+
+      expect(screen.queryByText('Pay Transaction')).toBeNull();
+      expect(mockRouterPush).toHaveBeenCalledWith('/transactions');
     });
   });
 });

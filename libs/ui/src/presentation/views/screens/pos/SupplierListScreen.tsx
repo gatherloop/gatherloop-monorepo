@@ -7,10 +7,10 @@ import { Supplier, Profile } from '../../../../domain';
 export type SupplierListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onDeleteMenuPress: (supplier: Supplier) => void;
+  onDeleteMenuPress?: (supplier: Supplier) => void;
   onOpenMapMenuPress: (supplier: Supplier) => void;
-  onEditMenuPress: (supplier: Supplier) => void;
-  onItemPress: (supplier: Supplier) => void;
+  onEditMenuPress?: (supplier: Supplier) => void;
+  onItemPress?: (supplier: Supplier) => void;
   onRetryButtonPress: () => void;
   variant: { type: 'loading' } | { type: 'error' } | { type: 'empty' } | { type: 'loaded'; items: Supplier[] };
   suppliers: Supplier[];
@@ -61,9 +61,11 @@ export const SupplierListScreen = ({
       currentProfile={currentProfile}
       title="Suppliers"
       rightActionItem={
-        <Link href="/suppliers/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/suppliers/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <SupplierList

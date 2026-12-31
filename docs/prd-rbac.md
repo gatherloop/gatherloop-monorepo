@@ -125,6 +125,11 @@ permissions:
   loads its data. A blocked home page moves on to the first page the user can open.
 - **D21: Without readable user info nothing is hidden.** The API still rejects the request, and a
   rejected web page load shows the "no access" page.
+- **D22: A handler passes an action to its screen only when the role allows it.** The screen hides
+  any control whose action is missing, so views need no knowledge of permissions. Without `update`,
+  a row does not open its edit page; a transaction opens its details instead.
+- **D23: A sale can be created without `transaction.pay`.** The payment step is skipped and the
+  transaction stays unpaid for someone who can take payment.
 
 ## Phased plan
 

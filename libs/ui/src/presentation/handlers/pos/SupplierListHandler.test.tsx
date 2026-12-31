@@ -13,8 +13,10 @@ import {
   SupplierDeleteUsecase,
   SupplierListUsecase,
   ProfileFindUsecase,
+  Permission,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -312,6 +314,25 @@ describe('SupplierListHandler', () => {
       render(<SupplierListHandler {...createProps()} />);
       await act(async () => { await flushPromises(); });
       expect(screen.queryByTestId('search-spinner')).toBeNull();
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['supplier.view', []],
+      ['supplier.create', ['/suppliers/create']],
+      ['supplier.update', ['Edit']],
+      ['supplier.delete', ['Delete']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<SupplierListHandler {...createProps()} />, [
+        'supplier.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Edit', 'Delete'])).toEqual(actions);
     });
   });
 });

@@ -7,7 +7,7 @@ import { Wallet, Profile } from '../../../../domain';
 export type WalletListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (wallet: Wallet) => void;
+  onEditMenuPress?: (wallet: Wallet) => void;
   onItemPress: (wallet: Wallet) => void;
   onTransferMenuPress: (wallet: Wallet) => void;
   onRetryButtonPress: () => void;
@@ -33,9 +33,11 @@ export const WalletListScreen = ({
       currentProfile={currentProfile}
       title="Wallets"
       rightActionItem={
-        <Link href="/wallets/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/wallets/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <WalletList

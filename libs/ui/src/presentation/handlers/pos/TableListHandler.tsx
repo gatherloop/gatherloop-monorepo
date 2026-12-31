@@ -10,7 +10,7 @@ import { TableListScreen, TableListScreenProps } from '../../views/screens/pos/T
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type TableListHandlerProps = {
@@ -28,6 +28,7 @@ export const TableListHandler = ({
 }: TableListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const tableList = useUsecase(tableListUsecase);
   const tableDelete = useUsecase(tableDeleteUsecase);
   const router = useRouter();
@@ -57,15 +58,30 @@ export const TableListHandler = ({
     <TableListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(table: Table) => router.push(`/tables/${table.id}`)}
-      onItemPress={(table: Table) => router.push(`/tables/${table.id}`)}
-      onDeleteMenuPress={(table: Table) =>
-        tableDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          tableId: table.id,
-        })
+      onEditMenuPress={
+        can('table.update')
+          ? (table: Table) => router.push(`/tables/${table.id}`)
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/tables/create')}
+      onItemPress={
+        can('table.update')
+          ? (table: Table) => router.push(`/tables/${table.id}`)
+          : undefined
+      }
+      onDeleteMenuPress={
+        can('table.delete')
+          ? (table: Table) =>
+            tableDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              tableId: table.id,
+            })
+          : undefined
+      }
+      onEmptyActionPress={
+        can('table.create')
+          ? () => router.push('/tables/create')
+          : undefined
+      }
       onRetryButtonPress={() => tableList.dispatch({ type: 'FETCH' })}
       isRevalidating={tableList.state.type === 'revalidating'}
       variant={match(tableList.state)

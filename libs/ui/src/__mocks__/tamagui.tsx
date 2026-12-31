@@ -404,13 +404,14 @@ export const Accordion = Object.assign(AccordionBase, {
   HeightAnimator: AccordionHeightAnimator,
 });
 
-const SwitchBase = ({ checked, onCheckedChange, id, name, type, children }: AnyProps) =>
+const SwitchBase = ({ checked, onCheckedChange, id, name, type, disabled, children }: AnyProps) =>
   React.createElement(
     'button',
     {
       id,
       name,
       type,
+      disabled,
       role: 'switch',
       'aria-checked': checked,
       onClick: () => onCheckedChange?.(!checked),

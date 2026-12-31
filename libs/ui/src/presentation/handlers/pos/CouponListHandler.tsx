@@ -10,7 +10,7 @@ import { CouponListScreen, CouponListScreenProps } from '../../views/screens/pos
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useCouponList, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCouponList, useCurrentProfile, usePermission } from '../hooks';
 
 export type CouponListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
@@ -27,6 +27,7 @@ export const CouponListHandler = ({
 }: CouponListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const couponList = useCouponList(couponListUsecase);
   const couponDelete = useUsecase(couponDeleteUsecase);
   const router = useRouter();
@@ -50,15 +51,30 @@ export const CouponListHandler = ({
     <CouponListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(coupon: Coupon) => router.push(`/coupons/${coupon.id}`)}
-      onItemPress={(coupon: Coupon) => router.push(`/coupons/${coupon.id}`)}
-      onDeleteMenuPress={(coupon: Coupon) =>
-        couponDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          couponId: coupon.id,
-        })
+      onEditMenuPress={
+        can('coupon.update')
+          ? (coupon: Coupon) => router.push(`/coupons/${coupon.id}`)
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/coupons/create')}
+      onItemPress={
+        can('coupon.update')
+          ? (coupon: Coupon) => router.push(`/coupons/${coupon.id}`)
+          : undefined
+      }
+      onDeleteMenuPress={
+        can('coupon.delete')
+          ? (coupon: Coupon) =>
+            couponDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              couponId: coupon.id,
+            })
+          : undefined
+      }
+      onEmptyActionPress={
+        can('coupon.create')
+          ? () => router.push('/coupons/create')
+          : undefined
+      }
       onRetryButtonPress={() => couponList.dispatch({ type: 'FETCH' })}
       isRevalidating={couponList.state.type === 'revalidating'}
       variant={match(couponList.state)

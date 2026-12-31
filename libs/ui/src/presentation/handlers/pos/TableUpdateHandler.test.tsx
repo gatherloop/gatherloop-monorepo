@@ -10,6 +10,7 @@ import {
   ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -205,5 +206,18 @@ describe('TableUpdateHandler', () => {
 
       expect(screen.getByRole('button', { name: 'Submit' })).toBeTruthy();
     });
+  });
+
+  it('should hide Regenerate Code without permission', async () => {
+    renderWithPermissions(<TableUpdateHandler {...createProps()} />, [
+      'table.view',
+      'table.update',
+    ]);
+    await act(async () => {
+      await flushPromises();
+    });
+
+    expect(screen.getByRole('button', { name: 'Print' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Regenerate Code' })).toBeNull();
   });
 });

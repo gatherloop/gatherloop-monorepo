@@ -10,7 +10,7 @@ import { ExpenseListScreen, ExpenseListScreenProps } from '../../views/screens/p
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type ExpenseListHandlerProps = {
@@ -28,6 +28,7 @@ export const ExpenseListHandler = ({
 }: ExpenseListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const expenseList = useUsecase(expenseListUsecase);
   const expenseDelete = useUsecase(expenseDeleteUsecase);
   const router = useRouter();
@@ -57,19 +58,32 @@ export const ExpenseListHandler = ({
     <ExpenseListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(expense: Expense) =>
-        router.push(`/expenses/${expense.id}`)
+      onEditMenuPress={
+        can('expense.update')
+          ? (expense: Expense) =>
+            router.push(`/expenses/${expense.id}`)
+          : undefined
       }
-      onItemPress={(expense: Expense) =>
-        router.push(`/expenses/${expense.id}`)
+      onItemPress={
+        can('expense.update')
+          ? (expense: Expense) =>
+            router.push(`/expenses/${expense.id}`)
+          : undefined
       }
-      onDeleteMenuPress={(expense: Expense) =>
-        expenseDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          expenseId: expense.id,
-        })
+      onDeleteMenuPress={
+        can('expense.delete')
+          ? (expense: Expense) =>
+            expenseDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              expenseId: expense.id,
+            })
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/expenses/create')}
+      onEmptyActionPress={
+        can('expense.create')
+          ? () => router.push('/expenses/create')
+          : undefined
+      }
       onRetryButtonPress={() => expenseList.dispatch({ type: 'FETCH' })}
       isRevalidating={expenseList.state.type === 'revalidating'}
       isChangingParams={expenseList.state.type === 'changingParams'}

@@ -18,7 +18,7 @@ export type VariantListProps = {
   onPageChange: (page: number) => void;
   onEditMenuPress?: (variant: Variant) => void;
   onDeleteMenuPress?: (variant: Variant) => void;
-  onItemPress: (variant: Variant) => void;
+  onItemPress?: (variant: Variant) => void;
   onEmptyActionPress?: () => void;
   isSearchAutoFocus?: boolean;
   currentPage: number;
@@ -84,7 +84,7 @@ export const VariantList = ({
             columnWrapperStyle={numColumns > 1 ? { gap: 16 } : undefined}
             renderItem={({ item }) => (
               <Focusable
-                onEnterPress={() => onItemPress(item)}
+                onEnterPress={onItemPress ? () => onItemPress(item) : undefined}
                 style={{ flex: 1 }}
               >
                 <VariantListItem
@@ -107,7 +107,7 @@ export const VariantList = ({
                       ? () => onEditMenuPress(item)
                       : onEditMenuPress
                   }
-                  onPress={() => onItemPress(item)}
+                  onPress={onItemPress ? () => onItemPress(item) : undefined}
                 />
               </Focusable>
             )}

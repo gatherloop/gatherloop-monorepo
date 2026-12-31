@@ -8,9 +8,9 @@ import { Table, Profile } from '../../../../domain';
 export type TableListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (table: Table) => void;
-  onDeleteMenuPress: (table: Table) => void;
-  onItemPress: (table: Table) => void;
+  onEditMenuPress?: (table: Table) => void;
+  onDeleteMenuPress?: (table: Table) => void;
+  onItemPress?: (table: Table) => void;
   onRetryButtonPress: () => void;
   variant: TableListProps['variant'];
   isRevalidating?: boolean;
@@ -42,9 +42,11 @@ export const TableListScreen = ({
       currentProfile={currentProfile}
       title="Tables"
       rightActionItem={
-        <Link href="/tables/create">
-          <Button size="$3" icon={Plus} variant="outlined" />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/tables/create">
+            <Button size="$3" icon={Plus} variant="outlined" />
+          </Link>
+        )
       }
     >
       <TableList

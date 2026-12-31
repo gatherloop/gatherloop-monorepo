@@ -13,8 +13,10 @@ import {
   RentalDeleteUsecase,
   RentalListUsecase,
   ProfileFindUsecase,
+  Permission,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -322,6 +324,25 @@ describe('RentalListHandler', () => {
       render(<RentalListHandler {...createProps()} />);
       await act(async () => { await flushPromises(); });
       expect(screen.queryByTestId('search-spinner')).toBeNull();
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['rental.view', []],
+      ['rental.checkin', ['/rentals/checkin']],
+      ['rental.checkout', ['/rentals/checkout']],
+      ['rental.delete', ['Delete']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<RentalListHandler {...createProps({ rentalRepo: createRecentRentalRepo() })} />, [
+        'rental.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Delete'])).toEqual(actions);
     });
   });
 });

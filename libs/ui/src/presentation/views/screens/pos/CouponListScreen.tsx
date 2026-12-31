@@ -8,9 +8,9 @@ import { Coupon, Profile } from '../../../../domain';
 export type CouponListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (coupon: Coupon) => void;
-  onDeleteMenuPress: (coupon: Coupon) => void;
-  onItemPress: (coupon: Coupon) => void;
+  onEditMenuPress?: (coupon: Coupon) => void;
+  onDeleteMenuPress?: (coupon: Coupon) => void;
+  onItemPress?: (coupon: Coupon) => void;
   onRetryButtonPress: () => void;
   variant: CouponListProps['variant'];
   isRevalidating?: boolean;
@@ -42,9 +42,11 @@ export const CouponListScreen = ({
       currentProfile={currentProfile}
       title="Coupons"
       rightActionItem={
-        <Link href="/coupons/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/coupons/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <CouponList

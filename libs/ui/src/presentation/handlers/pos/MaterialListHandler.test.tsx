@@ -13,8 +13,10 @@ import {
   MaterialDeleteUsecase,
   MaterialListUsecase,
   ProfileFindUsecase,
+  Permission,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -372,6 +374,25 @@ describe('MaterialListHandler', () => {
 
       const excludedOption = screen.getByRole('radio', { name: 'Excluded' });
       expect((excludedOption as HTMLInputElement).checked).toBe(true);
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['material.view', []],
+      ['material.create', ['/materials/create']],
+      ['material.update', ['Edit']],
+      ['material.delete', ['Delete']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<MaterialListHandler {...createProps()} />, [
+        'material.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Edit', 'Delete'])).toEqual(actions);
     });
   });
 });

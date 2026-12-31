@@ -12,8 +12,8 @@ const stationLabels: Record<CategoryStation, string> = {
 export type CategoryListItemProps = {
   name: string;
   station: CategoryStation;
-  onEditMenuPress: () => void;
-  onDeleteMenuPress: () => void;
+  onEditMenuPress?: () => void;
+  onDeleteMenuPress?: () => void;
 } & XStackProps;
 
 export const CategoryListItem = ({

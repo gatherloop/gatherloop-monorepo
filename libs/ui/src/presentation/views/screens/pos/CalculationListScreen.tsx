@@ -13,10 +13,10 @@ import { Calculation, Profile } from '../../../../domain';
 export type CalculationListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (calculation: Calculation) => void;
-  onDeleteMenuPress: (calculation: Calculation) => void;
-  onCompleteMenuPress: (calculation: Calculation) => void;
-  onItemPress: (calculation: Calculation) => void;
+  onEditMenuPress?: (calculation: Calculation) => void;
+  onDeleteMenuPress?: (calculation: Calculation) => void;
+  onCompleteMenuPress?: (calculation: Calculation) => void;
+  onItemPress?: (calculation: Calculation) => void;
   onRetryButtonPress: () => void;
   variant: CalculationListProps['variant'];
   isRevalidating?: boolean;
@@ -59,9 +59,11 @@ export const CalculationListScreen = ({
       currentProfile={currentProfile}
       title="Calculations"
       rightActionItem={
-        <Link href="/calculations/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/calculations/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <CalculationList

@@ -11,7 +11,7 @@ import { MaterialListScreen, MaterialListScreenProps } from '../../views/screens
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useMaterialList, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useMaterialList, useCurrentProfile, usePermission } from '../hooks';
 
 export type MaterialListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
@@ -28,6 +28,7 @@ export const MaterialListHandler = ({
 }: MaterialListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const materialList = useMaterialList(materialListUsecase);
   const materialDelete = useUsecase(materialDeleteUsecase);
   const router = useRouter();
@@ -51,19 +52,32 @@ export const MaterialListHandler = ({
     <MaterialListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(material: Material) =>
-        router.push(`/materials/${material.id}`)
+      onEditMenuPress={
+        can('material.update')
+          ? (material: Material) =>
+            router.push(`/materials/${material.id}`)
+          : undefined
       }
-      onItemPress={(material: Material) =>
-        router.push(`/materials/${material.id}`)
+      onItemPress={
+        can('material.update')
+          ? (material: Material) =>
+            router.push(`/materials/${material.id}`)
+          : undefined
       }
-      onDeleteMenuPress={(material: Material) =>
-        materialDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          materialId: material.id,
-        })
+      onDeleteMenuPress={
+        can('material.delete')
+          ? (material: Material) =>
+            materialDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              materialId: material.id,
+            })
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/materials/create')}
+      onEmptyActionPress={
+        can('material.create')
+          ? () => router.push('/materials/create')
+          : undefined
+      }
       onRetryButtonPress={() => materialList.dispatch({ type: 'FETCH' })}
       isRevalidating={materialList.state.type === 'revalidating'}
       isChangingParams={materialList.state.type === 'changingParams'}

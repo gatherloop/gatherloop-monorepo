@@ -39,15 +39,15 @@ export type TransactionListItemProps = {
   paidAt?: string;
   completedAt?: string | null;
   walletName?: string;
-  onPayMenuPress: () => void;
-  onUnpayMenuPress: () => void;
-  onCompleteMenuPress: () => void;
-  onUncompleteMenuPress: () => void;
-  onEditMenuPress: () => void;
-  onDeleteMenuPress: () => void;
+  onPayMenuPress?: () => void;
+  onUnpayMenuPress?: () => void;
+  onCompleteMenuPress?: () => void;
+  onUncompleteMenuPress?: () => void;
+  onEditMenuPress?: () => void;
+  onDeleteMenuPress?: () => void;
   onPrintInvoiceMenuPress: () => void;
   onPrintOrderSlipMenuPress: () => void;
-  onVerifyMenuPress: () => void;
+  onVerifyMenuPress?: () => void;
 } & XStackProps;
 
 const OrderBadge = () => (

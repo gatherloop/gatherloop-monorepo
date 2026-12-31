@@ -34,7 +34,7 @@ export type ProductListProps = {
   onPageChange: (page: number) => void;
   onEditMenuPress?: (product: Product) => void;
   onDeleteMenuPress?: (product: Product) => void;
-  onItemPress: (product: Product) => void;
+  onItemPress?: (product: Product) => void;
   onEmptyActionPress?: () => void;
   isSearchAutoFocus?: boolean;
   currentPage: number;
@@ -211,7 +211,7 @@ export const ProductList = ({
             columnWrapperStyle={numColumns > 1 ? { gap: 16 } : undefined}
             renderItem={({ item }) => (
               <Focusable
-                onEnterPress={() => onItemPress(item)}
+                onEnterPress={onItemPress ? () => onItemPress(item) : undefined}
                 style={{ flex: 1 }}
               >
                 <ProductListItem
@@ -232,7 +232,7 @@ export const ProductList = ({
                       ? () => onEditMenuPress(item)
                       : onEditMenuPress
                   }
-                  onPress={() => onItemPress(item)}
+                  onPress={onItemPress ? () => onItemPress(item) : undefined}
                 />
               </Focusable>
             )}

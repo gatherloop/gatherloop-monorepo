@@ -39,15 +39,15 @@ export type TransactionListProps = {
   totalItem: number;
   itemPerPage: number;
   onRetryButtonPress: () => void;
-  onEditMenuPress: (transaction: Transaction) => void;
-  onDeleteMenuPress: (transaction: Transaction) => void;
-  onPayMenuPress: (transaction: Transaction) => void;
-  onUnpayMenuPress: (transaction: Transaction) => void;
-  onCompleteMenuPress: (transaction: Transaction) => void;
-  onUncompleteMenuPress: (transaction: Transaction) => void;
+  onEditMenuPress?: (transaction: Transaction) => void;
+  onDeleteMenuPress?: (transaction: Transaction) => void;
+  onPayMenuPress?: (transaction: Transaction) => void;
+  onUnpayMenuPress?: (transaction: Transaction) => void;
+  onCompleteMenuPress?: (transaction: Transaction) => void;
+  onUncompleteMenuPress?: (transaction: Transaction) => void;
   onPrintInvoiceMenuPress: (transaction: Transaction) => void;
   onPrintOrderSlipMenuPress: (transaction: Transaction) => void;
-  onVerifyMenuPress: (transaction: Transaction) => void;
+  onVerifyMenuPress?: (transaction: Transaction) => void;
   onItemPress: (transaction: Transaction) => void;
   wallets: Wallet[];
   walletId: number | null;
@@ -308,17 +308,31 @@ export const TransactionList = ({
                   paidAt={item.paidAt ?? undefined}
                   completedAt={item.completedAt}
                   walletName={item.wallet?.name}
-                  onEditMenuPress={() => onEditMenuPress(item)}
-                  onDeleteMenuPress={() => onDeleteMenuPress(item)}
-                  onPayMenuPress={() => onPayMenuPress(item)}
-                  onUnpayMenuPress={() => onUnpayMenuPress(item)}
-                  onCompleteMenuPress={() => onCompleteMenuPress(item)}
-                  onUncompleteMenuPress={() => onUncompleteMenuPress(item)}
+                  onEditMenuPress={
+                    onEditMenuPress ? () => onEditMenuPress(item) : undefined
+                  }
+                  onDeleteMenuPress={
+                    onDeleteMenuPress ? () => onDeleteMenuPress(item) : undefined
+                  }
+                  onPayMenuPress={
+                    onPayMenuPress ? () => onPayMenuPress(item) : undefined
+                  }
+                  onUnpayMenuPress={
+                    onUnpayMenuPress ? () => onUnpayMenuPress(item) : undefined
+                  }
+                  onCompleteMenuPress={
+                    onCompleteMenuPress ? () => onCompleteMenuPress(item) : undefined
+                  }
+                  onUncompleteMenuPress={
+                    onUncompleteMenuPress ? () => onUncompleteMenuPress(item) : undefined
+                  }
                   onPrintInvoiceMenuPress={() => onPrintInvoiceMenuPress(item)}
                   onPrintOrderSlipMenuPress={() =>
                     onPrintOrderSlipMenuPress(item)
                   }
-                  onVerifyMenuPress={() => onVerifyMenuPress(item)}
+                  onVerifyMenuPress={
+                    onVerifyMenuPress ? () => onVerifyMenuPress(item) : undefined
+                  }
                   onPress={() => onItemPress(item)}
                 />
               )}

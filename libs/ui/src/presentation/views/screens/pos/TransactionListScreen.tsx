@@ -24,16 +24,16 @@ import {
 export type TransactionListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onDeleteMenuPress: (transaction: Transaction) => void;
-  onEditMenuPress: (transaction: Transaction) => void;
-  onPayMenuPress: (transaction: Transaction) => void;
-  onUnpayMenuPress: (transaction: Transaction) => void;
-  onCompleteMenuPress: (transaction: Transaction) => void;
-  onUncompleteMenuPress: (transaction: Transaction) => void;
+  onDeleteMenuPress?: (transaction: Transaction) => void;
+  onEditMenuPress?: (transaction: Transaction) => void;
+  onPayMenuPress?: (transaction: Transaction) => void;
+  onUnpayMenuPress?: (transaction: Transaction) => void;
+  onCompleteMenuPress?: (transaction: Transaction) => void;
+  onUncompleteMenuPress?: (transaction: Transaction) => void;
   onItemPress: (transaction: Transaction) => void;
   onPrintInvoiceMenuPress: (transaction: Transaction) => void;
   onPrintOrderSlipMenuPress: (transaction: Transaction) => void;
-  onVerifyMenuPress: (transaction: Transaction) => void;
+  onVerifyMenuPress?: (transaction: Transaction) => void;
   onRetryButtonPress: () => void;
   onRefreshPress: () => void;
   isRefreshButtonDisabled: boolean;
@@ -173,9 +173,11 @@ export const TransactionListScreen = ({
             disabled={isRefreshButtonDisabled}
             accessibilityLabel="Refresh transactions"
           />
-          <Link href="/transactions/create">
-            <Button size="$3" icon={Plus} variant="outlined" disabled />
-          </Link>
+          {onEmptyActionPress && (
+            <Link href="/transactions/create">
+              <Button size="$3" icon={Plus} variant="outlined" disabled />
+            </Link>
+          )}
         </XStack>
       }
     >

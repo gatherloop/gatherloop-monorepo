@@ -9,8 +9,8 @@ export type BudgetListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
   onRetryButtonPress: () => void;
-  onEditMenuPress: (budget: BudgetListItemProps) => void;
-  onItemPress: (budget: BudgetListItemProps) => void;
+  onEditMenuPress?: (budget: BudgetListItemProps) => void;
+  onItemPress?: (budget: BudgetListItemProps) => void;
   variant: BudgetListProps['variant'];
   isRevalidating?: boolean;
   onEmptyActionPress?: () => void;
@@ -32,9 +32,11 @@ export const BudgetListScreen = ({
       onLogoutPress={onLogoutPress}
       currentProfile={currentProfile}
       rightActionItem={
-        <Link href="/budgets/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/budgets/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <BudgetList

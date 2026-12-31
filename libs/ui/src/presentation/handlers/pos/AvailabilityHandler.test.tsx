@@ -11,6 +11,7 @@ import {
   ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { renderWithPermissions } from '../permissionTestUtils';
 
 const mockToastShow = jest.fn();
 jest.mock('@tamagui/toast', () => ({
@@ -169,5 +170,19 @@ describe('AvailabilityHandler', () => {
 
     expect(screen.getByText('Choco history')).toBeTruthy();
     expect(screen.getByText('Sale')).toBeTruthy();
+  });
+
+  it('is read-only without permission to update', async () => {
+    const { props } = createProps();
+    renderWithPermissions(<AvailabilityHandler {...props} />, [
+      'availability.view',
+    ]);
+    await act(async () => {
+      await flushPromises();
+    });
+
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    const switches = screen.getAllByRole('switch') as HTMLButtonElement[];
+    expect(switches.every(({ disabled }) => disabled)).toBe(true);
   });
 });

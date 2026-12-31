@@ -9,6 +9,7 @@ import {
   useTransactionPay,
   useCouponList,
   useCurrentProfile,
+  usePermission,
 } from '../hooks';
 import {
   AuthLogoutUsecase,
@@ -65,6 +66,8 @@ export const TransactionCreateHandler = ({
   const couponList = useCouponList(couponListUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
+  const canPay = can('transaction.pay');
 
   const formRef = useRef<UseFormReturn<TransactionForm> | null>(null);
 
@@ -107,6 +110,7 @@ export const TransactionCreateHandler = ({
 
   useEffect(() => {
     if (
+      canPay &&
       transactionCreate.state.type === 'submitSuccess' &&
       transactionPay.state.type === 'hidden'
     ) {
@@ -138,12 +142,18 @@ export const TransactionCreateHandler = ({
       });
     }
   }, [
+    canPay,
     transactionCreate.state.transactionId,
     transactionCreate.state.type,
     transactionCreate.state.values.transactionCoupons,
     transactionCreate.state.values.transactionItems,
     transactionPay,
   ]);
+
+  useEffect(() => {
+    if (!canPay && transactionCreate.state.type === 'submitSuccess')
+      router.push('/transactions');
+  }, [canPay, router, transactionCreate.state.type]);
 
   useEffect(() => {
     const selectedWallet = transactionPay.state.wallets.find(

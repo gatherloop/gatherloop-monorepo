@@ -15,7 +15,7 @@ export type SupplierListProps = {
   onOpenMapMenuPress?: (supplier: Supplier) => void;
   onEditMenuPress?: (supplier: Supplier) => void;
   onDeleteMenuPress?: (supplier: Supplier) => void;
-  onItemPress: (supplier: Supplier) => void;
+  onItemPress?: (supplier: Supplier) => void;
   onEmptyActionPress?: () => void;
   isSearchAutoFocus?: boolean;
   currentPage: number;
@@ -104,7 +104,7 @@ export const SupplierList = ({
                 onDeleteMenuPress={
                   onDeleteMenuPress ? () => onDeleteMenuPress(item) : undefined
                 }
-                onPress={() => onItemPress(item)}
+                onPress={onItemPress ? () => onItemPress(item) : undefined}
               />
             )}
             ItemSeparatorComponent={() => <YStack height="$1" />}

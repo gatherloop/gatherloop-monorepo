@@ -9,6 +9,7 @@ import {
   useTransactionComplete,
   useTransactionPay,
   useCurrentProfile,
+  usePermission,
 } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 import {
@@ -35,8 +36,8 @@ import {
 } from '../../views/screens/pos/TransactionListScreen';
 import { TransactionVerificationSheetVariant } from '../../views/components';
 
-const getTransactionPath = (transaction: Transaction) =>
-  transaction.paidAt || transaction.source === 'order'
+const getTransactionPath = (transaction: Transaction, canUpdate: boolean) =>
+  !canUpdate || transaction.paidAt || transaction.source === 'order'
     ? `/transactions/${transaction.id}/detail`
     : `/transactions/${transaction.id}`;
 
@@ -63,6 +64,7 @@ export const TransactionListHandler = ({
 }: TransactionListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const transactionList = useUsecase(transactionListUsecase);
   const transactionDelete = useUsecase(transactionDeleteUsecase);
   const transactionPay = useTransactionPay(transactionPayUsecase);
@@ -194,44 +196,62 @@ export const TransactionListHandler = ({
     <TransactionListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onDeleteMenuPress={(transaction) =>
-        transactionDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          transactionId: transaction.id,
-        })
+      onDeleteMenuPress={
+        can('transaction.delete')
+          ? (transaction) =>
+            transactionDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              transactionId: transaction.id,
+            })
+          : undefined
       }
-      onEditMenuPress={(transaction) =>
-        router.push(getTransactionPath(transaction))
+      onEditMenuPress={
+        can('transaction.update')
+          ? (transaction) =>
+            router.push(getTransactionPath(transaction, can('transaction.update')))
+          : undefined
       }
-      onPayMenuPress={(transaction) =>
-        transactionPay.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          transactionId: transaction.id,
-          transactionTotal: transaction.total,
-        })
+      onPayMenuPress={
+        can('transaction.pay')
+          ? (transaction) =>
+            transactionPay.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              transactionId: transaction.id,
+              transactionTotal: transaction.total,
+            })
+          : undefined
       }
-      onUnpayMenuPress={(transaction) =>
-        transactionUnpay.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          transactionId: transaction.id,
-        })
+      onUnpayMenuPress={
+        can('transaction.unpay')
+          ? (transaction) =>
+            transactionUnpay.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              transactionId: transaction.id,
+            })
+          : undefined
       }
-      onCompleteMenuPress={(transaction) =>
-        transactionComplete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          transactionId: transaction.id,
-          action: 'complete',
-        })
+      onCompleteMenuPress={
+        can('transaction.complete')
+          ? (transaction) =>
+            transactionComplete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              transactionId: transaction.id,
+              action: 'complete',
+            })
+          : undefined
       }
-      onUncompleteMenuPress={(transaction) =>
-        transactionComplete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          transactionId: transaction.id,
-          action: 'uncomplete',
-        })
+      onUncompleteMenuPress={
+        can('transaction.uncomplete')
+          ? (transaction) =>
+            transactionComplete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              transactionId: transaction.id,
+              action: 'uncomplete',
+            })
+          : undefined
       }
       onItemPress={(transaction) =>
-        router.push(getTransactionPath(transaction))
+        router.push(getTransactionPath(transaction, can('transaction.update')))
       }
       onPrintInvoiceMenuPress={(transaction) => {
         print({
@@ -245,13 +265,20 @@ export const TransactionListHandler = ({
         );
         if (payload) print(payload);
       }}
-      onVerifyMenuPress={(transaction) =>
-        transactionVerification.dispatch({
-          type: 'SHOW',
-          transactionId: transaction.id,
-        })
+      onVerifyMenuPress={
+        can('transaction.verify')
+          ? (transaction) =>
+            transactionVerification.dispatch({
+              type: 'SHOW',
+              transactionId: transaction.id,
+            })
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/transactions/create')}
+      onEmptyActionPress={
+        can('transaction.create')
+          ? () => router.push('/transactions/create')
+          : undefined
+      }
       onRetryButtonPress={() => transactionList.dispatch({ type: 'FETCH' })}
       onRefreshPress={() => transactionList.dispatch({ type: 'FETCH' })}
       isRefreshButtonDisabled={match(transactionList.state.type)

@@ -8,9 +8,9 @@ import { Category } from '../../../../domain';
 export type CategoryListProps = {
   onRetryButtonPress: () => void;
   onEmptyActionPress?: () => void;
-  onDeleteMenuPress: (category: Category) => void;
-  onEditMenuPress: (category: Category) => void;
-  onItemPress: (category: Category) => void;
+  onDeleteMenuPress?: (category: Category) => void;
+  onEditMenuPress?: (category: Category) => void;
+  onItemPress?: (category: Category) => void;
   isRevalidating?: boolean;
   variant:
     | { type: 'loading' }
@@ -49,9 +49,13 @@ export const CategoryList = ({
               <CategoryListItem
                 name={item.name}
                 station={item.station}
-                onDeleteMenuPress={() => onDeleteMenuPress(item)}
-                onEditMenuPress={() => onEditMenuPress(item)}
-                onPress={() => onItemPress(item)}
+                onDeleteMenuPress={
+                  onDeleteMenuPress ? () => onDeleteMenuPress(item) : undefined
+                }
+                onEditMenuPress={
+                  onEditMenuPress ? () => onEditMenuPress(item) : undefined
+                }
+                onPress={onItemPress ? () => onItemPress(item) : undefined}
               />
             )}
             ItemSeparatorComponent={() => <YStack height="$1" />}

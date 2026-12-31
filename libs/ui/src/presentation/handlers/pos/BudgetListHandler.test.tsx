@@ -3,8 +3,14 @@ import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BudgetListHandler } from './BudgetListHandler';
 import { MockAuthRepository, MockBudgetRepository, MockProfileRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, BudgetListUsecase, ProfileFindUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  BudgetListUsecase,
+  ProfileFindUsecase,
+  Permission,
+} from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -159,6 +165,24 @@ describe('BudgetListHandler', () => {
       });
 
       expect(screen.getByRole('heading', { name: 'Mock Budget 1' })).toBeTruthy();
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['budget.view', []],
+      ['budget.create', ['/budgets/create']],
+      ['budget.update', ['Edit']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<BudgetListHandler {...createProps()} />, [
+        'budget.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Edit'])).toEqual(actions);
     });
   });
 });

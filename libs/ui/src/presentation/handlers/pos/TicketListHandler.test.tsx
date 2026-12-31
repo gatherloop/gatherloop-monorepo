@@ -8,8 +8,10 @@ import {
   TicketDeleteUsecase,
   TicketListUsecase,
   ProfileFindUsecase,
+  Permission,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -265,6 +267,25 @@ describe('TicketListHandler', () => {
       });
 
       expect(screen.getByRole('heading', { name: 'Ticket 01' })).toBeTruthy();
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['ticket.view', []],
+      ['ticket.create', ['/tickets/create']],
+      ['ticket.update', ['Edit']],
+      ['ticket.delete', ['Delete']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<TicketListHandler {...createProps()} />, [
+        'ticket.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Edit', 'Delete'])).toEqual(actions);
     });
   });
 });

@@ -12,10 +12,10 @@ import { Tag, Profile } from '../../../../domain';
 export type TagListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (tag: Tag) => void;
-  onAssignMenuPress: (tag: Tag) => void;
-  onDeleteMenuPress: (tag: Tag) => void;
-  onItemPress: (tag: Tag) => void;
+  onEditMenuPress?: (tag: Tag) => void;
+  onAssignMenuPress?: (tag: Tag) => void;
+  onDeleteMenuPress?: (tag: Tag) => void;
+  onItemPress?: (tag: Tag) => void;
   onRetryButtonPress: () => void;
   variant: TagListProps['variant'];
   isRevalidating?: boolean;
@@ -50,9 +50,11 @@ export const TagListScreen = ({
       currentProfile={currentProfile}
       title="Tags"
       rightActionItem={
-        <Link href="/tags/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/tags/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <TagList

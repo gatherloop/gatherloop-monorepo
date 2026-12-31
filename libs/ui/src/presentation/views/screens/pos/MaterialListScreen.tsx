@@ -16,9 +16,9 @@ import {
 export type MaterialListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (material: Material) => void;
-  onDeleteMenuPress: (material: Material) => void;
-  onItemPress: (material: Material) => void;
+  onEditMenuPress?: (material: Material) => void;
+  onDeleteMenuPress?: (material: Material) => void;
+  onItemPress?: (material: Material) => void;
   onRetryButtonPress: () => void;
   variant: MaterialListProps['variant'];
   searchValue: string;
@@ -71,9 +71,11 @@ export const MaterialListScreen = ({
       currentProfile={currentProfile}
       title="Materials"
       rightActionItem={
-        <Link href="/materials/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/materials/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <MaterialList

@@ -7,9 +7,9 @@ import { Variant, Profile } from '../../../../domain';
 export type VariantListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (variant: Variant) => void;
-  onDeleteMenuPress: (variant: Variant) => void;
-  onItemPress: (variant: Variant) => void;
+  onEditMenuPress?: (variant: Variant) => void;
+  onDeleteMenuPress?: (variant: Variant) => void;
+  onItemPress?: (variant: Variant) => void;
   onRetryButtonPress: () => void;
   variant: { type: 'loading' } | { type: 'error' } | { type: 'empty' } | { type: 'loaded'; items: Variant[] };
   variants: Variant[];
@@ -55,9 +55,11 @@ export const VariantListScreen = ({
       currentProfile={currentProfile}
       title="Variants"
       rightActionItem={
-        <Link href="/variants/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/variants/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <VariantList

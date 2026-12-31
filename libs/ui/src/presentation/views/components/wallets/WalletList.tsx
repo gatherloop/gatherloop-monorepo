@@ -13,7 +13,7 @@ export type WalletListProps = {
     | { type: 'error' }
     | { type: 'empty' }
     | { type: 'loaded'; items: Wallet[] };
-  onEditMenuPress: (wallet: Wallet) => void;
+  onEditMenuPress?: (wallet: Wallet) => void;
   onTransferMenuPress: (wallet: Wallet) => void;
   onItemPress: (wallet: Wallet) => void;
   onEmptyActionPress?: () => void;
@@ -51,7 +51,9 @@ export const WalletList = ({
                 name={item.name}
                 paymentCostPercentage={item.paymentCostPercentage}
                 isPaymentTarget={item.isPaymentTarget}
-                onEditMenuPress={() => onEditMenuPress(item)}
+                onEditMenuPress={
+                  onEditMenuPress ? () => onEditMenuPress(item) : undefined
+                }
                 onTransferMenuPress={() => onTransferMenuPress(item)}
                 onPress={() => onItemPress(item)}
               />

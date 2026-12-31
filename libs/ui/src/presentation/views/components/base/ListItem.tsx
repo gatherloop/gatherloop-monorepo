@@ -73,7 +73,9 @@ export const ListItem = ({
   footerItems = [],
   ...xStackProps
 }: ListItemProps) => {
-  const shownMenus = menus.filter(({ isShown }) => isShown ?? true);
+  const shownMenus = menus.filter(
+    ({ isShown, onPress }) => onPress && (isShown ?? true)
+  );
   const shownFooterItems = footerItems.filter(({ isShown }) => isShown ?? true);
   return (
     <XStack

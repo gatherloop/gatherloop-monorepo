@@ -13,7 +13,7 @@ import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
 import { useFocusEffect } from '../../../utils';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 
 export type ProductListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
@@ -30,6 +30,7 @@ export const ProductListHandler = ({
 }: ProductListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const productList = useUsecase(productListUsecase);
   const productDelete = useUsecase(productDeleteUsecase);
   const router = useRouter();
@@ -59,17 +60,26 @@ export const ProductListHandler = ({
     <ProductListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(product: Product) =>
-        router.push(`/products/${product.id}`)
+      onEditMenuPress={
+        can('product.update')
+          ? (product: Product) =>
+            router.push(`/products/${product.id}`)
+          : undefined
       }
-      onItemPress={(product: Product) =>
-        router.push(`/products/${product.id}`)
+      onItemPress={
+        can('product.update')
+          ? (product: Product) =>
+            router.push(`/products/${product.id}`)
+          : undefined
       }
-      onDeleteMenuPress={(product: Product) =>
-        productDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          productId: product.id,
-        })
+      onDeleteMenuPress={
+        can('product.delete')
+          ? (product: Product) =>
+            productDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              productId: product.id,
+            })
+          : undefined
       }
       currentPage={productList.state.page}
       itemPerPage={productList.state.itemPerPage}
@@ -77,7 +87,11 @@ export const ProductListHandler = ({
       onPageChange={(page: number) =>
         productList.dispatch({ type: 'CHANGE_PARAMS', page })
       }
-      onEmptyActionPress={() => router.push('/products/create')}
+      onEmptyActionPress={
+        can('product.create')
+          ? () => router.push('/products/create')
+          : undefined
+      }
       onRetryButtonPress={() => productList.dispatch({ type: 'FETCH' })}
       isRevalidating={productList.state.type === 'revalidating'}
       isChangingParams={productList.state.type === 'changingParams'}

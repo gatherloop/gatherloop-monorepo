@@ -16,7 +16,7 @@ export type AvailabilityScreenProps = {
   variant: AvailabilityFormViewProps['variant'];
   products: AvailabilityProduct[];
   defaultValues: AvailabilityForm;
-  onSubmit: (values: AvailabilityForm) => void;
+  onSubmit?: (values: AvailabilityForm) => void;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   onLogoutPress: () => void;

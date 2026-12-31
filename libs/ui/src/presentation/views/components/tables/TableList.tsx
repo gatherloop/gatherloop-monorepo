@@ -10,7 +10,7 @@ export type TableListProps = {
   onEmptyActionPress?: () => void;
   onDeleteMenuPress?: (table: Table) => void;
   onEditMenuPress?: (table: Table) => void;
-  onItemPress: (table: Table) => void;
+  onItemPress?: (table: Table) => void;
   isRevalidating?: boolean;
   variant:
     | { type: 'loading' }
@@ -56,7 +56,7 @@ export const TableList = ({
                 onEditMenuPress={
                   onEditMenuPress ? () => onEditMenuPress(item) : undefined
                 }
-                onPress={() => onItemPress(item)}
+                onPress={onItemPress ? () => onItemPress(item) : undefined}
               />
             )}
             ItemSeparatorComponent={() => <YStack height="$1" />}

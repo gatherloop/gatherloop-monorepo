@@ -8,6 +8,7 @@ import {
   useAuthLogout,
   useRentalList,
   useCurrentProfile,
+  usePermission,
 } from '../hooks';
 import {
   AuthLogoutUsecase,
@@ -39,7 +40,14 @@ export const RentalCheckoutHandler = ({
 
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const rentalCheckout = useUsecase(rentalCheckoutUsecase);
+  const transactionPath = `/transactions/${rentalCheckout.state.transactionId}`;
+  const checkoutDestination = can('transaction.update')
+    ? transactionPath
+    : can('transaction.view')
+    ? `${transactionPath}/detail`
+    : '/rentals';
   const rentalList = useRentalList(rentalListUsecase);
   const toast = useToastController();
 
@@ -67,16 +75,11 @@ export const RentalCheckoutHandler = ({
   useEffect(() => {
     if (rentalCheckout.state.type === 'submitSuccess') {
       toast.show('Checkout Rental Success');
-      router.push(`/transactions/${rentalCheckout.state.transactionId}`);
+      router.push(checkoutDestination);
     } else if (rentalCheckout.state.type === 'submitError') {
       toast.show('Checkout Rental Error');
     }
-  }, [
-    rentalCheckout.state.transactionId,
-    rentalCheckout.state.type,
-    router,
-    toast,
-  ]);
+  }, [checkoutDestination, rentalCheckout.state.type, router, toast]);
 
   useEffect(() => {
     if (rentalList.state.type !== 'loaded') return;

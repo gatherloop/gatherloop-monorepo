@@ -13,8 +13,10 @@ import {
   ProductDeleteUsecase,
   ProductListUsecase,
   ProfileFindUsecase,
+  Permission,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -310,6 +312,39 @@ describe('ProductListHandler', () => {
       render(<ProductListHandler {...createProps()} />);
       await act(async () => { await flushPromises(); });
       expect(screen.queryByTestId('search-spinner')).toBeNull();
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['product.view', []],
+      ['product.create', ['/products/create']],
+      ['product.update', ['Edit']],
+      ['product.delete', ['Delete']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<ProductListHandler {...createProps()} />, [
+        'product.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Edit', 'Delete'])).toEqual(actions);
+    });
+
+    it('does not open the edit page from a row without update access', async () => {
+      const user = userEvent.setup();
+      renderWithPermissions(<ProductListHandler {...createProps()} />, [
+        'product.view',
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await user.click(screen.getByText('Product 1'));
+
+      expect(mockRouterPush).not.toHaveBeenCalled();
     });
   });
 });

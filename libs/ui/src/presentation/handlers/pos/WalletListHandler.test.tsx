@@ -3,8 +3,14 @@ import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WalletListHandler } from './WalletListHandler';
 import { MockAuthRepository, MockWalletRepository, MockProfileRepository } from '../../../data/mock';
-import { AuthLogoutUsecase, WalletListUsecase, ProfileFindUsecase } from '../../../domain';
+import {
+  AuthLogoutUsecase,
+  WalletListUsecase,
+  ProfileFindUsecase,
+  Permission,
+} from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -187,6 +193,24 @@ describe('WalletListHandler', () => {
       });
 
       expect(screen.getByRole('heading', { name: 'Cash' })).toBeTruthy();
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['wallet.view', []],
+      ['wallet.create', ['/wallets/create']],
+      ['wallet.update', ['Edit']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<WalletListHandler {...createProps()} />, [
+        'wallet.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Edit'])).toEqual(actions);
     });
   });
 });

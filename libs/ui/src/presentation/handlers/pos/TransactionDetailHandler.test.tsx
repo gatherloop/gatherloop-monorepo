@@ -10,6 +10,7 @@ import {
   ProfileFindUsecase,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { renderWithPermissions } from '../permissionTestUtils';
 
 jest.mock('solito/router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
@@ -187,5 +188,16 @@ describe('TransactionDetailHandler', () => {
       expect(screen.getByText('Preparing')).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Mark as Ready' })).toBeTruthy();
     });
+  });
+
+  it('should hide Mark as Ready without permission to complete', () => {
+    renderWithPermissions(
+      <TransactionDetailHandler
+        {...createProps({ transactionId: 2, preloaded: true })}
+      />,
+      ['transaction.view']
+    );
+
+    expect(screen.queryByRole('button', { name: 'Mark as Ready' })).toBeNull();
   });
 });

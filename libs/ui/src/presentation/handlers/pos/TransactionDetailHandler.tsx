@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { match, P } from 'ts-pattern';
-import { useUsecase, useAuthLogout, useTransactionComplete, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useTransactionComplete, useCurrentProfile, usePermission } from '../hooks';
 import {
   AuthLogoutUsecase,
   TransactionCompleteUsecase,
@@ -26,6 +26,7 @@ export const TransactionDetailHandler = ({
   const transactionComplete = useTransactionComplete(transactionCompleteUsecase);
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
 
   useEffect(() => {
     match(transactionComplete.state)
@@ -63,22 +64,30 @@ export const TransactionDetailHandler = ({
       paidAmount={transactionDetail.state.transaction?.paidAmount ?? 0}
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onCompleteButtonPress={() => {
-        if (transactionId === null) return;
-        transactionComplete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          transactionId,
-          action: 'complete',
-        });
-      }}
-      onUncompleteButtonPress={() => {
-        if (transactionId === null) return;
-        transactionComplete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          transactionId,
-          action: 'uncomplete',
-        });
-      }}
+      onCompleteButtonPress={
+        can('transaction.complete')
+          ? () => {
+            if (transactionId === null) return;
+            transactionComplete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              transactionId,
+              action: 'complete',
+            });
+          }
+          : undefined
+      }
+      onUncompleteButtonPress={
+        can('transaction.uncomplete')
+          ? () => {
+            if (transactionId === null) return;
+            transactionComplete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              transactionId,
+              action: 'uncomplete',
+            });
+          }
+          : undefined
+      }
       isCompleteModalOpen={match(transactionComplete.state.type)
         .with(
           P.union(

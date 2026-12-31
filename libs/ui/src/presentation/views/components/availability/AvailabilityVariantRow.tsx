@@ -15,6 +15,7 @@ export type AvailabilityVariantRowProps = {
   isAvailableFieldName: string;
   availableQuantityFieldName: string;
   showQuantity: boolean;
+  isReadOnly: boolean;
   onViewHistoryPress: AvailabilityViewHistoryPress;
 };
 
@@ -23,6 +24,7 @@ export const AvailabilityVariantRow = ({
   isAvailableFieldName,
   availableQuantityFieldName,
   showQuantity,
+  isReadOnly,
   onViewHistoryPress,
 }: AvailabilityVariantRowProps) => {
   const isNegative =
@@ -36,7 +38,11 @@ export const AvailabilityVariantRow = ({
       paddingHorizontal="$3"
       paddingLeft="$6"
     >
-      <Switch name={isAvailableFieldName} id={isAvailableFieldName} />
+      <Switch
+        name={isAvailableFieldName}
+        id={isAvailableFieldName}
+        disabled={isReadOnly}
+      />
       <Label flex={1} numberOfLines={1} htmlFor={isAvailableFieldName}>
         {variant.variantName}
       </Label>
@@ -46,6 +52,7 @@ export const AvailabilityVariantRow = ({
           id={availableQuantityFieldName}
           width={120}
           min={0}
+          disabled={isReadOnly}
           error={isNegative}
         />
       )}

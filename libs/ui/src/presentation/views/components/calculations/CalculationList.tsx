@@ -7,10 +7,10 @@ import { Calculation } from '../../../../domain';
 export type CalculationListProps = {
   onRetryButtonPress: () => void;
   onEmptyActionPress?: () => void;
-  onEditMenuPress: (calculation: Calculation) => void;
-  onDeleteMenuPress: (calculation: Calculation) => void;
-  onCompleteMenuPress: (calculation: Calculation) => void;
-  onItemPress: (calculation: Calculation) => void;
+  onEditMenuPress?: (calculation: Calculation) => void;
+  onDeleteMenuPress?: (calculation: Calculation) => void;
+  onCompleteMenuPress?: (calculation: Calculation) => void;
+  onItemPress?: (calculation: Calculation) => void;
   isRevalidating?: boolean;
   variant:
     | { type: 'loading' }
@@ -45,10 +45,18 @@ export const CalculationList = ({
                 totalCalculation={item.totalCalculation}
                 totalWallet={item.totalWallet}
                 walletName={item.wallet.name}
-                onEditMenuPress={() => onEditMenuPress(item)}
-                onDeleteMenuPress={() => onDeleteMenuPress(item)}
-                onCompleteMenuPress={() => onCompleteMenuPress(item)}
-                onPress={() => onItemPress(item)}
+                onEditMenuPress={
+                  onEditMenuPress ? () => onEditMenuPress(item) : undefined
+                }
+                onDeleteMenuPress={
+                  onDeleteMenuPress ? () => onDeleteMenuPress(item) : undefined
+                }
+                onCompleteMenuPress={
+                  onCompleteMenuPress
+                    ? () => onCompleteMenuPress(item)
+                    : undefined
+                }
+                onPress={onItemPress ? () => onItemPress(item) : undefined}
               />
             )}
             ItemSeparatorComponent={() => <YStack height="$1" />}

@@ -19,9 +19,9 @@ import { Filter, X } from '@tamagui/lucide-icons';
 export type ExpenseListProps = {
   onRetryButtonPress: () => void;
   onEmptyActionPress?: () => void;
-  onEditMenuPress: (expense: Expense) => void;
-  onDeleteMenuPress: (expense: Expense) => void;
-  onItemPress: (expense: Expense) => void;
+  onEditMenuPress?: (expense: Expense) => void;
+  onDeleteMenuPress?: (expense: Expense) => void;
+  onItemPress?: (expense: Expense) => void;
   variant: { type: 'loading' } | { type: 'error' } | { type: 'loaded' };
   expenses: Expense[];
   searchValue: string;
@@ -205,9 +205,15 @@ export const ExpenseList = ({
                   createdAt={item.createdAt}
                   total={item.total}
                   walletName={item.wallet.name}
-                  onEditMenuPress={() => onEditMenuPress(item)}
-                  onDeleteMenuPress={() => onDeleteMenuPress(item)}
-                  onPress={() => onItemPress(item)}
+                  onEditMenuPress={
+                    onEditMenuPress ? () => onEditMenuPress(item) : undefined
+                  }
+                  onDeleteMenuPress={
+                    onDeleteMenuPress
+                      ? () => onDeleteMenuPress(item)
+                      : undefined
+                  }
+                  onPress={onItemPress ? () => onItemPress(item) : undefined}
                 />
               )}
               ItemSeparatorComponent={() => <YStack height="$1" />}

@@ -10,7 +10,7 @@ export type CouponListProps = {
   onEmptyActionPress?: () => void;
   onDeleteMenuPress?: (coupon: Coupon) => void;
   onEditMenuPress?: (coupon: Coupon) => void;
-  onItemPress: (coupon: Coupon) => void;
+  onItemPress?: (coupon: Coupon) => void;
   isRevalidating?: boolean;
   variant:
     | { type: 'loading' }
@@ -56,7 +56,7 @@ export const CouponList = ({
                 onEditMenuPress={
                   onEditMenuPress ? () => onEditMenuPress(item) : undefined
                 }
-                onPress={() => onItemPress(item)}
+                onPress={onItemPress ? () => onItemPress(item) : undefined}
               />
             )}
             ItemSeparatorComponent={() => <YStack height="$1" />}

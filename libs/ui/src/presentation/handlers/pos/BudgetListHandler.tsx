@@ -11,6 +11,7 @@ import {
   useAuthLogout,
   useBudgetList,
   useCurrentProfile,
+  usePermission,
 } from '../hooks';
 
 export type BudgetListHandlerProps = {
@@ -26,19 +27,30 @@ export const BudgetListHandler = ({
 }: BudgetListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const budgetList = useBudgetList(budgetListUsecase);
   const router = useRouter();
   return (
     <BudgetListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(budget: BudgetListItemProps) =>
-        router.push(`/budgets/${budget.id}`)
+      onEditMenuPress={
+        can('budget.update')
+          ? (budget: BudgetListItemProps) =>
+            router.push(`/budgets/${budget.id}`)
+          : undefined
       }
-      onItemPress={(budget: BudgetListItemProps) =>
-        router.push(`/budgets/${budget.id}`)
+      onItemPress={
+        can('budget.update')
+          ? (budget: BudgetListItemProps) =>
+            router.push(`/budgets/${budget.id}`)
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/budgets/create')}
+      onEmptyActionPress={
+        can('budget.create')
+          ? () => router.push('/budgets/create')
+          : undefined
+      }
       onRetryButtonPress={() => budgetList.dispatch({ type: 'FETCH' })}
       isRevalidating={budgetList.state.type === 'revalidating'}
       variant={match(budgetList.state)
