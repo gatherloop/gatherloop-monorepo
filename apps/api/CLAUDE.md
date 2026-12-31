@@ -62,7 +62,8 @@ Every `<feature>_route.go` wraps its handler in `authMiddleware.RequirePermissio
 (`presentation/restapi/auth_middleware.go`); holding any one of the permissions is enough. A new
 permission goes in `PermissionModules` (`domain/role_entity.go`) and the `Permission` enum in
 `api.yaml`. `CheckAuth` alone only proves someone is logged in, and is for routes every user needs,
-such as `/profile`.
+such as `/profile`. `RequireSuperAdmin` guards role and user management; it checks the database instead
+of the token and must never become a grantable permission.
 Customer-facing routes that must skip auth live in `presentation/restapi/public_route.go`/`public_handler.go`
 under `/public/*` instead (see the `publicCategoryList`-style entries in `api.yaml`) — do not
 strip `RequirePermission` from an existing authenticated route to make it public. `POST`/`PUT` routes

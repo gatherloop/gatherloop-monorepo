@@ -114,6 +114,12 @@ permissions:
   ask for it at login with `includeRefreshToken` and send it back as `X-Refresh-Token`.
 - **D16: `UserInfo` is a readable cookie for display only.** The API never reads it, so editing it
   reveals buttons but grants nothing.
+- **D17: A role assigned to an active user cannot be deleted.** Deactivated users do not block it;
+  migration `000055` clears their role instead.
+- **D18: Resetting a password or deactivating a user revokes all their refresh tokens.** Passwords
+  are 8 to 72 characters, bcrypt's limit, and are never returned.
+- **D19: Usernames of deactivated users stay taken**, so past activity cannot be mistaken for a new
+  person's.
 
 ## Phased plan
 
@@ -142,7 +148,7 @@ own.
 
 ## Rollout Notes
 
-- Run migrations `000053` and `000054` before deploying the API. Deployments do not run migrations,
+- Run migrations `000053` to `000055` before deploying the API. Deployments do not run migrations,
   and the new API fails without the new tables. The previous API works with them.
 - Release phases 1 to 3 of the API first. Then release `pos-web` and the mobile builds, which need
   `/auth/refresh`, and only then the phase 4 API, which starts expiring access tokens.

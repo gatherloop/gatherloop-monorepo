@@ -71,3 +71,31 @@ func TestRequirePermission_SuperAdminReachesEveryRoute(t *testing.T) {
 		assert.True(t, reachedHandler, path)
 	}
 }
+
+func TestRequireSuperAdmin_TrustsTheDatabaseInsteadOfTheToken(t *testing.T) {
+	superAdmin := domain.Role{IsSuperAdmin: true}
+	everyPermission := domain.Role{Permissions: superAdmin.EffectivePermissions()}
+	tests := []struct {
+		name       string
+		tokenRole  domain.Role
+		storedRole domain.Role
+		storedErr  *domain.Error
+		status     int
+	}{
+		{name: "super admin", tokenRole: superAdmin, storedRole: superAdmin, status: 0},
+		{name: "demoted since the token was issued", tokenRole: superAdmin, storedRole: everyPermission, status: http.StatusForbidden},
+		{name: "role with every permission", tokenRole: everyPermission, storedRole: everyPermission, status: http.StatusForbidden},
+		{name: "deactivated", tokenRole: superAdmin, storedErr: &domain.Error{Type: domain.NotFound}, status: http.StatusUnauthorized},
+		{name: "database failure", tokenRole: superAdmin, storedErr: &domain.Error{Type: domain.InternalServerError}, status: http.StatusInternalServerError},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			router := newRouterWithStoredUser(t, domain.User{Id: 7, Role: tt.storedRole}, tt.storedErr)
+			for _, path := range []string{"/roles", "/users"} {
+				status, _ := requestAs(t, router, tt.tokenRole, http.MethodGet, path)
+				assert.Equal(t, tt.status, status, path)
+			}
+		})
+	}
+}

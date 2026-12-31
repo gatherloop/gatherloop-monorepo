@@ -28,6 +28,8 @@ type Handlers struct {
 	Availability        AvailabilityHandler
 	Public              PublicHandler
 	KdsDevice           KdsDeviceHandler
+	Role                RoleHandler
+	User                UserHandler
 }
 
 func AddRoutes(router *mux.Router, handlers Handlers, authMiddleware AuthMiddleware) {
@@ -56,4 +58,6 @@ func AddRoutes(router *mux.Router, handlers Handlers, authMiddleware AuthMiddlew
 	NewAvailabilityRouter(handlers.Availability, authMiddleware).AddRouter(router)
 	NewPublicRouter(handlers.Public).AddRouter(router)
 	NewKdsDeviceRouter(handlers.KdsDevice, authMiddleware).AddRouter(router)
+	NewRoleRouter(handlers.Role, authMiddleware).AddRouter(router)
+	NewUserRouter(handlers.User, authMiddleware).AddRouter(router)
 }

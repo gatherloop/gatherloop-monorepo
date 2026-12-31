@@ -16,3 +16,11 @@ func ToRoleDomain(dbRole Role) domain.Role {
 		CreatedAt:    dbRole.CreatedAt,
 	}
 }
+
+func ToRoleListDomain(dbRoles []Role) []domain.Role {
+	roles := []domain.Role{}
+	for _, dbRole := range dbRoles {
+		roles = append(roles, ToRoleDomain(dbRole))
+	}
+	return roles
+}

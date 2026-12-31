@@ -44,8 +44,13 @@ var routesWithoutPermission = map[string]bool{
 var pathVariable = regexp.MustCompile(`\{[^}]+\}`)
 
 func newRouter(t *testing.T) *mux.Router {
+	return newRouterWithStoredUser(t, domain.User{Id: 7}, nil)
+}
+
+func newRouterWithStoredUser(t *testing.T, user domain.User, err *domain.Error) *mux.Router {
 	t.Setenv("JWT_SECRET", "test-secret")
 	repo := mock.NewMockAuthRepoPort(gomock.NewController(t))
+	repo.EXPECT().GetUserById(gomock.Any(), int64(7)).Return(user, err).AnyTimes()
 
 	router := mux.NewRouter()
 	restapi.AddRoutes(router, restapi.Handlers{}, restapi.NewAuthMiddleware(domain.NewAuthUsecase(repo)))

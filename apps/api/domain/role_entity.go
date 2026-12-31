@@ -1,6 +1,9 @@
 package domain
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 type Permission string
 
@@ -330,4 +333,31 @@ func (role Role) EffectivePermissions() []Permission {
 		}
 	}
 	return permissions
+}
+
+func NormalizePermissions(requested []Permission) ([]Permission, *Error) {
+	isRequested := map[Permission]bool{}
+	for _, permission := range requested {
+		isRequested[permission] = true
+	}
+
+	normalized := []Permission{}
+	for _, module := range PermissionModules {
+		granted := []Permission{}
+		for _, permission := range module.Permissions {
+			if isRequested[permission] {
+				granted = append(granted, permission)
+			}
+			delete(isRequested, permission)
+		}
+		if len(granted) > 0 && granted[0] != module.View {
+			normalized = append(normalized, module.View)
+		}
+		normalized = append(normalized, granted...)
+	}
+
+	for unknown := range isRequested {
+		return nil, &Error{Type: BadRequest, Message: fmt.Sprintf("unknown permission: %s", unknown)}
+	}
+	return normalized, nil
 }

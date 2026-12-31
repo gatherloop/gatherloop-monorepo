@@ -117,6 +117,8 @@ func main() {
 	customerRepoPort := mysql.NewCustomerRepoPort(db)
 	paymentRepoPort := mysql.NewPaymentRepoPort(db)
 	authRepoPort := mysql.NewAuthRepoPort(db)
+	roleRepoPort := mysql.NewRoleRepoPort(db)
+	userRepoPort := mysql.NewUserRepoPort(db)
 	calculationRepoPort := mysql.NewCalculationRepoPort(db)
 	rentalRepoPort := mysql.NewRentalRepoPort(db)
 	stockCheckRepoPort := mysql.NewStockCheckRepoPort(db)
@@ -217,6 +219,8 @@ func main() {
 	)
 	budgetUsecase := domain.NewBudgetUsecase(budgetRepoPort)
 	authUsecase := domain.NewAuthUsecase(authRepoPort)
+	roleUsecase := domain.NewRoleUsecase(roleRepoPort)
+	userUsecase := domain.NewUserUsecase(userRepoPort, roleRepoPort)
 	calculationUsecase := domain.NewCalculationUsecase(calculationRepoPort, walletRepoPort)
 	rentalUsecase := domain.NewRentalUsecase(rentalRepoPort, variantRepoPort, transactionRepoPort, ticketRepoPort)
 	stockCheckUsecase := domain.NewStockCheckUsecase(stockCheckRepoPort, materialRepoPort)
@@ -253,6 +257,8 @@ func main() {
 	availabilityHandler := restapi.NewAvailabilityHandler(availabilityUsecase)
 	publicHandler := restapi.NewPublicHandler(productUsecase, categoryUsecase, variantUsecase, tableUsecase)
 	kdsDeviceHandler := restapi.NewKdsDeviceHandler(kdsDeviceUsecase)
+	roleHandler := restapi.NewRoleHandler(roleUsecase)
+	userHandler := restapi.NewUserHandler(userUsecase)
 
 	restapi.AddRoutes(router, restapi.Handlers{
 		Auth:                authHandler,
@@ -280,6 +286,8 @@ func main() {
 		Availability:        availabilityHandler,
 		Public:              publicHandler,
 		KdsDevice:           kdsDeviceHandler,
+		Role:                roleHandler,
+		User:                userHandler,
 	}, restapi.NewAuthMiddleware(authUsecase))
 
 	router.HandleFunc("/health-check", func(w http.ResponseWriter, r *http.Request) {

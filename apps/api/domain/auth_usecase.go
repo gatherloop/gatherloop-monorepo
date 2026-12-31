@@ -117,6 +117,21 @@ func (usecase AuthUsecase) Authorize(role Role, anyOf []Permission) *Error {
 	return &Error{Type: Forbidden, Message: "you don't have access to this feature"}
 }
 
+func (usecase AuthUsecase) AuthorizeSuperAdmin(ctx context.Context, userId int64) *Error {
+	user, err := usecase.authRepoPort.GetUserById(ctx, userId)
+	if err != nil {
+		if err.Type == NotFound {
+			return &Error{Type: Unauthorized, Message: "user is not active"}
+		}
+		return err
+	}
+
+	if !user.Role.IsSuperAdmin {
+		return &Error{Type: Forbidden, Message: "only a super admin can manage roles and users"}
+	}
+	return nil
+}
+
 func (usecase AuthUsecase) UpdateProfile(ctx context.Context, userId int64, profileRequest ProfileRequest) (User, *Error) {
 	if profileRequest.Username == "" || profileRequest.Name == "" {
 		return User{}, &Error{Type: BadRequest, Message: "username and name are required"}

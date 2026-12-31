@@ -85,3 +85,17 @@ func (middleware AuthMiddleware) RequirePermission(next http.HandlerFunc, anyOf 
 		next(w, r)
 	})
 }
+
+func (middleware AuthMiddleware) RequireSuperAdmin(next http.HandlerFunc) http.HandlerFunc {
+	return CheckAuth(func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+
+		userId, _ := GetUserIdFromContext(ctx)
+		if err := middleware.usecase.AuthorizeSuperAdmin(ctx, userId); err != nil {
+			WriteError(ctx, w, apiContract.Error{Code: ToErrorCode(err.Type), Message: err.Message})
+			return
+		}
+
+		next(w, r)
+	})
+}

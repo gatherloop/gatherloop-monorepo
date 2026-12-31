@@ -47,3 +47,11 @@ func ToRefreshTokenDomain(refreshToken RefreshToken) domain.RefreshToken {
 		CreatedAt: refreshToken.CreatedAt,
 	}
 }
+
+func ToUserListDomain(dbUsers []User) []domain.User {
+	users := []domain.User{}
+	for _, dbUser := range dbUsers {
+		users = append(users, ToUserDomain(dbUser))
+	}
+	return users
+}
