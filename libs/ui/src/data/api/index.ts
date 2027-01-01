@@ -52,3 +52,5 @@ export * from './role';
 export * from './role.transformer';
 export * from './user';
 export * from './user.transformer';
+export * from './operationalHours';
+export * from './operationalHours.transformer';

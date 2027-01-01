@@ -32,6 +32,7 @@ import {
   BudgetList,
   BudgetCreate,
   BudgetUpdate,
+  OperationalHours,
   RoleList,
   RoleCreate,
   RoleUpdate,
@@ -120,6 +121,7 @@ export type RootStackParamList = {
   budgetList: undefined;
   budgetCreate: undefined;
   budgetUpdate: { budgetId: number };
+  operationalHours: undefined;
   roleList: undefined;
   roleCreate: undefined;
   roleUpdate: { roleId: number };
@@ -322,6 +324,7 @@ export const App = () => {
                 budgetId: (budgetId) => parseInt(budgetId),
               },
             },
+            operationalHours: 'operational-hours',
             roleList: 'roles',
             roleCreate: 'roles/create',
             roleUpdate: {
@@ -927,6 +930,14 @@ export const App = () => {
                   />
                 )
               )}
+            />
+            <Stack.Screen
+              name="operationalHours"
+              children={withAccess('operational_hours.view', () => (
+                <OperationalHours
+                  operationalHoursUpdateParams={{ operationalHours: null }}
+                />
+              ))}
             />
             <Stack.Screen
               name="roleList"

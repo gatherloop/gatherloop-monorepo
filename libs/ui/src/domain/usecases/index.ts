@@ -104,3 +104,4 @@ export * from './userCreate';
 export * from './userUpdate';
 export * from './userPasswordReset';
 export * from './userDeactivate';
+export * from './operationalHoursUpdate';

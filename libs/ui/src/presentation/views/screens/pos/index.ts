@@ -66,3 +66,4 @@ export * from './RoleUpdateScreen';
 export * from './UserListScreen';
 export * from './UserCreateScreen';
 export * from './UserUpdateScreen';
+export * from './OperationalHoursScreen';

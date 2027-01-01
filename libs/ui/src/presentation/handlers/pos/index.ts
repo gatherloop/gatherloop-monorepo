@@ -66,3 +66,4 @@ export * from './RoleUpdateHandler';
 export * from './UserListHandler';
 export * from './UserCreateHandler';
 export * from './UserUpdateHandler';
+export * from './OperationalHoursHandler';
