@@ -21,6 +21,7 @@ export * from './suppliers';
 export * from './stockChecks';
 export * from './purchaseLists';
 export * from './availability';
+export * from './operationalHours';
 export * from './profile';
 export * from './roles';
 export * from './users';

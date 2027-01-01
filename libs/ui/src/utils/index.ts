@@ -19,3 +19,4 @@ export * from './buildAvailabilityUpdateForm';
 export * from './toSerializableProps';
 export * from './buildTagHighlights';
 export * from './buildTagBadges';
+export * from './nextOpeningLabel';

@@ -29,6 +29,7 @@ func newPublicHandler(t *testing.T) (restapi.PublicHandler, *mock.MockProductRep
 		domain.NewCategoryUsecase(categoryRepo),
 		domain.NewVariantUsecase(variantRepo, productRepo, newTestVariantService(ctrl)),
 		domain.NewTableUsecase(tableRepo, domain.NewTableService(tableRepo)),
+		domain.NewOperationalHoursUsecase(mock.NewMockOperationalHoursRepoPort(ctrl)),
 	)
 
 	return handler, productRepo, categoryRepo, variantRepo, tableRepo

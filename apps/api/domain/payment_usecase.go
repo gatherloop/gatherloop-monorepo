@@ -26,6 +26,7 @@ type PaymentUsecase struct {
 	availabilityService               AvailabilityService
 	whatsappNumberVerivicationService WhatsappNumberVerificationService
 	kdsNotificationService            KdsNotificationService
+	operationalHoursService           OperationalHoursService
 
 	qrisExpirySeconds    int
 	cashExpirySeconds    int
@@ -47,6 +48,7 @@ func NewPaymentUsecase(
 	availabilityService AvailabilityService,
 	whatsappNumberVerivicationService WhatsappNumberVerificationService,
 	kdsNotificationService KdsNotificationService,
+	operationalHoursService OperationalHoursService,
 
 	qrisExpirySeconds int,
 	cashExpirySeconds int,
@@ -66,6 +68,7 @@ func NewPaymentUsecase(
 		availabilityService:               availabilityService,
 		whatsappNumberVerivicationService: whatsappNumberVerivicationService,
 		kdsNotificationService:            kdsNotificationService,
+		operationalHoursService:           operationalHoursService,
 		qrisExpirySeconds:                 qrisExpirySeconds,
 		cashExpirySeconds:                 cashExpirySeconds,
 		orderPaymentWalletId:              orderPaymentWalletId,
@@ -184,6 +187,10 @@ func (usecase PaymentUsecase) Checkout(ctx context.Context, sessionId string, cu
 			resultPayment = updatedPayment
 			resultTransaction = transaction
 			return nil
+		}
+
+		if err := usecase.operationalHoursService.EnsureOpen(ctxWithTx, time.Now()); err != nil {
+			return err
 		}
 
 		transactionItems := []TransactionItem{}

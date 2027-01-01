@@ -39,6 +39,7 @@ var routesWithoutPermission = map[string]bool{
 	"GET /public/products/{productId}":           true,
 	"GET /public/variants":                       true,
 	"GET /public/tables/{code}":                  true,
+	"GET /public/operational-hours/status":       true,
 }
 
 var pathVariable = regexp.MustCompile(`\{[^}]+\}`)

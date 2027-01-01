@@ -65,3 +65,4 @@ export * from './RoleUpdate';
 export * from './UserList';
 export * from './UserCreate';
 export * from './UserUpdate';
+export * from './OperationalHours';

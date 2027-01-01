@@ -1,12 +1,15 @@
 import { ApiCartRepository } from '../../data/api/cart';
 import { ApiPaymentRepository } from '../../data/api/payment';
+import { ApiOperationalStatusRepository } from '../../data/api/operationalStatus';
 import { ApiPublicTableRepository } from '../../data/api/publicTable';
 import { CookieSessionRepository } from '../../data/session/CookieSessionRepository';
 import { UrlCartQueryRepository } from '../../data/url/cartQuery';
 import { PaymentMethod } from '../../domain/entities/Payment';
+import { OperationalStatus } from '../../domain/entities/OperationalHours';
 import { PublicTable } from '../../domain/entities/PublicTable';
 import { CartUsecase } from '../../domain/usecases/cart';
 import { CheckoutUsecase } from '../../domain/usecases/checkout';
+import { OperationalStatusUsecase } from '../../domain/usecases/operationalStatus';
 import { PaymentCancelUsecase } from '../../domain/usecases/paymentCancel';
 import { TableResolveUsecase } from '../../domain/usecases/tableResolve';
 import { CartHandler } from '../../presentation/handlers/order/CartHandler';
@@ -18,6 +21,7 @@ export type CartProps = {
   customerName?: string;
   customerWhatsappNumber?: string;
   preparingCount?: number;
+  operationalStatus: OperationalStatus | null;
 };
 
 export function Cart({
@@ -27,12 +31,14 @@ export function Cart({
   customerName,
   customerWhatsappNumber,
   preparingCount,
+  operationalStatus,
 }: CartProps) {
   const sessionRepository = new CookieSessionRepository(sessionId);
   const publicTableRepository = new ApiPublicTableRepository();
   const cartRepository = new ApiCartRepository(sessionRepository);
   const cartQueryRepository = new UrlCartQueryRepository();
   const paymentRepository = new ApiPaymentRepository(sessionRepository);
+  const operationalStatusRepository = new ApiOperationalStatusRepository();
 
   const tableResolveUsecase = new TableResolveUsecase(
     publicTableRepository,
@@ -62,6 +68,10 @@ export function Cart({
     cashierLocation,
   });
   const paymentCancelUsecase = new PaymentCancelUsecase(paymentRepository);
+  const operationalStatusUsecase = new OperationalStatusUsecase(
+    operationalStatusRepository,
+    { status: operationalStatus }
+  );
 
   return (
     <CartHandler
@@ -69,6 +79,7 @@ export function Cart({
       cartUsecase={cartUsecase}
       checkoutUsecase={checkoutUsecase}
       paymentCancelUsecase={paymentCancelUsecase}
+      operationalStatusUsecase={operationalStatusUsecase}
       preparingCount={preparingCount}
     />
   );

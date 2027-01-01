@@ -159,6 +159,10 @@ export const permissionModules = [
     name: 'kds_device',
     permissions: ['kds_device.view', 'kds_device.manage'],
   },
+  {
+    name: 'operational_hours',
+    permissions: ['operational_hours.view', 'operational_hours.update'],
+  },
 ] as const;
 
 export type PermissionModule = (typeof permissionModules)[number];

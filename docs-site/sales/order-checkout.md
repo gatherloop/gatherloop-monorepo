@@ -42,6 +42,7 @@ Cash is hidden by configuration during the trial (`NEXT_PUBLIC_ORDER_CASH_PAYMEN
 
 - **QRIS, generated per order** — a fresh, amount-locked dynamic QR from DOKU for exactly what the cart totals at the moment of checkout; a later price edit by staff can never change what the guest is being asked to pay.
 - **Save-and-pay-from-gallery** — the guest is paying on the same device showing the QR, so "Download QR" downloads it as a PNG for their banking app's QRIS-from-gallery flow, with a long-press fallback on older iOS Safari.
+- **Closed means no new payments** — outside your [operational hours](/operations/operational-hours) guests can still browse and fill a cart, but **Bayar** is disabled and the server refuses new checkouts. A payment created before closing can still be finished.
 - **One QR per cart** — a double-tapped pay button or a reloaded screen returns the existing pending QR rather than minting a second one.
 - **The QR — or the cash instructions — lives at a URL, not in memory** — `/orders/{reference}` is a durable, reloadable page for that one payment; reloading, backing out and returning, or reopening a bookmark all show the same pending QR or cash instructions (or the paid outcome, once it's paid) instead of stranding the guest back at an empty cart.
 - **Extra payment methods, picked in the same sheet** — cash and COD both sit next to QRIS in the same method picker, each behind its own flag (`NEXT_PUBLIC_ORDER_CASH_PAYMENT_ENABLED`, `NEXT_PUBLIC_ORDER_COD_PAYMENT_ENABLED`); with both off, the sheet is byte-for-byte the QRIS-only original.

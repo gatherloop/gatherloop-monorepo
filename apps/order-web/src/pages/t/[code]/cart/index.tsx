@@ -1,5 +1,6 @@
 import {
   ApiCustomerRepository,
+  ApiOperationalStatusRepository,
   ApiPaymentRepository,
   ApiPublicTableRepository,
   CookieSessionRepository,
@@ -22,8 +23,9 @@ export const getServerSideProps: GetServerSideProps<CartProps> = async (
 
   const code = String(ctx.params?.code ?? '');
   const sessionRepository = new CookieSessionRepository(sessionId);
+  const operationalStatusRepository = new ApiOperationalStatusRepository();
 
-  const [table, customer, payments] = await Promise.all([
+  const [table, customer, payments, operationalStatus] = await Promise.all([
     new ApiPublicTableRepository()
       .resolveTableByCode(code)
       .catch((error) =>
@@ -36,6 +38,7 @@ export const getServerSideProps: GetServerSideProps<CartProps> = async (
       .fetchPayments({ limit: ORDER_HISTORY_LIMIT, skip: 0 })
       .then(({ payments }) => payments)
       .catch(() => []),
+    operationalStatusRepository.fetchOperationalStatus().catch(() => null),
   ]);
 
   return {
@@ -47,6 +50,7 @@ export const getServerSideProps: GetServerSideProps<CartProps> = async (
       customerWhatsappNumber: customer.whatsappNumber
         ? formatWhatsappNumberForInput(customer.whatsappNumber)
         : '',
+      operationalStatus,
       preparingCount: payments.filter(
         (payment) => payment.fulfillmentStatus === 'preparing'
       ).length,

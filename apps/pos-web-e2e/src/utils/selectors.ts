@@ -387,3 +387,28 @@ export const tagAssignment = {
     page.getByRole('checkbox', { name: productName, exact: true }),
   saveButton: (page: Page) => page.getByRole('button', { name: 'Save' }),
 };
+
+export const operationalHoursForm = {
+  addSpecialDateButton: (page: Page) =>
+    page.getByRole('button', { name: 'Add special date' }),
+  dateInput: (page: Page, position: number) =>
+    page.getByLabel(`Special date ${position} date`, { exact: true }),
+  noteInput: (page: Page, position: number) =>
+    page.getByLabel(`Special date ${position} note`, { exact: true }),
+  openSwitch: (page: Page, position: number) =>
+    page.getByRole('switch', {
+      name: `Special date ${position} open`,
+      exact: true,
+    }),
+  opensInput: (page: Page, position: number) =>
+    page.getByLabel(`Special date ${position} opens`, { exact: true }),
+  closesInput: (page: Page, position: number) =>
+    page.getByLabel(`Special date ${position} closes`, { exact: true }),
+  removeButton: (page: Page, position: number) =>
+    page.getByRole('button', {
+      name: `Remove special date ${position}`,
+      exact: true,
+    }),
+  saveButton: (page: Page) =>
+    page.getByRole('button', { name: 'Save', exact: true }),
+};

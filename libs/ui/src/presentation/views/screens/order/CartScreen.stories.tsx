@@ -100,6 +100,7 @@ const meta: Meta<typeof CartScreen> = {
     detailsSheet: null,
     photoCapture: null,
     lockedNotice: null,
+    closedNotice: null,
     cancelConfirmation: {
       isOpen: false,
       method: 'qris',
@@ -353,5 +354,13 @@ export const ConfirmingCancel: Story = {
         // Storybook action stand-in
       },
     },
+  },
+};
+
+export const OutsideOperationalHours: Story = {
+  args: {
+    variant: { type: 'loaded', cart },
+    isCheckoutEnabled: false,
+    closedNotice: { nextOpeningLabel: 'besok pukul 10:00' },
   },
 };

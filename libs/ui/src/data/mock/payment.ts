@@ -1,5 +1,6 @@
 import { Payment, PaymentSummary } from '../../domain/entities';
 import {
+  OutsideOperationalHoursError,
   PaymentNotFoundError,
   PaymentRepository,
   WhatsappNumberRejectedError,
@@ -93,9 +94,14 @@ export class MockPaymentRepository implements PaymentRepository {
   private shouldFailFetchPayments = false;
   private shouldFailCancel = false;
   private rejectedWhatsappNumbers: string[] = [];
+  private isOutsideOperationalHours = false;
 
   setShouldFailCheckout(value: boolean) {
     this.shouldFailCheckout = value;
+  }
+
+  setIsOutsideOperationalHours(value: boolean) {
+    this.isOutsideOperationalHours = value;
   }
 
   setRejectedWhatsappNumbers(numbers: string[]) {
@@ -120,6 +126,9 @@ export class MockPaymentRepository implements PaymentRepository {
     whatsappNumber,
   }) => {
     if (this.shouldFailCheckout) throw new Error('Failed to create payment');
+    if (this.isOutsideOperationalHours) {
+      throw new OutsideOperationalHoursError();
+    }
     if (
       whatsappNumber &&
       this.rejectedWhatsappNumbers.includes(whatsappNumber)
@@ -130,8 +139,8 @@ export class MockPaymentRepository implements PaymentRepository {
       ...(method === 'cash'
         ? cashPayment()
         : method === 'cod'
-          ? codPayment()
-          : initialPayment()),
+        ? codPayment()
+        : initialPayment()),
       customerName,
     };
     return { ...this.payment };
@@ -176,5 +185,6 @@ export class MockPaymentRepository implements PaymentRepository {
     this.shouldFailFetchPayments = false;
     this.shouldFailCancel = false;
     this.rejectedWhatsappNumbers = [];
+    this.isOutsideOperationalHours = false;
   }
 }

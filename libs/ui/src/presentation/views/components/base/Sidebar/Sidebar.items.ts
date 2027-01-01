@@ -88,6 +88,11 @@ const items: MenuItem[] = [
     title: 'Settings',
     icon: Settings,
     subItems: [
+      {
+        title: 'Operational Hours',
+        path: '/operational-hours',
+        permission: 'operational_hours.view',
+      },
       { title: 'Users', path: '/users', permission: 'super_admin' },
       { title: 'Roles', path: '/roles', permission: 'super_admin' },
     ],

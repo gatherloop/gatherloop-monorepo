@@ -30,6 +30,7 @@ type Handlers struct {
 	KdsDevice           KdsDeviceHandler
 	Role                RoleHandler
 	User                UserHandler
+	OperationalHours    OperationalHoursHandler
 }
 
 func AddRoutes(router *mux.Router, handlers Handlers, authMiddleware AuthMiddleware) {
@@ -60,4 +61,5 @@ func AddRoutes(router *mux.Router, handlers Handlers, authMiddleware AuthMiddlew
 	NewKdsDeviceRouter(handlers.KdsDevice, authMiddleware).AddRouter(router)
 	NewRoleRouter(handlers.Role, authMiddleware).AddRouter(router)
 	NewUserRouter(handlers.User, authMiddleware).AddRouter(router)
+	NewOperationalHoursRouter(handlers.OperationalHours, authMiddleware).AddRouter(router)
 }

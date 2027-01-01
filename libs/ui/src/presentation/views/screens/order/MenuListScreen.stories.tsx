@@ -76,6 +76,7 @@ const meta: Meta<typeof MenuListScreen> = {
     layout: 'fullscreen',
   },
   args: {
+    closedNotice: null,
     tableVariant: {
       type: 'resolved',
       table: { id: 1, label: 'Meja 01', floorNumber: 1 },
@@ -369,5 +370,12 @@ export const CartWriteFailed: Story = {
   args: {
     ...Loaded.args,
     cartErrorMessage: 'Gagal memperbarui keranjang. Silakan coba lagi.',
+  },
+};
+
+export const OutsideOperationalHours: Story = {
+  args: {
+    ...Loaded.args,
+    closedNotice: { nextOpeningLabel: 'besok pukul 10:00' },
   },
 };

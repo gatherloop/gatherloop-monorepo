@@ -53,14 +53,21 @@ describe('menu items', () => {
     expect(getAccessibleItems(null)).toHaveLength(6);
   });
 
-  it('shows Settings only to a super admin', () => {
-    const getTitles = (userInfo: UserInfo) =>
-      getAccessibleItems(userInfo).map(({ title }) => title);
+  it('shows Users and Roles only to a super admin', () => {
+    const getSettings = (userInfo: UserInfo) =>
+      getAccessibleItems(userInfo)
+        .find(({ title }) => title === 'Settings')
+        ?.subItems?.map(({ title }) => title);
 
-    expect(getTitles(createUserInfo([], true))).toContain('Settings');
-    expect(getTitles(createUserInfo([...allPermissions]))).not.toContain(
-      'Settings'
-    );
+    expect(getSettings(createUserInfo([], true))).toEqual([
+      'Operational Hours',
+      'Users',
+      'Roles',
+    ]);
+    expect(getSettings(createUserInfo([...allPermissions]))).toEqual([
+      'Operational Hours',
+    ]);
+    expect(getSettings(createUserInfo(['product.view']))).toBeUndefined();
   });
 
   it('lands on the first accessible page', () => {

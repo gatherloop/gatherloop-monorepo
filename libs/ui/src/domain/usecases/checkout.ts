@@ -6,6 +6,7 @@ import {
   PaymentMethod,
 } from '../entities';
 import {
+  OutsideOperationalHoursError,
   PaymentRepository,
   WhatsappNumberRejectedError,
   WhatsappNumberRejectionReason,
@@ -36,6 +37,7 @@ export type CheckoutState = (
   | { type: 'creatingPayment' }
   | { type: 'created' }
   | { type: 'error' }
+  | { type: 'outsideOperationalHours' }
 ) &
   Context;
 
@@ -52,6 +54,7 @@ export type CheckoutAction =
   | { type: 'SUBMIT_DETAILS' }
   | { type: 'CHECKOUT_SUCCESS'; payment: Payment }
   | { type: 'CHECKOUT_ERROR'; message: string }
+  | { type: 'CHECKOUT_OUTSIDE_OPERATIONAL_HOURS' }
   | {
       type: 'WHATSAPP_NUMBER_REJECTED';
       reason: WhatsappNumberRejectionReason;
@@ -76,14 +79,10 @@ function whatsappNumberRejectionMessage(
   reason: WhatsappNumberRejectionReason
 ): string {
   return match(reason)
-    .with(
-      'invalid',
-      () => 'Nomor WhatsApp tidak valid. Mohon periksa kembali.'
-    )
+    .with('invalid', () => 'Nomor WhatsApp tidak valid. Mohon periksa kembali.')
     .with(
       'not_registered',
-      () =>
-        'Nomor WhatsApp tidak terdaftar di WhatsApp. Mohon periksa kembali.'
+      () => 'Nomor WhatsApp tidak terdaftar di WhatsApp. Mohon periksa kembali.'
     )
     .exhaustive();
 }
@@ -94,11 +93,17 @@ function validateWhatsappNumber(whatsappNumber: string): {
 } {
   const trimmed = whatsappNumber.trim();
   if (trimmed.length === 0) {
-    return { errorMessage: 'Nomor WhatsApp tidak boleh kosong', normalized: trimmed };
+    return {
+      errorMessage: 'Nomor WhatsApp tidak boleh kosong',
+      normalized: trimmed,
+    };
   }
   const normalized = normalizeWhatsappNumber(trimmed);
   if (normalized === null) {
-    return { errorMessage: whatsappNumberRejectionMessage('invalid'), normalized: trimmed };
+    return {
+      errorMessage: whatsappNumberRejectionMessage('invalid'),
+      normalized: trimmed,
+    };
   }
   return { errorMessage: null, normalized };
 }
@@ -141,12 +146,18 @@ export class CheckoutUsecase extends Usecase<
   getNextState(state: CheckoutState, action: CheckoutAction): CheckoutState {
     return match([state, action])
       .returnType<CheckoutState>()
-      .with([{ type: 'idle' }, { type: 'ASK_DETAILS' }], ([state]) => ({
-        ...state,
-        type: 'askingDetails',
-        nameErrorMessage: null,
-        whatsappNumberErrorMessage: null,
-      }))
+      .with(
+        [
+          { type: P.union('idle', 'outsideOperationalHours') },
+          { type: 'ASK_DETAILS' },
+        ],
+        ([state]) => ({
+          ...state,
+          type: 'askingDetails',
+          nameErrorMessage: null,
+          whatsappNumberErrorMessage: null,
+        })
+      )
       .with(
         [{ type: 'askingDetails' }, { type: 'CHANGE_NAME' }],
         ([state, { name }]) => ({ ...state, customerName: name })
@@ -251,6 +262,13 @@ export class CheckoutUsecase extends Usecase<
         })
       )
       .with(
+        [
+          { type: 'creatingPayment' },
+          { type: 'CHECKOUT_OUTSIDE_OPERATIONAL_HOURS' },
+        ],
+        ([state]) => ({ ...state, type: 'outsideOperationalHours' })
+      )
+      .with(
         [{ type: 'creatingPayment' }, { type: 'WHATSAPP_NUMBER_REJECTED' }],
         ([state, { reason }]) => ({
           ...state,
@@ -285,20 +303,24 @@ export class CheckoutUsecase extends Usecase<
               method,
               diningOption,
               verificationPhoto:
-                method === 'cod' ? (verificationPhoto ?? undefined) : undefined,
+                method === 'cod' ? verificationPhoto ?? undefined : undefined,
             })
             .then((payment) => dispatch({ type: 'CHECKOUT_SUCCESS', payment }))
-            .catch((error) =>
-              error instanceof WhatsappNumberRejectedError
-                ? dispatch({
-                    type: 'WHATSAPP_NUMBER_REJECTED',
-                    reason: error.reason,
-                  })
-                : dispatch({
-                    type: 'CHECKOUT_ERROR',
-                    message: 'Failed to create payment',
-                  })
-            );
+            .catch((error) => {
+              if (error instanceof OutsideOperationalHoursError) {
+                dispatch({ type: 'CHECKOUT_OUTSIDE_OPERATIONAL_HOURS' });
+              } else if (error instanceof WhatsappNumberRejectedError) {
+                dispatch({
+                  type: 'WHATSAPP_NUMBER_REJECTED',
+                  reason: error.reason,
+                });
+              } else {
+                dispatch({
+                  type: 'CHECKOUT_ERROR',
+                  message: 'Failed to create payment',
+                });
+              }
+            });
         }
       )
       .otherwise(() => undefined);

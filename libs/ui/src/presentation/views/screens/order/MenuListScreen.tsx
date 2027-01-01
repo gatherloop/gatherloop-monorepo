@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { YStack } from 'tamagui';
 import {
   PaymentCancelAlert,
   PaymentCancelAlertProps,
@@ -9,6 +10,10 @@ import {
   MenuCatalogProps,
   MenuCatalogVariant,
 } from '../../components/menu/MenuCatalog';
+import {
+  ClosedNotice,
+  ClosedNoticeProps,
+} from '../../components/operationalHours/ClosedNotice';
 import {
   MenuItemDetailScreen,
   MenuItemDetailScreenProps,
@@ -28,6 +33,7 @@ export type MenuListScreenProps = Omit<MenuCatalogProps, 'notice'> & {
   onHistoryPress?: () => void;
   preparingCount?: number;
   cartErrorMessage?: string | null;
+  closedNotice: ClosedNoticeProps | null;
   itemDetail: (MenuItemDetailScreenProps & { isOpen: true }) | null;
   cancelConfirmation: PaymentCancelAlertProps;
 };
@@ -38,6 +44,7 @@ export const MenuListScreen = ({
   onHistoryPress,
   preparingCount,
   cartErrorMessage,
+  closedNotice,
   itemDetail,
   cancelConfirmation,
   ...catalogProps
@@ -49,6 +56,11 @@ export const MenuListScreen = ({
       onHistoryPress={onHistoryPress}
       preparingCount={preparingCount}
     >
+      {closedNotice && (
+        <YStack marginBottom="$3">
+          <ClosedNotice {...closedNotice} />
+        </YStack>
+      )}
       <MenuCatalog {...catalogProps} notice={cartErrorMessage} />
 
       {itemDetail && <MenuItemDetailScreen {...itemDetail} />}

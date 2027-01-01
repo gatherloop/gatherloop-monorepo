@@ -4,7 +4,7 @@
 
 Every person who logs in to the POS has one **role**, and the role decides what they can see and do. A role can block a whole module, such as Wallets, or a single action, such as creating a product.
 
-**Super Admin** is built in and always has full access. Only super admins see **Settings**, where they create roles, add users, and choose who gets which role.
+**Super Admin** is built in and always has full access. Only super admins see **Users** and **Roles** under **Settings**, where they create roles, add users, and choose who gets which role.
 
 ## Why it matters
 

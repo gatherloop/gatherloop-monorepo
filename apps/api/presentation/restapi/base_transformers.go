@@ -82,9 +82,11 @@ func ToErrorCode(errorType domain.ErrorType) apiContract.ErrorCode {
 func ToErrorReason(reason domain.ErrorReason) *apiContract.ErrorReason {
 	switch reason {
 	case domain.ErrorReasonWhatsappNumberInvalid:
-		return apiContract.INVALID.Ptr()
+		return apiContract.WHATSAPP_NUMBER_INVALID.Ptr()
 	case domain.ErrorReasonWhatsappNumberNotRegistered:
-		return apiContract.NOT_REGISTERED.Ptr()
+		return apiContract.WHATSAPP_NUMBER_NOT_REGISTERED.Ptr()
+	case domain.ErrorReasonOutsideOperationalHours:
+		return apiContract.OUTSIDE_OPERATIONAL_HOURS.Ptr()
 	default:
 		return nil
 	}
