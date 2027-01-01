@@ -50,6 +50,15 @@ export const productForm = {
   submitButton: (page: Page) => page.getByRole('button', { name: 'Submit' }),
 };
 
+export const roleForm = {
+  nameInput: (page: Page) => page.getByLabel('Name', { exact: true }),
+  moduleSwitch: (page: Page, module: string) =>
+    page.getByRole('switch', { name: module, exact: true }),
+  actionCheckbox: (page: Page, module: string, action: string) =>
+    page.getByRole('checkbox', { name: `${module}: ${action}`, exact: true }),
+  submitButton: (page: Page) => page.getByRole('button', { name: 'Submit' }),
+};
+
 export const walletList = {
   createLink: (page: Page) => page.locator('a[href="/wallets/create"]'),
   walletItem: (page: Page, name: string) =>

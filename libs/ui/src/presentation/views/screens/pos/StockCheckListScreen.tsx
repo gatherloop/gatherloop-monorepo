@@ -12,9 +12,9 @@ import { StockCheck, Profile } from '../../../../domain';
 export type StockCheckListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onViewMenuPress: (stockCheck: StockCheck) => void;
-  onEditMenuPress: (stockCheck: StockCheck) => void;
-  onDeleteMenuPress: (stockCheck: StockCheck) => void;
+  onViewMenuPress?: (stockCheck: StockCheck) => void;
+  onEditMenuPress?: (stockCheck: StockCheck) => void;
+  onDeleteMenuPress?: (stockCheck: StockCheck) => void;
   onViewPurchaseListMenuPress: (stockCheck: StockCheck) => void;
   onRetryButtonPress: () => void;
   variant: StockCheckListProps['variant'];
@@ -56,9 +56,11 @@ export const StockCheckListScreen = ({
       currentProfile={currentProfile}
       title="Stock Checks"
       rightActionItem={
-        <Link href="/stock-checks/create">
-          <Button size="$3" icon={Plus} variant="outlined" />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/stock-checks/create">
+            <Button size="$3" icon={Plus} variant="outlined" />
+          </Link>
+        )
       }
     >
       <StockCheckList

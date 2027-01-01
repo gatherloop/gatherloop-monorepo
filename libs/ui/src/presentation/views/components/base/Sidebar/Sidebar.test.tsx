@@ -2,6 +2,9 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Sidebar } from './Sidebar';
+import { getAccessibleItems, getLandingPath } from './Sidebar.items';
+import { UserInfoProvider } from '../UserInfo';
+import { allPermissions, Permission, UserInfo } from '../../../../../domain';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -19,7 +22,68 @@ const profile = {
   createdAt: '2024-03-20T00:00:00.000Z',
 };
 
+const createUserInfo = (
+  permissions: Permission[],
+  isSuperAdmin = false
+): UserInfo => ({
+  id: 1,
+  username: 'kasir',
+  name: 'Kasir',
+  role: { id: 2, name: 'Cashier', isSuperAdmin },
+  permissions,
+});
+
+describe('menu items', () => {
+  const cashier = createUserInfo(['rental.view', 'product.view']);
+
+  it('keeps only accessible pages and drops empty groups', () => {
+    expect(
+      getAccessibleItems(cashier).map(({ title, subItems }) => [
+        title,
+        subItems?.map((subItem) => subItem.title),
+      ])
+    ).toEqual([
+      ['Sales', ['Rentals']],
+      ['Inventory', ['Products']],
+    ]);
+  });
+
+  it('shows everything to a super admin and when the user is unknown', () => {
+    expect(getAccessibleItems(createUserInfo([], true))).toHaveLength(6);
+    expect(getAccessibleItems(null)).toHaveLength(6);
+  });
+
+  it('shows Settings only to a super admin', () => {
+    const getTitles = (userInfo: UserInfo) =>
+      getAccessibleItems(userInfo).map(({ title }) => title);
+
+    expect(getTitles(createUserInfo([], true))).toContain('Settings');
+    expect(getTitles(createUserInfo([...allPermissions]))).not.toContain(
+      'Settings'
+    );
+  });
+
+  it('lands on the first accessible page', () => {
+    expect(getLandingPath(createUserInfo([], true))).toBe('/');
+    expect(getLandingPath(cashier)).toBe('/rentals');
+    expect(getLandingPath(createUserInfo([]))).toBeNull();
+  });
+});
+
 describe('Sidebar', () => {
+  it('hides the modules the role cannot view', () => {
+    render(
+      <UserInfoProvider userInfo={createUserInfo(['product.view'])}>
+        <Sidebar onLogoutPress={jest.fn()} currentProfile={profile} />
+      </UserInfoProvider>
+    );
+
+    expect(screen.getByText('Products')).toBeTruthy();
+    expect(screen.queryByText('Categories')).toBeNull();
+    expect(screen.queryByText('Dashboard')).toBeNull();
+    expect(screen.queryByText('Finance')).toBeNull();
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
   });

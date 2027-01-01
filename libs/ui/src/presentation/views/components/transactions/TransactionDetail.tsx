@@ -354,19 +354,25 @@ export const TransactionDetail = ({
       </YStack>
 
       {source === 'order' &&
-        (completedAt ? (
-          <Button
-            icon={RotateCcw}
-            theme="active"
-            onPress={onUncompleteButtonPress}
-          >
-            Mark as Preparing
-          </Button>
-        ) : (
-          <Button icon={CheckCircle} theme="active" onPress={onCompleteButtonPress}>
-            Mark as Ready
-          </Button>
-        ))}
+        (completedAt
+          ? onUncompleteButtonPress && (
+              <Button
+                icon={RotateCcw}
+                theme="active"
+                onPress={onUncompleteButtonPress}
+              >
+                Mark as Preparing
+              </Button>
+            )
+          : onCompleteButtonPress && (
+              <Button
+                icon={CheckCircle}
+                theme="active"
+                onPress={onCompleteButtonPress}
+              >
+                Mark as Ready
+              </Button>
+            ))}
 
       {transactionCoupons.length > 0 && (
         <>

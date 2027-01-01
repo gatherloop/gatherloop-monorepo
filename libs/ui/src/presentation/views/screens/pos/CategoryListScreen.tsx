@@ -12,9 +12,9 @@ import { Category, Profile } from '../../../../domain';
 export type CategoryListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (category: Category) => void;
-  onDeleteMenuPress: (category: Category) => void;
-  onItemPress: (category: Category) => void;
+  onEditMenuPress?: (category: Category) => void;
+  onDeleteMenuPress?: (category: Category) => void;
+  onItemPress?: (category: Category) => void;
   onRetryButtonPress: () => void;
   variant: CategoryListProps['variant'];
   isRevalidating?: boolean;
@@ -46,9 +46,11 @@ export const CategoryListScreen = ({
       currentProfile={currentProfile}
       title="Categories"
       rightActionItem={
-        <Link href="/categories/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/categories/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <CategoryList

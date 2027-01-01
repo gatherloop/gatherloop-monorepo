@@ -122,6 +122,7 @@ jest.mock('../hooks', () => ({
   useCouponList: () => couponListCtrl,
   useAuthLogout: () => authLogoutCtrl,
   useCurrentProfile: () => null,
+  usePermission: () => () => true,
   useUsecase: () => transactionCreateCtrl,
 }));
 

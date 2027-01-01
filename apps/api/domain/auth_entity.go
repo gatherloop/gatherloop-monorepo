@@ -7,8 +7,16 @@ type User struct {
 	Username  string
 	Name      string
 	Password  string
+	Role      Role
 	CreatedAt time.Time
 	DeletedAt *time.Time
+}
+
+type Session struct {
+	AccessToken      string
+	RefreshToken     string
+	RefreshExpiresAt time.Time
+	User             User
 }
 
 type LoginRequest struct {

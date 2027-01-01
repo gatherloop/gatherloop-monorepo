@@ -10,7 +10,7 @@ import { TagListScreen, TagListScreenProps } from '../../views/screens/pos/TagLi
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type TagListHandlerProps = {
@@ -28,6 +28,7 @@ export const TagListHandler = ({
 }: TagListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const tagList = useUsecase(tagListUsecase);
   const tagDelete = useUsecase(tagDeleteUsecase);
   const router = useRouter();
@@ -57,22 +58,38 @@ export const TagListHandler = ({
     <TagListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(tag: Tag) =>
-        router.push(`/tags/${tag.id}`)
+      onEditMenuPress={
+        can('tag.update')
+          ? (tag: Tag) =>
+            router.push(`/tags/${tag.id}`)
+          : undefined
       }
-      onAssignMenuPress={(tag: Tag) =>
-        router.push(`/tags/${tag.id}/assign`)
+      onAssignMenuPress={
+        can('tag.assign')
+          ? (tag: Tag) =>
+            router.push(`/tags/${tag.id}/assign`)
+          : undefined
       }
-      onItemPress={(tag: Tag) =>
-        router.push(`/tags/${tag.id}`)
+      onItemPress={
+        can('tag.update')
+          ? (tag: Tag) =>
+            router.push(`/tags/${tag.id}`)
+          : undefined
       }
-      onDeleteMenuPress={(tag: Tag) =>
-        tagDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          tagId: tag.id,
-        })
+      onDeleteMenuPress={
+        can('tag.delete')
+          ? (tag: Tag) =>
+            tagDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              tagId: tag.id,
+            })
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/tags/create')}
+      onEmptyActionPress={
+        can('tag.create')
+          ? () => router.push('/tags/create')
+          : undefined
+      }
       onRetryButtonPress={() => tagList.dispatch({ type: 'FETCH' })}
       isRevalidating={tagList.state.type === 'revalidating'}
       variant={match(tagList.state)

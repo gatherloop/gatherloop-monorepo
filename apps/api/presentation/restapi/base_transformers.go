@@ -28,7 +28,7 @@ func WriteErrorWithStatus(ctx context.Context, w http.ResponseWriter, err apiCon
 	}
 
 	switch err.Code {
-	case apiContract.BAD_REQUEST, apiContract.NOT_FOUND, apiContract.UNAUTHORIZED:
+	case apiContract.BAD_REQUEST, apiContract.NOT_FOUND, apiContract.UNAUTHORIZED, apiContract.FORBIDDEN:
 		log.WarnContext(ctx, "request error", attrs...)
 	default:
 		log.ErrorContext(ctx, "request error", attrs...)
@@ -51,6 +51,8 @@ func ToHttpStatus(err apiContract.Error) int {
 		return http.StatusNotFound
 	case apiContract.UNAUTHORIZED:
 		return http.StatusUnauthorized
+	case apiContract.FORBIDDEN:
+		return http.StatusForbidden
 	case apiContract.INTERNAL_SERVER_ERROR:
 		return http.StatusInternalServerError
 	default:
@@ -66,6 +68,8 @@ func ToErrorCode(errorType domain.ErrorType) apiContract.ErrorCode {
 		return apiContract.NOT_FOUND
 	case domain.Unauthorized:
 		return apiContract.UNAUTHORIZED
+	case domain.Forbidden:
+		return apiContract.FORBIDDEN
 	case domain.InternalServerError:
 		return apiContract.INTERNAL_SERVER_ERROR
 	case domain.BadGateway:

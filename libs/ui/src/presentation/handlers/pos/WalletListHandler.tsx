@@ -1,7 +1,7 @@
 import { useRouter } from 'solito/router';
 import { match, P } from 'ts-pattern';
 import { useCallback } from 'react';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 import { AuthLogoutUsecase, WalletListUsecase, ProfileFindUsecase } from '../../../domain';
 import { Wallet } from '../../../domain';
@@ -20,6 +20,7 @@ export const WalletListHandler = ({
 }: WalletListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const walletList = useUsecase(walletListUsecase);
   const router = useRouter();
 
@@ -33,8 +34,11 @@ export const WalletListHandler = ({
     <WalletListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(wallet: Wallet) =>
-        router.push(`/wallets/${wallet.id}`)
+      onEditMenuPress={
+        can('wallet.update')
+          ? (wallet: Wallet) =>
+            router.push(`/wallets/${wallet.id}`)
+          : undefined
       }
       onItemPress={(wallet: Wallet) =>
         router.push(`/wallets/${wallet.id}/transfers`)
@@ -42,7 +46,11 @@ export const WalletListHandler = ({
       onTransferMenuPress={(wallet: Wallet) =>
         router.push(`/wallets/${wallet.id}/transfers`)
       }
-      onEmptyActionPress={() => router.push('/wallets/create')}
+      onEmptyActionPress={
+        can('wallet.create')
+          ? () => router.push('/wallets/create')
+          : undefined
+      }
       onRetryButtonPress={() => walletList.dispatch({ type: 'FETCH' })}
       isRevalidating={walletList.state.type === 'revalidating'}
       variant={match(walletList.state)

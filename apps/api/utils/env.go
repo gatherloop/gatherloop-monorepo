@@ -25,6 +25,8 @@ type Env struct {
 	ServiceName        string
 	CorsAllowedOrigins []string
 
+	AccessTokenLifetimeSeconds int
+
 	DokuBaseURL              string
 	DokuClientId             string
 	DokuClientSecret         string
@@ -75,6 +77,8 @@ func GetEnv() Env {
 		AppEnv:             appEnv,
 		ServiceName:        serviceName,
 		CorsAllowedOrigins: parseCorsAllowedOrigins(os.Getenv("CORS_ALLOWED_ORIGINS")),
+
+		AccessTokenLifetimeSeconds: parseIntWithDefault(os.Getenv("ACCESS_TOKEN_LIFETIME_SECONDS"), 600),
 
 		DokuBaseURL:              getCredential("DOKU_BASE_URL"),
 		DokuClientId:             getCredential("DOKU_CLIENT_ID"),

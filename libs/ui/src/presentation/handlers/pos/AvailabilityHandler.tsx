@@ -10,7 +10,7 @@ import {
   ProfileFindUsecase,
 } from '../../../domain';
 import { buildAvailabilityUpdateForm, toAvailabilityUpdateForm } from '../../../utils';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 import {
   AvailabilityScreen,
   AvailabilityScreenProps,
@@ -33,6 +33,7 @@ export const AvailabilityHandler = ({
 }: AvailabilityHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const availabilityList = useUsecase(availabilityListUsecase);
   const availabilityUpdate = useUsecase(availabilityUpdateUsecase);
   const availabilityMovementList = useUsecase(availabilityMovementListUsecase);
@@ -71,11 +72,14 @@ export const AvailabilityHandler = ({
     <AvailabilityScreen
       products={products}
       defaultValues={toAvailabilityUpdateForm(products)}
-      onSubmit={(values) =>
-        availabilityUpdate.dispatch({
-          type: 'SUBMIT',
-          values: buildAvailabilityUpdateForm(products, values),
-        })
+      onSubmit={
+        can('availability.update')
+          ? (values) =>
+            availabilityUpdate.dispatch({
+              type: 'SUBMIT',
+              values: buildAvailabilityUpdateForm(products, values),
+            })
+          : undefined
       }
       isSubmitDisabled={availabilityUpdate.state.type === 'submitting'}
       isSubmitting={availabilityUpdate.state.type === 'submitting'}

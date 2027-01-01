@@ -11,18 +11,12 @@ import {
 } from '@gatherloop-pos/ui/pos';
 import { QueryClient } from '@tanstack/react-query';
 import { GetServerSideProps } from 'next';
+import { withPageAccess } from '../../../utils/withPageAccess';
 
 export const getServerSideProps: GetServerSideProps<
   TransactionUpdateProps,
   { transactionId: string }
-> = async (ctx) => {
-  const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
-  if (!isLoggedIn) {
-    return {
-      redirect: { destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`, permanent: false },
-    };
-  }
-
+> = withPageAccess('transaction.update', async (ctx) => {
   const client = new QueryClient();
   const transactionRepository = new ApiTransactionRepository(client);
   const productRepository = new ApiProductRepository(client);
@@ -82,6 +76,6 @@ export const getServerSideProps: GetServerSideProps<
       },
     }),
   };
-};
+});
 
 export default TransactionUpdate;

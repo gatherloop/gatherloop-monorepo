@@ -9,7 +9,7 @@ import { RentalListScreen, RentalListScreenProps } from '../../views/screens/pos
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useRentalList, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useRentalList, useCurrentProfile, usePermission } from '../hooks';
 
 export type RentalListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
@@ -26,6 +26,7 @@ export const RentalListHandler = ({
 }: RentalListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const rentalList = useRentalList(rentalListUsecase);
   const rentalDelete = useUsecase(rentalDeleteUsecase);
   const router = useRouter();
@@ -49,13 +50,21 @@ export const RentalListHandler = ({
     <RentalListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onDeleteMenuPress={(rental) =>
-        rentalDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          rentalId: rental.id,
-        })
+      onDeleteMenuPress={
+        can('rental.delete')
+          ? (rental) =>
+            rentalDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              rentalId: rental.id,
+            })
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/rentals/checkin')}
+      isCheckoutButtonShown={can('rental.checkout')}
+      onEmptyActionPress={
+        can('rental.checkin')
+          ? () => router.push('/rentals/checkin')
+          : undefined
+      }
       onRetryButtonPress={() => rentalList.dispatch({ type: 'FETCH' })}
       isRevalidating={rentalList.state.type === 'revalidating'}
       isChangingParams={rentalList.state.type === 'changingParams'}

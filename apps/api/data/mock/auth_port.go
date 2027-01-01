@@ -13,6 +13,7 @@ import (
 	domain "apps/api/domain"
 	context "context"
 	reflect "reflect"
+	time "time"
 
 	gomock "go.uber.org/mock/gomock"
 )
@@ -39,6 +40,49 @@ func NewMockAuthRepoPort(ctrl *gomock.Controller) *MockAuthRepoPort {
 // EXPECT returns an object that allows the caller to indicate expected use.
 func (m *MockAuthRepoPort) EXPECT() *MockAuthRepoPortMockRecorder {
 	return m.recorder
+}
+
+// CreateRefreshToken mocks base method.
+func (m *MockAuthRepoPort) CreateRefreshToken(ctx context.Context, refreshToken domain.RefreshToken) *domain.Error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateRefreshToken", ctx, refreshToken)
+	ret0, _ := ret[0].(*domain.Error)
+	return ret0
+}
+
+// CreateRefreshToken indicates an expected call of CreateRefreshToken.
+func (mr *MockAuthRepoPortMockRecorder) CreateRefreshToken(ctx, refreshToken any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateRefreshToken", reflect.TypeOf((*MockAuthRepoPort)(nil).CreateRefreshToken), ctx, refreshToken)
+}
+
+// ExtendRefreshTokenById mocks base method.
+func (m *MockAuthRepoPort) ExtendRefreshTokenById(ctx context.Context, id int64, expiresAt time.Time) *domain.Error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ExtendRefreshTokenById", ctx, id, expiresAt)
+	ret0, _ := ret[0].(*domain.Error)
+	return ret0
+}
+
+// ExtendRefreshTokenById indicates an expected call of ExtendRefreshTokenById.
+func (mr *MockAuthRepoPortMockRecorder) ExtendRefreshTokenById(ctx, id, expiresAt any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExtendRefreshTokenById", reflect.TypeOf((*MockAuthRepoPort)(nil).ExtendRefreshTokenById), ctx, id, expiresAt)
+}
+
+// GetRefreshTokenByHash mocks base method.
+func (m *MockAuthRepoPort) GetRefreshTokenByHash(ctx context.Context, tokenHash string) (domain.RefreshToken, *domain.Error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetRefreshTokenByHash", ctx, tokenHash)
+	ret0, _ := ret[0].(domain.RefreshToken)
+	ret1, _ := ret[1].(*domain.Error)
+	return ret0, ret1
+}
+
+// GetRefreshTokenByHash indicates an expected call of GetRefreshTokenByHash.
+func (mr *MockAuthRepoPortMockRecorder) GetRefreshTokenByHash(ctx, tokenHash any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetRefreshTokenByHash", reflect.TypeOf((*MockAuthRepoPort)(nil).GetRefreshTokenByHash), ctx, tokenHash)
 }
 
 // GetUserById mocks base method.
@@ -69,6 +113,20 @@ func (m *MockAuthRepoPort) GetUserByUsername(ctx context.Context, username strin
 func (mr *MockAuthRepoPortMockRecorder) GetUserByUsername(ctx, username any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserByUsername", reflect.TypeOf((*MockAuthRepoPort)(nil).GetUserByUsername), ctx, username)
+}
+
+// RevokeRefreshTokenByHash mocks base method.
+func (m *MockAuthRepoPort) RevokeRefreshTokenByHash(ctx context.Context, tokenHash string, revokedAt time.Time) *domain.Error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RevokeRefreshTokenByHash", ctx, tokenHash, revokedAt)
+	ret0, _ := ret[0].(*domain.Error)
+	return ret0
+}
+
+// RevokeRefreshTokenByHash indicates an expected call of RevokeRefreshTokenByHash.
+func (mr *MockAuthRepoPortMockRecorder) RevokeRefreshTokenByHash(ctx, tokenHash, revokedAt any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RevokeRefreshTokenByHash", reflect.TypeOf((*MockAuthRepoPort)(nil).RevokeRefreshTokenByHash), ctx, tokenHash, revokedAt)
 }
 
 // UpdateUserById mocks base method.

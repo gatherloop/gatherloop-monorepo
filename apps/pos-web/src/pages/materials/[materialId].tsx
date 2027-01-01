@@ -9,21 +9,12 @@ import {
 } from '@gatherloop-pos/ui/pos';
 import { GetServerSideProps } from 'next';
 import { QueryClient } from '@tanstack/react-query';
+import { withPageAccess } from '../../utils/withPageAccess';
 
 export const getServerSideProps: GetServerSideProps<
   MaterialUpdateProps,
   { materialId: string }
-> = async (ctx) => {
-  const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
-  if (!isLoggedIn) {
-    return {
-      redirect: {
-        destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`,
-        permanent: false,
-      },
-    };
-  }
-
+> = withPageAccess('material.update', async (ctx) => {
   const client = new QueryClient();
   const materialRepository = new ApiMaterialRepository(client);
   const supplierRepository = new ApiSupplierRepository(client);
@@ -52,6 +43,6 @@ export const getServerSideProps: GetServerSideProps<
       supplierListParams: { suppliers, totalItem, itemPerPage: 100 },
     },
   };
-};
+});
 
 export default MaterialUpdate;

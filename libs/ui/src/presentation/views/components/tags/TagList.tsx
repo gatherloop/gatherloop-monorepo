@@ -8,10 +8,10 @@ import { TagListItem } from './TagListItem';
 export type TagListProps = {
   onRetryButtonPress: () => void;
   onEmptyActionPress?: () => void;
-  onDeleteMenuPress: (tag: Tag) => void;
-  onEditMenuPress: (tag: Tag) => void;
-  onAssignMenuPress: (tag: Tag) => void;
-  onItemPress: (tag: Tag) => void;
+  onDeleteMenuPress?: (tag: Tag) => void;
+  onEditMenuPress?: (tag: Tag) => void;
+  onAssignMenuPress?: (tag: Tag) => void;
+  onItemPress?: (tag: Tag) => void;
   isRevalidating?: boolean;
   variant:
     | { type: 'loading' }
@@ -53,10 +53,16 @@ export const TagList = ({
                 color={item.color}
                 isHighlighted={item.isHighlighted}
                 variantCount={item.variantCount}
-                onDeleteMenuPress={() => onDeleteMenuPress(item)}
-                onEditMenuPress={() => onEditMenuPress(item)}
-                onAssignMenuPress={() => onAssignMenuPress(item)}
-                onPress={() => onItemPress(item)}
+                onDeleteMenuPress={
+                  onDeleteMenuPress ? () => onDeleteMenuPress(item) : undefined
+                }
+                onEditMenuPress={
+                  onEditMenuPress ? () => onEditMenuPress(item) : undefined
+                }
+                onAssignMenuPress={
+                  onAssignMenuPress ? () => onAssignMenuPress(item) : undefined
+                }
+                onPress={onItemPress ? () => onItemPress(item) : undefined}
               />
             )}
             ItemSeparatorComponent={() => <YStack height="$1" />}

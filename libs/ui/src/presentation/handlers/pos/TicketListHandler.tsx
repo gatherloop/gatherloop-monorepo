@@ -10,7 +10,7 @@ import { TicketListScreen, TicketListScreenProps } from '../../views/screens/pos
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useTicketList, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useTicketList, useCurrentProfile, usePermission } from '../hooks';
 
 export type TicketListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
@@ -27,6 +27,7 @@ export const TicketListHandler = ({
 }: TicketListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const ticketList = useTicketList(ticketListUsecase);
   const ticketDelete = useUsecase(ticketDeleteUsecase);
   const router = useRouter();
@@ -50,15 +51,30 @@ export const TicketListHandler = ({
     <TicketListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(ticket: Ticket) => router.push(`/tickets/${ticket.id}`)}
-      onItemPress={(ticket: Ticket) => router.push(`/tickets/${ticket.id}`)}
-      onDeleteMenuPress={(ticket: Ticket) =>
-        ticketDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          ticketId: ticket.id,
-        })
+      onEditMenuPress={
+        can('ticket.update')
+          ? (ticket: Ticket) => router.push(`/tickets/${ticket.id}`)
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/tickets/create')}
+      onItemPress={
+        can('ticket.update')
+          ? (ticket: Ticket) => router.push(`/tickets/${ticket.id}`)
+          : undefined
+      }
+      onDeleteMenuPress={
+        can('ticket.delete')
+          ? (ticket: Ticket) =>
+            ticketDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              ticketId: ticket.id,
+            })
+          : undefined
+      }
+      onEmptyActionPress={
+        can('ticket.create')
+          ? () => router.push('/tickets/create')
+          : undefined
+      }
       onRetryButtonPress={() => ticketList.dispatch({ type: 'FETCH' })}
       isRevalidating={ticketList.state.type === 'revalidating'}
       variant={match(ticketList.state)

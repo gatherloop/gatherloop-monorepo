@@ -9,9 +9,9 @@ export type TagListItemProps = {
   color: TagColor;
   isHighlighted: boolean;
   variantCount: number;
-  onAssignMenuPress: () => void;
-  onEditMenuPress: () => void;
-  onDeleteMenuPress: () => void;
+  onAssignMenuPress?: () => void;
+  onEditMenuPress?: () => void;
+  onDeleteMenuPress?: () => void;
 } & XStackProps;
 
 export const TagListItem = ({

@@ -19,7 +19,7 @@ export type TableUpdateScreenProps = {
   serverError?: string;
   table: Table | null;
   onPrintPress: () => void;
-  onRegenerateCodePress: () => void;
+  onRegenerateCodePress?: () => void;
   isRegenerateAlertOpen: boolean;
   isRegenerateButtonDisabled: boolean;
   onRegenerateCancel: () => void;

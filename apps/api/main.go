@@ -117,6 +117,8 @@ func main() {
 	customerRepoPort := mysql.NewCustomerRepoPort(db)
 	paymentRepoPort := mysql.NewPaymentRepoPort(db)
 	authRepoPort := mysql.NewAuthRepoPort(db)
+	roleRepoPort := mysql.NewRoleRepoPort(db)
+	userRepoPort := mysql.NewUserRepoPort(db)
 	calculationRepoPort := mysql.NewCalculationRepoPort(db)
 	rentalRepoPort := mysql.NewRentalRepoPort(db)
 	stockCheckRepoPort := mysql.NewStockCheckRepoPort(db)
@@ -217,6 +219,8 @@ func main() {
 	)
 	budgetUsecase := domain.NewBudgetUsecase(budgetRepoPort)
 	authUsecase := domain.NewAuthUsecase(authRepoPort)
+	roleUsecase := domain.NewRoleUsecase(roleRepoPort)
+	userUsecase := domain.NewUserUsecase(userRepoPort, roleRepoPort)
 	calculationUsecase := domain.NewCalculationUsecase(calculationRepoPort, walletRepoPort)
 	rentalUsecase := domain.NewRentalUsecase(rentalRepoPort, variantRepoPort, transactionRepoPort, ticketRepoPort)
 	stockCheckUsecase := domain.NewStockCheckUsecase(stockCheckRepoPort, materialRepoPort)
@@ -253,32 +257,38 @@ func main() {
 	availabilityHandler := restapi.NewAvailabilityHandler(availabilityUsecase)
 	publicHandler := restapi.NewPublicHandler(productUsecase, categoryUsecase, variantUsecase, tableUsecase)
 	kdsDeviceHandler := restapi.NewKdsDeviceHandler(kdsDeviceUsecase)
+	roleHandler := restapi.NewRoleHandler(roleUsecase)
+	userHandler := restapi.NewUserHandler(userUsecase)
 
-	restapi.NewAuthRouter(authHandler).AddRouter(router)
-	restapi.NewProfileRouter(profileHandler).AddRouter(router)
-	restapi.NewBudgetRouter(budgetHandler).AddRouter(router)
-	restapi.NewCategoryRouter(categoryHandler).AddRouter(router)
-	restapi.NewTagRouter(tagHandler).AddRouter(router)
-	restapi.NewCouponRouter(couponHandler).AddRouter(router)
-	restapi.NewTicketRouter(ticketHandler).AddRouter(router)
-	restapi.NewTableRouter(tableHandler).AddRouter(router)
-	restapi.NewCartRouter(cartHandler).AddRouter(router)
-	restapi.NewCustomerRouter(customerHandler).AddRouter(router)
-	restapi.NewPaymentRouter(paymentHandler).AddRouter(router)
-	restapi.NewPaymentVerificationRouter(paymentVerificationHandler).AddRouter(router)
-	restapi.NewExpenseRouter(expenseHandler).AddRouter(router)
-	restapi.NewMaterialRouter(materialHandler).AddRouter(router)
-	restapi.NewSupplierRouter(supplierHandler).AddRouter(router)
-	restapi.NewVariantRouter(variantHandler).AddRouter(router)
-	restapi.NewProductRouter(productHandler).AddRouter(router)
-	restapi.NewTransactionRouter(transactionHandler).AddRouter(router)
-	restapi.NewWalletRouter(walletHandler).AddRouter(router)
-	restapi.NewCalculationRouter(calculationHandler).AddRouter(router)
-	restapi.NewRentalRouter(rentalHandler).AddRouter(router)
-	restapi.NewStockCheckRouter(stockCheckHandler).AddRouter(router)
-	restapi.NewAvailabilityRouter(availabilityHandler).AddRouter(router)
-	restapi.NewPublicRouter(publicHandler).AddRouter(router)
-	restapi.NewKdsDeviceRouter(kdsDeviceHandler).AddRouter(router)
+	restapi.AddRoutes(router, restapi.Handlers{
+		Auth:                authHandler,
+		Profile:             profileHandler,
+		Budget:              budgetHandler,
+		Category:            categoryHandler,
+		Tag:                 tagHandler,
+		Coupon:              couponHandler,
+		Ticket:              ticketHandler,
+		Table:               tableHandler,
+		Cart:                cartHandler,
+		Customer:            customerHandler,
+		Payment:             paymentHandler,
+		PaymentVerification: paymentVerificationHandler,
+		Expense:             expenseHandler,
+		Material:            materialHandler,
+		Supplier:            supplierHandler,
+		Variant:             variantHandler,
+		Product:             productHandler,
+		Transaction:         transactionHandler,
+		Wallet:              walletHandler,
+		Calculation:         calculationHandler,
+		Rental:              rentalHandler,
+		StockCheck:          stockCheckHandler,
+		Availability:        availabilityHandler,
+		Public:              publicHandler,
+		KdsDevice:           kdsDeviceHandler,
+		Role:                roleHandler,
+		User:                userHandler,
+	}, restapi.NewAuthMiddleware(authUsecase))
 
 	router.HandleFunc("/health-check", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("success"))

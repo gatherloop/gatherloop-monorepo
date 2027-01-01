@@ -107,6 +107,7 @@ export default defineConfig({
         text: 'Operations',
         items: [
           { text: 'Tickets', link: '/operations/tickets' },
+          { text: 'Roles & Users', link: '/operations/roles-and-users' },
         ],
       },
       {

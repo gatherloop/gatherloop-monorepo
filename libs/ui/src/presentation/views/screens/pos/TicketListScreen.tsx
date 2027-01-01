@@ -8,9 +8,9 @@ import { Ticket, Profile } from '../../../../domain';
 export type TicketListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (ticket: Ticket) => void;
-  onDeleteMenuPress: (ticket: Ticket) => void;
-  onItemPress: (ticket: Ticket) => void;
+  onEditMenuPress?: (ticket: Ticket) => void;
+  onDeleteMenuPress?: (ticket: Ticket) => void;
+  onItemPress?: (ticket: Ticket) => void;
   onRetryButtonPress: () => void;
   variant: TicketListProps['variant'];
   isRevalidating?: boolean;
@@ -42,9 +42,11 @@ export const TicketListScreen = ({
       currentProfile={currentProfile}
       title="Tickets"
       rightActionItem={
-        <Link href="/tickets/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/tickets/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <TicketList

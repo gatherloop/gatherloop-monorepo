@@ -10,7 +10,7 @@ import { CategoryListScreen, CategoryListScreenProps } from '../../views/screens
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type CategoryListHandlerProps = {
@@ -28,6 +28,7 @@ export const CategoryListHandler = ({
 }: CategoryListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const categoryList = useUsecase(categoryListUsecase);
   const categoryDelete = useUsecase(categoryDeleteUsecase);
   const router = useRouter();
@@ -57,19 +58,32 @@ export const CategoryListHandler = ({
     <CategoryListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(category: Category) =>
-        router.push(`/categories/${category.id}`)
+      onEditMenuPress={
+        can('category.update')
+          ? (category: Category) =>
+            router.push(`/categories/${category.id}`)
+          : undefined
       }
-      onItemPress={(category: Category) =>
-        router.push(`/categories/${category.id}`)
+      onItemPress={
+        can('category.update')
+          ? (category: Category) =>
+            router.push(`/categories/${category.id}`)
+          : undefined
       }
-      onDeleteMenuPress={(category: Category) =>
-        categoryDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          categoryId: category.id,
-        })
+      onDeleteMenuPress={
+        can('category.delete')
+          ? (category: Category) =>
+            categoryDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              categoryId: category.id,
+            })
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/categories/create')}
+      onEmptyActionPress={
+        can('category.create')
+          ? () => router.push('/categories/create')
+          : undefined
+      }
       onRetryButtonPress={() => categoryList.dispatch({ type: 'FETCH' })}
       isRevalidating={categoryList.state.type === 'revalidating'}
       variant={match(categoryList.state)

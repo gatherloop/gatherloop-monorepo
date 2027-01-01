@@ -1,12 +1,9 @@
 import { SupplierCreate } from '@gatherloop-pos/ui/pos';
-import { GetServerSideProps } from 'next';
+import { withPageAccess } from '../../utils/withPageAccess';
 
-export const getServerSideProps: GetServerSideProps = async (ctx) => {
-  const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
-  return {
-    props: {},
-    redirect: isLoggedIn ? undefined : { destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}` },
-  };
-};
+export const getServerSideProps = withPageAccess(
+  'supplier.create',
+  async () => ({ props: {} })
+);
 
 export default SupplierCreate;

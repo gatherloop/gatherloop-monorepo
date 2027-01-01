@@ -13,8 +13,10 @@ import {
   RentalCheckoutUsecase,
   RentalListUsecase,
   ProfileFindUsecase,
+  Permission,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -377,4 +379,32 @@ describe('RentalCheckoutHandler', () => {
       expect(screen.getByText('Rental 1')).toBeTruthy();
     });
   });
+
+  it.each<[string, Permission[]]>([
+    ['/transactions/1/detail', ['transaction.view']],
+    ['/rentals', []],
+  ])(
+    'should navigate to "%s" after checkout with only %j',
+    async (path, permissions) => {
+      const user = userEvent.setup();
+      renderWithPermissions(
+        <RentalCheckoutHandler {...createProps()} />,
+        permissions
+      );
+      await act(async () => {
+        await flushPromises();
+      });
+
+      await user.click(screen.getByText('Rental 1'));
+      await act(async () => {
+        await flushPromises();
+      });
+      await user.click(screen.getByRole('button', { name: 'Submit' }));
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(mockRouterPush).toHaveBeenCalledWith(path);
+    }
+  );
 });

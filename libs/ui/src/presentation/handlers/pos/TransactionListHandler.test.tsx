@@ -158,6 +158,7 @@ const authLogoutCtrl = {
 
 jest.mock('../hooks', () => ({
   useCurrentProfile: () => null,
+  usePermission: () => () => true,
   useTransactionPay: () => ({
     state: transactionPayCtrl.state,
     dispatch: transactionPayCtrl.dispatch,

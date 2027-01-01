@@ -10,7 +10,7 @@ import { VariantListScreen, VariantListScreenProps } from '../../views/screens/p
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useFocusEffect } from '../../../utils';
-import { useUsecase, useAuthLogout, useVariantDelete, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useVariantDelete, useCurrentProfile, usePermission } from '../hooks';
 
 export type VariantListHandlerProps = {
   authLogoutUsecase: AuthLogoutUsecase;
@@ -27,6 +27,7 @@ export const VariantListHandler = ({
 }: VariantListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const variantList = useUsecase(variantListUsecase);
   const variantDelete = useVariantDelete(variantDeleteUsecase);
   const router = useRouter();
@@ -51,19 +52,32 @@ export const VariantListHandler = ({
     <VariantListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(variant: Variant) =>
-        router.push(`/variants/${variant.id}`)
+      onEditMenuPress={
+        can('product.update')
+          ? (variant: Variant) =>
+            router.push(`/variants/${variant.id}`)
+          : undefined
       }
-      onDeleteMenuPress={(variant: Variant) =>
-        variantDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          variantId: variant.id,
-        })
+      onDeleteMenuPress={
+        can('product.update')
+          ? (variant: Variant) =>
+            variantDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              variantId: variant.id,
+            })
+          : undefined
       }
-      onItemPress={(variant: Variant) =>
-        router.push(`/variants/${variant.id}`)
+      onItemPress={
+        can('product.update')
+          ? (variant: Variant) =>
+            router.push(`/variants/${variant.id}`)
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/variants/create')}
+      onEmptyActionPress={
+        can('product.update')
+          ? () => router.push('/variants/create')
+          : undefined
+      }
       onRetryButtonPress={() => variantList.dispatch({ type: 'FETCH' })}
       isRevalidating={variantList.state.type === 'revalidating'}
       variant={match(variantList.state)

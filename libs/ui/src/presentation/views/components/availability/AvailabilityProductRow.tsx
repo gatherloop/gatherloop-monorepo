@@ -10,6 +10,7 @@ export type AvailabilityProductRowProps = {
   productIndex: number;
   variantIndexByVariantId: Map<number, number>;
   hidden: boolean;
+  isReadOnly: boolean;
   onViewHistoryPress: AvailabilityViewHistoryPress;
 };
 
@@ -18,6 +19,7 @@ export const AvailabilityProductRow = ({
   productIndex,
   variantIndexByVariantId,
   hidden,
+  isReadOnly,
   onViewHistoryPress,
 }: AvailabilityProductRowProps) => {
   const isAvailableFieldName = `products.${productIndex}.isAvailable`;
@@ -34,7 +36,11 @@ export const AvailabilityProductRow = ({
       display={hidden ? 'none' : 'flex'}
     >
       <XStack gap="$3" alignItems="center" paddingVertical="$3" paddingHorizontal="$3">
-        <Switch name={isAvailableFieldName} id={isAvailableFieldName} />
+        <Switch
+          name={isAvailableFieldName}
+          id={isAvailableFieldName}
+          disabled={isReadOnly}
+        />
         <Label flex={1} htmlFor={isAvailableFieldName} numberOfLines={1}>
           {product.productName}
         </Label>
@@ -44,6 +50,7 @@ export const AvailabilityProductRow = ({
             id={availableQuantityFieldName}
             width={120}
             min={0}
+            disabled={isReadOnly}
             error={isNegative}
           />
         )}
@@ -76,6 +83,7 @@ export const AvailabilityProductRow = ({
               isAvailableFieldName={`variants.${variantIndex}.isAvailable`}
               availableQuantityFieldName={`variants.${variantIndex}.availableQuantity`}
               showQuantity={product.availabilityTracking === 'variant'}
+              isReadOnly={isReadOnly}
               onViewHistoryPress={onViewHistoryPress}
             />
           );

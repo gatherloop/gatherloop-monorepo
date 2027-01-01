@@ -8,7 +8,12 @@ import {
 import { match, P } from 'ts-pattern';
 import { useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import {
+  useUsecase,
+  useAuthLogout,
+  useCurrentProfile,
+  usePermission,
+} from '../hooks';
 import {
   TableUpdateScreen,
   TableUpdateScreenProps,
@@ -29,6 +34,7 @@ export const TableUpdateHandler = ({
 }: TableUpdateHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const tableUpdate = useUsecase(tableUpdateUsecase);
   const tableRegenerateCode = useUsecase(tableRegenerateCodeUsecase);
   const router = useRouter();
@@ -105,11 +111,14 @@ export const TableUpdateHandler = ({
           window.print();
         }
       }}
-      onRegenerateCodePress={() =>
-        tableRegenerateCode.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          tableId: tableUpdateUsecase.params.tableId,
-        })
+      onRegenerateCodePress={
+        can('table.regenerate_code')
+          ? () =>
+              tableRegenerateCode.dispatch({
+                type: 'SHOW_CONFIRMATION',
+                tableId: tableUpdateUsecase.params.tableId,
+              })
+          : undefined
       }
       isRegenerateAlertOpen={match(tableRegenerateCode.state.type)
         .with(

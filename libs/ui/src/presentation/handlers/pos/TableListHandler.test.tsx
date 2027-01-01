@@ -8,8 +8,10 @@ import {
   TableDeleteUsecase,
   TableListUsecase,
   ProfileFindUsecase,
+  Permission,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -265,6 +267,25 @@ describe('TableListHandler', () => {
       });
 
       expect(screen.getByRole('heading', { name: 'Meja 01' })).toBeTruthy();
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['table.view', []],
+      ['table.create', ['/tables/create']],
+      ['table.update', ['Edit']],
+      ['table.delete', ['Delete']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<TableListHandler {...createProps()} />, [
+        'table.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Edit', 'Delete'])).toEqual(actions);
     });
   });
 });

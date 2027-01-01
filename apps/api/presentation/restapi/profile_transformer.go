@@ -22,9 +22,27 @@ func ToProfileRequest(profileRequest apiContract.ProfileRequest) domain.ProfileR
 
 func ToApiProfile(user domain.User) apiContract.Profile {
 	return apiContract.Profile{
-		Id:        user.Id,
-		Username:  user.Username,
-		Name:      user.Name,
-		CreatedAt: user.CreatedAt,
+		Id:          user.Id,
+		Username:    user.Username,
+		Name:        user.Name,
+		CreatedAt:   user.CreatedAt,
+		Role:        ToApiProfileRole(user.Role),
+		Permissions: ToApiPermissions(user.Role.EffectivePermissions()),
 	}
+}
+
+func ToApiProfileRole(role domain.Role) apiContract.ProfileRole {
+	return apiContract.ProfileRole{
+		Id:           role.Id,
+		Name:         role.Name,
+		IsSuperAdmin: role.IsSuperAdmin,
+	}
+}
+
+func ToApiPermissions(permissions []domain.Permission) []apiContract.Permission {
+	apiPermissions := []apiContract.Permission{}
+	for _, permission := range permissions {
+		apiPermissions = append(apiPermissions, apiContract.Permission(permission))
+	}
+	return apiPermissions
 }

@@ -5,21 +5,12 @@ import {
 } from '@gatherloop-pos/ui/pos';
 import { GetServerSideProps } from 'next';
 import { QueryClient } from '@tanstack/react-query';
+import { withPageAccess } from '../../utils/withPageAccess';
 
 export const getServerSideProps: GetServerSideProps<
   BudgetUpdateProps,
   { budgetId: string }
-> = async (ctx) => {
-  const isLoggedIn = ctx.req.headers.cookie?.includes('Authorization');
-  if (!isLoggedIn) {
-    return {
-      redirect: {
-        destination: `/auth/login?redirect_to=${encodeURIComponent(ctx.resolvedUrl)}`,
-        permanent: false,
-      },
-    };
-  }
-
+> = withPageAccess('budget.update', async (ctx) => {
   const client = new QueryClient();
   const budgetRepository = new ApiBudgetRepository(client);
   const budgetId = parseInt(ctx.params?.budgetId ?? '');
@@ -30,6 +21,6 @@ export const getServerSideProps: GetServerSideProps<
   return {
     props: { budgetUpdateParams: { budget, budgetId } },
   };
-};
+});
 
 export default BudgetUpdate;

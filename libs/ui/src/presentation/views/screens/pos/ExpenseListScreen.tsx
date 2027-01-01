@@ -12,9 +12,9 @@ import { Budget, Expense, Wallet, Profile } from '../../../../domain';
 export type ExpenseListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (expense: Expense) => void;
-  onDeleteMenuPress: (expense: Expense) => void;
-  onItemPress: (expense: Expense) => void;
+  onEditMenuPress?: (expense: Expense) => void;
+  onDeleteMenuPress?: (expense: Expense) => void;
+  onItemPress?: (expense: Expense) => void;
   onRetryButtonPress: () => void;
   variant: ExpenseListProps['variant'];
   expenses: Expense[];
@@ -76,9 +76,11 @@ export const ExpenseListScreen = ({
       currentProfile={currentProfile}
       title="Expenses"
       rightActionItem={
-        <Link href="/expenses/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/expenses/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <ExpenseList

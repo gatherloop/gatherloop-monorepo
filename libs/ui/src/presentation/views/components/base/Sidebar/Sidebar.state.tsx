@@ -1,66 +1,13 @@
-import {
-  BookOpen,
-  Box,
-  DollarSign,
-  LayoutDashboard,
-  ShoppingCart,
-} from '@tamagui/lucide-icons';
-import { NamedExoticComponent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'solito/router';
 import {} from 'solito';
 import { useMedia } from 'tamagui';
 import { Platform } from 'react-native';
-
-type MenuItem = {
-  title: string;
-  icon: NamedExoticComponent<{ size: string }>;
-  path?: string;
-  subItems?: {
-    title: string;
-    path: string;
-  }[];
-};
-
-const items: MenuItem[] = [
-  { title: 'Dashboard', icon: LayoutDashboard, path: '/' },
-  { title: 'Recipes', icon: BookOpen, path: '/recipes' },
-  {
-    title: 'Sales',
-    icon: ShoppingCart,
-    subItems: [
-      { title: 'Transactions', path: '/transactions' },
-      { title: 'Rentals', path: '/rentals' },
-      { title: 'Coupons', path: '/coupons' },
-      { title: 'Tickets', path: '/tickets' },
-      { title: 'Tables', path: '/tables' },
-    ],
-  },
-  {
-    title: 'Inventory',
-    icon: Box,
-    subItems: [
-      { title: 'Categories', path: '/categories' },
-      { title: 'Tags', path: '/tags' },
-      { title: 'Products', path: '/products' },
-      { title: 'Materials', path: '/materials' },
-      { title: 'Suppliers', path: '/suppliers' },
-      { title: 'Stock Checks', path: '/stock-checks' },
-      { title: 'Availability', path: '/availability' },
-    ],
-  },
-  {
-    title: 'Finance',
-    icon: DollarSign,
-    subItems: [
-      { title: 'Expenses', path: '/expenses' },
-      { title: 'Wallets', path: '/wallets' },
-      { title: 'Calculations', path: '/calculations' },
-      { title: 'Budgets', path: '/budgets' },
-    ],
-  },
-];
+import { useUserInfo } from '../UserInfo';
+import { getAccessibleItems } from './Sidebar.items';
 
 export const useSidebarState = () => {
+  const items = getAccessibleItems(useUserInfo());
   const media = useMedia();
   const isMobile = media.xs;
 

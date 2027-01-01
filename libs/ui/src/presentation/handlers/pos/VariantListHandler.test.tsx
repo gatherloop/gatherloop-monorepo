@@ -13,8 +13,10 @@ import {
   VariantDeleteUsecase,
   VariantListUsecase,
   ProfileFindUsecase,
+  Permission,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -257,6 +259,23 @@ describe('VariantListHandler', () => {
       });
 
       expect(screen.getAllByRole('heading', { name: 'Product 1' }).length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['product.view', []],
+      ['product.update', ['/variants/create', 'Edit', 'Delete']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<VariantListHandler {...createProps()} />, [
+        'product.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Edit', 'Delete'])).toEqual(actions);
     });
   });
 });

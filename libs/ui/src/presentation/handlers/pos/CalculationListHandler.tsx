@@ -11,7 +11,7 @@ import { CalculationListScreen, CalculationListScreenProps } from '../../views/s
 import { match, P } from 'ts-pattern';
 import { useCallback, useEffect } from 'react';
 import { useToastController } from '@tamagui/toast';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 
 export type CalculationListHandlerProps = {
@@ -31,6 +31,7 @@ export const CalculationListHandler = ({
 }: CalculationListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const calculationList = useUsecase(calculationListUsecase);
   const calculationDelete = useUsecase(calculationDeleteUsecase);
   const calculationComplete = useUsecase(calculationCompleteUsecase);
@@ -75,25 +76,41 @@ export const CalculationListHandler = ({
     <CalculationListScreen
       onLogoutPress={() => authLogout.dispatch({ type: 'LOGOUT' })}
       currentProfile={currentProfile}
-      onEditMenuPress={(calculation: Calculation) =>
-        router.push(`/calculations/${calculation.id}`)
+      onEditMenuPress={
+        can('calculation.update')
+          ? (calculation: Calculation) =>
+            router.push(`/calculations/${calculation.id}`)
+          : undefined
       }
-      onItemPress={(calculation: Calculation) =>
-        router.push(`/calculations/${calculation.id}`)
+      onItemPress={
+        can('calculation.update')
+          ? (calculation: Calculation) =>
+            router.push(`/calculations/${calculation.id}`)
+          : undefined
       }
-      onDeleteMenuPress={(calculation: Calculation) =>
-        calculationDelete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          calculationId: calculation.id,
-        })
+      onDeleteMenuPress={
+        can('calculation.delete')
+          ? (calculation: Calculation) =>
+            calculationDelete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              calculationId: calculation.id,
+            })
+          : undefined
       }
-      onCompleteMenuPress={(calculation: Calculation) =>
-        calculationComplete.dispatch({
-          type: 'SHOW_CONFIRMATION',
-          calculationId: calculation.id,
-        })
+      onCompleteMenuPress={
+        can('calculation.complete')
+          ? (calculation: Calculation) =>
+            calculationComplete.dispatch({
+              type: 'SHOW_CONFIRMATION',
+              calculationId: calculation.id,
+            })
+          : undefined
       }
-      onEmptyActionPress={() => router.push('/calculations/create')}
+      onEmptyActionPress={
+        can('calculation.create')
+          ? () => router.push('/calculations/create')
+          : undefined
+      }
       onRetryButtonPress={() => calculationList.dispatch({ type: 'FETCH' })}
       isRevalidating={calculationList.state.type === 'revalidating'}
       variant={match(calculationList.state)

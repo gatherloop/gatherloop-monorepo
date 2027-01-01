@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from '@storybook/test';
 import { Sidebar } from './Sidebar';
+import { UserInfoProvider } from '../UserInfo';
 
 const meta: Meta<typeof Sidebar> = {
   title: 'Components/Base/Sidebar',
@@ -28,4 +29,22 @@ export const WithLogoutHandler: Story = {
   args: {
     onLogoutPress: fn(),
   },
+};
+
+export const RestrictedRole: Story = {
+  decorators: [
+    (Story) => (
+      <UserInfoProvider
+        userInfo={{
+          id: 2,
+          username: 'kasir',
+          name: 'Kasir',
+          role: { id: 2, name: 'Cashier', isSuperAdmin: false },
+          permissions: ['transaction.view', 'rental.view'],
+        }}
+      >
+        <Story />
+      </UserInfoProvider>
+    ),
+  ],
 };

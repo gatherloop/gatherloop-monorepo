@@ -12,9 +12,9 @@ import { Product, SaleType, StatusFilter, Profile } from '../../../../domain';
 export type ProductListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onEditMenuPress: (product: Product) => void;
-  onDeleteMenuPress: (product: Product) => void;
-  onItemPress: (product: Product) => void;
+  onEditMenuPress?: (product: Product) => void;
+  onDeleteMenuPress?: (product: Product) => void;
+  onItemPress?: (product: Product) => void;
   currentPage: number;
   itemPerPage: number;
   totalItem: number;
@@ -70,9 +70,11 @@ export const ProductListScreen = ({
       currentProfile={currentProfile}
       title="Products"
       rightActionItem={
-        <Link href="/products/create">
-          <Button size="$3" icon={Plus} variant="outlined" disabled />
-        </Link>
+        onEmptyActionPress && (
+          <Link href="/products/create">
+            <Button size="$3" icon={Plus} variant="outlined" disabled />
+          </Link>
+        )
       }
     >
       <ProductList

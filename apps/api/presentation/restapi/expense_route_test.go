@@ -23,7 +23,7 @@ func TestExpenseRoute_StatisticsNotSwallowedByExpenseId(t *testing.T) {
 	walletRepo := mock.NewMockWalletRepoPort(ctrl)
 	usecase := domain.NewExpenseUsecase(expRepo, budgetRepo, walletRepo)
 	handler := restapi.NewExpenseHandler(usecase)
-	expenseRouter := restapi.NewExpenseRouter(handler)
+	expenseRouter := restapi.NewExpenseRouter(handler, restapi.AuthMiddleware{})
 
 	router := mux.NewRouter()
 	expenseRouter.AddRouter(router)

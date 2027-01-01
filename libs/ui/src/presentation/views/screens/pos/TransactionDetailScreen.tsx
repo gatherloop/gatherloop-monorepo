@@ -31,8 +31,8 @@ export type TransactionDetailScreenProps = {
   paidAmount: number;
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onCompleteButtonPress: () => void;
-  onUncompleteButtonPress: () => void;
+  onCompleteButtonPress?: () => void;
+  onUncompleteButtonPress?: () => void;
   isCompleteModalOpen: boolean;
   completeAction: TransactionCompleteActionType | null;
   isCompleteButtonDisabled: boolean;

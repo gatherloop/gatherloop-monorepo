@@ -1,7 +1,7 @@
 import { useRouter } from 'solito/router';
 import { match, P } from 'ts-pattern';
 import { useCallback } from 'react';
-import { useUsecase, useAuthLogout, useCurrentProfile } from '../hooks';
+import { useUsecase, useAuthLogout, useCurrentProfile, usePermission } from '../hooks';
 import { useFocusEffect } from '../../../utils';
 import {
   AuthLogoutUsecase,
@@ -29,6 +29,7 @@ export const WalletTransferListHandler = ({
 }: WalletTransferListHandlerProps) => {
   const authLogout = useAuthLogout(authLogoutUsecase);
   const currentProfile = useCurrentProfile(profileFindUsecase);
+  const can = usePermission();
   const walletDetail = useUsecase(walletDetailUsecase);
   const walletTransfers = useUsecase(walletTransferListUsecase);
   const router = useRouter();
@@ -65,7 +66,11 @@ export const WalletTransferListHandler = ({
         }))
         .with({ type: 'error' }, () => ({ type: 'error' }))
         .exhaustive()}
-      onEmptyActionPress={() => router.push(`/wallets/${walletDetail.state.wallet?.id ?? initialWalletId}/transfers/create`)}
+      onEmptyActionPress={
+        can('wallet.transfer')
+          ? () => router.push(`/wallets/${walletDetail.state.wallet?.id ?? initialWalletId}/transfers/create`)
+          : undefined
+      }
       onRetryButtonPress={() => walletTransfers.dispatch({ type: 'FETCH' })}
       isRevalidating={walletTransfers.state.type === 'revalidating'}
     />

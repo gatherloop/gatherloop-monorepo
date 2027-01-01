@@ -22,7 +22,7 @@ export type AvailabilityFormViewProps = {
   variant: FormVariant;
   products: AvailabilityProduct[];
   defaultValues: AvailabilityForm;
-  onSubmit: (values: AvailabilityForm) => void;
+  onSubmit?: (values: AvailabilityForm) => void;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   serverError?: string;
@@ -34,7 +34,7 @@ export const AvailabilityFormView = (props: AvailabilityFormViewProps) => (
     variant={props.variant}
     defaultValues={props.defaultValues}
     resolver={availabilityFormResolver}
-    onSubmit={props.onSubmit}
+    onSubmit={(values) => props.onSubmit?.(values)}
     loadingTitle="Fetching Availability..."
     errorTitle="Failed to Fetch Availability"
     formProps={{ flex: 1, gap: undefined }}
@@ -60,7 +60,7 @@ type ProductRowMeta = {
 
 type AvailabilityFieldsProps = {
   products: AvailabilityProduct[];
-  onSubmit: (values: AvailabilityForm) => void;
+  onSubmit?: (values: AvailabilityForm) => void;
   isSubmitDisabled: boolean;
   isSubmitting: boolean;
   serverError?: string;
@@ -126,7 +126,7 @@ const AvailabilityFields = ({
   const noMatches = products.length > 0 && rows.every((row) => row.hidden);
 
   const handleSubmit = () => {
-    form.handleSubmit(onSubmit)();
+    if (onSubmit) form.handleSubmit(onSubmit)();
   };
 
   const headerButtonSize = isCompactLayout ? '$3' : '$2';
@@ -218,6 +218,7 @@ const AvailabilityFields = ({
                         productIndex={row.productIndex}
                         variantIndexByVariantId={variantIndexByVariantId}
                         hidden={row.hidden}
+                        isReadOnly={!onSubmit}
                         onViewHistoryPress={onViewHistoryPress}
                       />
                     ))}
@@ -225,7 +226,7 @@ const AvailabilityFields = ({
                 );
               })}
 
-              {!isCompactLayout && (
+              {!isCompactLayout && onSubmit && (
                 <Button
                   disabled={isSubmitDisabled}
                   onPress={handleSubmit}
@@ -238,7 +239,7 @@ const AvailabilityFields = ({
             </YStack>
           </ScrollView>
 
-          {isCompactLayout && (
+          {isCompactLayout && onSubmit && (
             <PinnedActionBar>
               <Button
                 disabled={isSubmitDisabled}

@@ -7,7 +7,7 @@ import { CheckoutStatus, Rental, Profile } from '../../../../domain';
 export type RentalListScreenProps = {
   onLogoutPress: () => void;
   currentProfile: Profile | null;
-  onDeleteMenuPress: (rental: Rental) => void;
+  onDeleteMenuPress?: (rental: Rental) => void;
   onRetryButtonPress: () => void;
   variant: { type: 'loading' } | { type: 'loaded' } | { type: 'error' };
   rentals: Rental[];
@@ -26,6 +26,7 @@ export type RentalListScreenProps = {
   isRevalidating?: boolean;
   isChangingParams?: boolean;
   onEmptyActionPress?: () => void;
+  isCheckoutButtonShown: boolean;
 };
 
 export const RentalListScreen = ({
@@ -50,6 +51,7 @@ export const RentalListScreen = ({
   isRevalidating,
   isChangingParams,
   onEmptyActionPress,
+  isCheckoutButtonShown,
 }: RentalListScreenProps) => {
   return (
     <Layout
@@ -58,16 +60,20 @@ export const RentalListScreen = ({
       title="Rentals"
       rightActionItem={
         <XStack gap="$3">
-          <Link href="/rentals/checkin">
-            <Button size="$3" icon={Plus} variant="outlined" disabled>
-              Checkin
-            </Button>
-          </Link>
-          <Link href="/rentals/checkout">
-            <Button size="$3" icon={Check} variant="outlined" disabled>
-              Checkout
-            </Button>
-          </Link>
+          {onEmptyActionPress && (
+            <Link href="/rentals/checkin">
+              <Button size="$3" icon={Plus} variant="outlined" disabled>
+                Checkin
+              </Button>
+            </Link>
+          )}
+          {isCheckoutButtonShown && (
+            <Link href="/rentals/checkout">
+              <Button size="$3" icon={Check} variant="outlined" disabled>
+                Checkout
+              </Button>
+            </Link>
+          )}
         </XStack>
       }
     >

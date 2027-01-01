@@ -10,7 +10,7 @@ export type TicketListProps = {
   onEmptyActionPress?: () => void;
   onDeleteMenuPress?: (ticket: Ticket) => void;
   onEditMenuPress?: (ticket: Ticket) => void;
-  onItemPress: (ticket: Ticket) => void;
+  onItemPress?: (ticket: Ticket) => void;
   isRevalidating?: boolean;
   variant:
     | { type: 'loading' }
@@ -55,7 +55,7 @@ export const TicketList = ({
                 onEditMenuPress={
                   onEditMenuPress ? () => onEditMenuPress(item) : undefined
                 }
-                onPress={() => onItemPress(item)}
+                onPress={onItemPress ? () => onItemPress(item) : undefined}
               />
             )}
             ItemSeparatorComponent={() => <YStack height="$1" />}

@@ -9,8 +9,10 @@ import {
   CalculationDeleteUsecase,
   CalculationListUsecase,
   ProfileFindUsecase,
+  Permission,
 } from '../../../domain';
 import { flushPromises } from '../../../utils/testUtils';
+import { getShownActions, renderWithPermissions } from '../permissionTestUtils';
 
 const mockRouterPush = jest.fn();
 jest.mock('solito/router', () => ({
@@ -370,6 +372,26 @@ describe('CalculationListHandler', () => {
       });
 
       expect(screen.getAllByRole('heading', { name: 'Cash' }).length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('role permissions', () => {
+    it.each<[Permission, string[]]>([
+      ['calculation.view', []],
+      ['calculation.create', ['/calculations/create']],
+      ['calculation.update', ['Edit']],
+      ['calculation.delete', ['Delete']],
+      ['calculation.complete', ['Complete']],
+    ])('with %s shows the actions %j', async (permission, actions) => {
+      renderWithPermissions(<CalculationListHandler {...createProps()} />, [
+        'calculation.view',
+        permission,
+      ]);
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(getShownActions(['Edit', 'Delete', 'Complete'])).toEqual(actions);
     });
   });
 });

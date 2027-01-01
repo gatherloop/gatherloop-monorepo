@@ -27,7 +27,7 @@ export type MaterialListProps = {
   onPageChange: (page: number) => void;
   onEditMenuPress?: (material: Material) => void;
   onDeleteMenuPress?: (material: Material) => void;
-  onItemPress: (material: Material) => void;
+  onItemPress?: (material: Material) => void;
   isSearchAutoFocus?: boolean;
   currentPage: number;
   totalItem: number;
@@ -177,7 +177,7 @@ export const MaterialList = ({
                 onDeleteMenuPress={
                   onDeleteMenuPress ? () => onDeleteMenuPress(item) : undefined
                 }
-                onPress={() => onItemPress(item)}
+                onPress={onItemPress ? () => onItemPress(item) : undefined}
               />
             )}
             ItemSeparatorComponent={() => <YStack height="$1" />}
