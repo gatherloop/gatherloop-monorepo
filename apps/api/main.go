@@ -128,6 +128,7 @@ func main() {
 	guestNotificationRepoPort := mysql.NewGuestNotificationRepoPort(db)
 	paymentVerificationRepoPort := mysql.NewPaymentVerificationRepoPort(db)
 	whatsAppNumberVerificationRepoPort := mysql.NewWhatsAppNumberVerificationRepoPort(db)
+	operationalHoursRepoPort := mysql.NewOperationalHoursRepoPort(db)
 
 	whatsappNumberVerificationService := domain.NewWhatsappNumberVerificationUsecase(whatsAppNumberVerificationRepoPort, whatsappGatewayPort)
 	kdsNotificationService := domain.NewKdsNotificationService(kdsNotificationRepoPort, kdsDeviceRepoPort, transactionRepoPort, kdsNotificationGatewayPort, env.KdsPushSound)
@@ -221,6 +222,7 @@ func main() {
 	authUsecase := domain.NewAuthUsecase(authRepoPort)
 	roleUsecase := domain.NewRoleUsecase(roleRepoPort)
 	userUsecase := domain.NewUserUsecase(userRepoPort, roleRepoPort)
+	operationalHoursUsecase := domain.NewOperationalHoursUsecase(operationalHoursRepoPort)
 	calculationUsecase := domain.NewCalculationUsecase(calculationRepoPort, walletRepoPort)
 	rentalUsecase := domain.NewRentalUsecase(rentalRepoPort, variantRepoPort, transactionRepoPort, ticketRepoPort)
 	stockCheckUsecase := domain.NewStockCheckUsecase(stockCheckRepoPort, materialRepoPort)
@@ -255,10 +257,11 @@ func main() {
 	rentalHandler := restapi.NewRentalHandler(rentalUsecase)
 	stockCheckHandler := restapi.NewStockCheckHandler(stockCheckUsecase)
 	availabilityHandler := restapi.NewAvailabilityHandler(availabilityUsecase)
-	publicHandler := restapi.NewPublicHandler(productUsecase, categoryUsecase, variantUsecase, tableUsecase)
+	publicHandler := restapi.NewPublicHandler(productUsecase, categoryUsecase, variantUsecase, tableUsecase, operationalHoursUsecase)
 	kdsDeviceHandler := restapi.NewKdsDeviceHandler(kdsDeviceUsecase)
 	roleHandler := restapi.NewRoleHandler(roleUsecase)
 	userHandler := restapi.NewUserHandler(userUsecase)
+	operationalHoursHandler := restapi.NewOperationalHoursHandler(operationalHoursUsecase)
 
 	restapi.AddRoutes(router, restapi.Handlers{
 		Auth:                authHandler,
@@ -288,6 +291,7 @@ func main() {
 		KdsDevice:           kdsDeviceHandler,
 		Role:                roleHandler,
 		User:                userHandler,
+		OperationalHours:    operationalHoursHandler,
 	}, restapi.NewAuthMiddleware(authUsecase))
 
 	router.HandleFunc("/health-check", func(w http.ResponseWriter, r *http.Request) {

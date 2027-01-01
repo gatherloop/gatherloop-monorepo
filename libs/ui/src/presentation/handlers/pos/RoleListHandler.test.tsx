@@ -55,7 +55,7 @@ describe('RoleListHandler', () => {
     expect(screen.getByRole('heading', { name: 'Super Admin' })).toBeTruthy();
     expect(screen.getByText('Full access, cannot be changed')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Cashier' })).toBeTruthy();
-    expect(screen.getByText('2 of 19 modules')).toBeTruthy();
+    expect(screen.getByText('2 of 20 modules')).toBeTruthy();
   });
 
   it('offers no actions on the super admin role', async () => {

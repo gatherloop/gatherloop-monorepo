@@ -101,6 +101,9 @@ const (
 
 	PermissionKdsDeviceView   Permission = "kds_device.view"
 	PermissionKdsDeviceManage Permission = "kds_device.manage"
+
+	PermissionOperationalHoursView   Permission = "operational_hours.view"
+	PermissionOperationalHoursUpdate Permission = "operational_hours.update"
 )
 
 type PermissionModule struct {
@@ -297,6 +300,14 @@ var PermissionModules = []PermissionModule{
 		Permissions: []Permission{
 			PermissionKdsDeviceView,
 			PermissionKdsDeviceManage,
+		},
+	},
+	{
+		Name: "operational_hours",
+		View: PermissionOperationalHoursView,
+		Permissions: []Permission{
+			PermissionOperationalHoursView,
+			PermissionOperationalHoursUpdate,
 		},
 	},
 }

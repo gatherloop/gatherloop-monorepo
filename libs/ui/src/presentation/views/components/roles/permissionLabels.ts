@@ -22,12 +22,14 @@ export const moduleLabels: Record<ModuleName, string> = {
   calculation: 'Calculations',
   budget: 'Budgets',
   kds_device: 'Kitchen Displays',
+  operational_hours: 'Operational Hours',
 };
 
 export const moduleDescriptions: Partial<Record<ModuleName, string>> = {
   product: 'Selling works without this. Update also covers variants.',
   stock_check: 'View includes the purchase list.',
   kds_device: 'Used by the kitchen display app.',
+  operational_hours: 'Decides when the order app accepts payments.',
 };
 
 const specialLabels: Partial<Record<Permission, string>> = {

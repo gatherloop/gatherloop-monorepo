@@ -232,6 +232,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /public/operational-hours/status:
+    get:
+      summary: Tell whether the order app accepts checkouts now (unauthenticated, customer-facing)
+      operationId: publicOperationalStatusFind
+      tags:
+        - public
+      responses:
+        '200':
+          description: success response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalStatusResponse'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /carts/current:
     get:
       summary: Get the current session's active cart, with server-computed prices and totals
@@ -3149,6 +3168,55 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /operational-hours:
+    get:
+      summary: Get the weekly operational hours, upcoming special dates and current status
+      operationId: operationalHoursFind
+      tags:
+        - operational-hours
+      responses:
+        '200':
+          description: success response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalHoursResponse'
+        '403':
+          description: the user lacks the permission
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Replace the weekly operational hours and special dates
+      operationId: operationalHoursUpdate
+      tags:
+        - operational-hours
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationalHoursRequest'
+      responses:
+        '200':
+          description: success response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalHoursResponse'
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: the user lacks the permission
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /roles:
     get:
       summary: List all roles
@@ -3794,6 +3862,117 @@ components:
         - budget.delete
         - kds_device.view
         - kds_device.manage
+        - operational_hours.view
+        - operational_hours.update
+    OperationalWeeklyHours:
+      type: object
+      required:
+        - weekday
+        - isClosed
+        - openTime
+        - closeTime
+      properties:
+        weekday:
+          type: integer
+          format: int32
+          description: 0 is Sunday, 6 is Saturday
+        isClosed:
+          type: boolean
+        openTime:
+          type: string
+        closeTime:
+          type: string
+    OperationalSpecialDate:
+      type: object
+      required:
+        - date
+        - isClosed
+        - openTime
+        - closeTime
+        - note
+      properties:
+        date:
+          type: string
+        isClosed:
+          type: boolean
+        openTime:
+          type: string
+        closeTime:
+          type: string
+        note:
+          type: string
+    OperationalOpening:
+      type: object
+      required:
+        - date
+        - time
+      properties:
+        date:
+          type: string
+        time:
+          type: string
+    OperationalStatus:
+      type: object
+      required:
+        - isOpen
+        - currentDate
+        - currentTime
+      properties:
+        isOpen:
+          type: boolean
+        currentDate:
+          type: string
+        currentTime:
+          type: string
+        closeTime:
+          type: string
+        nextOpening:
+          $ref: '#/components/schemas/OperationalOpening'
+    OperationalHours:
+      type: object
+      required:
+        - weeklyHours
+        - specialDates
+        - status
+      properties:
+        weeklyHours:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationalWeeklyHours'
+        specialDates:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationalSpecialDate'
+        status:
+          $ref: '#/components/schemas/OperationalStatus'
+    OperationalHoursRequest:
+      type: object
+      required:
+        - weeklyHours
+        - specialDates
+      properties:
+        weeklyHours:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationalWeeklyHours'
+        specialDates:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationalSpecialDate'
+    OperationalHoursResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/OperationalHours'
+    OperationalStatusResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/OperationalStatus'
     ProfileRequest:
       type: object
       required:

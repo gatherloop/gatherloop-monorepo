@@ -7,18 +7,20 @@ import (
 )
 
 type PublicHandler struct {
-	productUsecase  domain.ProductUsecase
-	categoryUsecase domain.CategoryUsecase
-	variantUsecase  domain.VariantUsecase
-	tableUsecase    domain.TableUsecase
+	productUsecase          domain.ProductUsecase
+	categoryUsecase         domain.CategoryUsecase
+	variantUsecase          domain.VariantUsecase
+	tableUsecase            domain.TableUsecase
+	operationalHoursUsecase domain.OperationalHoursUsecase
 }
 
-func NewPublicHandler(productUsecase domain.ProductUsecase, categoryUsecase domain.CategoryUsecase, variantUsecase domain.VariantUsecase, tableUsecase domain.TableUsecase) PublicHandler {
+func NewPublicHandler(productUsecase domain.ProductUsecase, categoryUsecase domain.CategoryUsecase, variantUsecase domain.VariantUsecase, tableUsecase domain.TableUsecase, operationalHoursUsecase domain.OperationalHoursUsecase) PublicHandler {
 	return PublicHandler{
-		productUsecase:  productUsecase,
-		categoryUsecase: categoryUsecase,
-		variantUsecase:  variantUsecase,
-		tableUsecase:    tableUsecase,
+		productUsecase:          productUsecase,
+		categoryUsecase:         categoryUsecase,
+		variantUsecase:          variantUsecase,
+		tableUsecase:            tableUsecase,
+		operationalHoursUsecase: operationalHoursUsecase,
 	}
 }
 
@@ -158,4 +160,16 @@ func (handler PublicHandler) GetTableByCode(w http.ResponseWriter, r *http.Reque
 	}
 
 	WriteResponse(w, apiContract.PublicTableFindByCodeResponse{Data: ToApiPublicTable(table)})
+}
+
+func (handler PublicHandler) GetOperationalStatus(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	_, status, err := handler.operationalHoursUsecase.GetOperationalHours(ctx)
+	if err != nil {
+		WriteError(ctx, w, apiContract.Error{Code: ToErrorCode(err.Type), Message: err.Message})
+		return
+	}
+
+	WriteResponse(w, apiContract.OperationalStatusResponse{Data: ToApiOperationalStatus(status)})
 }
