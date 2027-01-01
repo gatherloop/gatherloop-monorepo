@@ -9,6 +9,7 @@ import {
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { RequestConfig } from '../../../../api-contract/src/client';
 import {
+  OutsideOperationalHoursError,
   PaymentNotFoundError,
   PaymentRepository,
   WhatsappNumberRejectedError,
@@ -49,6 +50,9 @@ export class ApiPaymentRepository implements PaymentRepository {
     )
       .then(({ data }) => toPayment(data))
       .catch((error) => {
+        if (getErrorReason(error) === 'outside_operational_hours') {
+          throw new OutsideOperationalHoursError();
+        }
         const reason = toWhatsappNumberRejectionReason(error);
         if (reason) throw new WhatsappNumberRejectedError(reason);
         throw error;
@@ -86,14 +90,17 @@ export class ApiPaymentRepository implements PaymentRepository {
   };
 }
 
-function toWhatsappNumberRejectionReason(
-  error: unknown
-): WhatsappNumberRejectionReason | undefined {
+function getErrorReason(error: unknown): string | undefined {
   if (!axios.isAxiosError(error) || error.response?.status !== 400) {
     return undefined;
   }
-  const reason = (error.response.data as { reason?: string } | undefined)
-    ?.reason;
+  return (error.response.data as { reason?: string } | undefined)?.reason;
+}
+
+function toWhatsappNumberRejectionReason(
+  error: unknown
+): WhatsappNumberRejectionReason | undefined {
+  const reason = getErrorReason(error);
   if (reason === 'whatsapp_number_invalid') return 'invalid';
   if (reason === 'whatsapp_number_not_registered') return 'not_registered';
   return undefined;

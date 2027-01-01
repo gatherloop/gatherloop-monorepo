@@ -7,8 +7,10 @@ import {
   MenuItemDetailUsecase,
 } from '../../../domain/usecases/menuItemDetail';
 import { MenuListUsecase } from '../../../domain/usecases/menuList';
+import { OperationalStatusUsecase } from '../../../domain/usecases/operationalStatus';
 import { PaymentCancelUsecase } from '../../../domain/usecases/paymentCancel';
 import { TableResolveUsecase } from '../../../domain/usecases/tableResolve';
+import { getNextOpeningLabel } from '../../../utils/nextOpeningLabel';
 import { CartBar } from '../../views/components/cart/CartBar';
 import { PendingPaymentBar } from '../../views/components/cart/PendingPaymentBar';
 import { useUsecase } from '../hooks/useUsecase';
@@ -27,6 +29,7 @@ export type MenuListHandlerProps = {
   menuItemDetailUsecase: MenuItemDetailUsecase;
   cartUsecase: CartUsecase;
   paymentCancelUsecase: PaymentCancelUsecase;
+  operationalStatusUsecase: OperationalStatusUsecase;
   preparingCount?: number;
 };
 
@@ -54,14 +57,17 @@ export const MenuListHandler = ({
   menuItemDetailUsecase,
   cartUsecase,
   paymentCancelUsecase,
+  operationalStatusUsecase,
   preparingCount,
 }: MenuListHandlerProps) => {
   const tableResolve = useTableResolve(tableResolveUsecase);
   const { menuItemDetail, catalogProps, itemDetail, missingOptionNames } =
     useMenuCatalog(menuListUsecase, menuItemDetailUsecase);
   const cart = useCart(cartUsecase);
+  const operationalStatus = useUsecase(operationalStatusUsecase);
   const router = useRouter();
 
+  const { status } = operationalStatus.state;
   const currentCart = cart.state.cart;
   const pendingPayment = currentCart?.pendingPayment ?? null;
 
@@ -201,6 +207,11 @@ export const MenuListHandler = ({
       {...catalogProps}
       onHistoryPress={() => router.push('/orders')}
       preparingCount={preparingCount}
+      closedNotice={
+        status && !status.isOpen
+          ? { nextOpeningLabel: getNextOpeningLabel(status) }
+          : null
+      }
       cartErrorMessage={
         !pendingPayment && cart.state.errorMessage
           ? cart.state.errorMessage

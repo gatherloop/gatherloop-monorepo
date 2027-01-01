@@ -24,6 +24,10 @@ import {
   PaymentCancelAlertProps,
 } from '../../components/checkout/PaymentCancelAlert';
 import {
+  ClosedNotice,
+  ClosedNoticeProps,
+} from '../../components/operationalHours/ClosedNotice';
+import {
   CartItemEditScreen,
   CartItemEditScreenProps,
 } from './CartItemEditScreen';
@@ -62,6 +66,7 @@ export type CartScreenProps = {
   detailsSheet: (CustomerDetailsSheetProps & { isOpen: true }) | null;
   photoCapture: (CodPhotoCaptureSheetProps & { isOpen: true }) | null;
   lockedNotice: PendingPaymentNoticeProps | null;
+  closedNotice: ClosedNoticeProps | null;
   cancelConfirmation: PaymentCancelAlertProps;
 };
 
@@ -89,6 +94,7 @@ export const CartScreen = ({
   detailsSheet,
   photoCapture,
   lockedNotice,
+  closedNotice,
   cancelConfirmation,
 }: CartScreenProps) => {
   const footer =
@@ -102,7 +108,7 @@ export const CartScreen = ({
       >
         {lockedNotice ? (
           <PendingPaymentNotice {...lockedNotice} />
-        ) : checkoutErrorMessage ? (
+        ) : checkoutErrorMessage && !closedNotice ? (
           <YStack gap="$2" alignItems="center">
             <Text fontWeight="bold" textAlign="center">
               Gagal membuat pembayaran
@@ -124,6 +130,7 @@ export const CartScreen = ({
           </YStack>
         ) : (
           <>
+            {closedNotice && <ClosedNotice {...closedNotice} />}
             <XStack>
               <Button
                 theme="blue"
@@ -131,12 +138,13 @@ export const CartScreen = ({
                 minHeight={44}
                 flex={1}
                 disabled={!isCheckoutEnabled}
+                opacity={isCheckoutEnabled ? 1 : 0.5}
                 onPress={onCheckoutPress}
               >
                 Bayar
               </Button>
             </XStack>
-            {!isCheckoutEnabled ? (
+            {!isCheckoutEnabled && !closedNotice ? (
               <Text color="$color10" textAlign="center" fontSize="$2">
                 Checkout belum tersedia
               </Text>

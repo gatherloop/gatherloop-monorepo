@@ -42,3 +42,4 @@ export * from './profile';
 export * from './role';
 export * from './user';
 export * from './operationalHours';
+export * from './operationalStatus';

@@ -4,8 +4,10 @@ import { useRouter } from 'solito/router';
 import { Cart } from '../../../domain/entities/Cart';
 import { CartState, CartUsecase } from '../../../domain/usecases/cart';
 import { CheckoutUsecase } from '../../../domain/usecases/checkout';
+import { OperationalStatusUsecase } from '../../../domain/usecases/operationalStatus';
 import { PaymentCancelUsecase } from '../../../domain/usecases/paymentCancel';
 import { TableResolveUsecase } from '../../../domain/usecases/tableResolve';
+import { getNextOpeningLabel } from '../../../utils/nextOpeningLabel';
 import { useCart } from '../hooks/useCart';
 import { useCheckout } from '../hooks/useCheckout';
 import { useUsecase } from '../hooks/useUsecase';
@@ -24,6 +26,7 @@ export type CartHandlerProps = {
   cartUsecase: CartUsecase;
   checkoutUsecase: CheckoutUsecase;
   paymentCancelUsecase: PaymentCancelUsecase;
+  operationalStatusUsecase: OperationalStatusUsecase;
   preparingCount?: number;
 };
 
@@ -62,11 +65,13 @@ export const CartHandler = ({
   cartUsecase,
   checkoutUsecase,
   paymentCancelUsecase,
+  operationalStatusUsecase,
   preparingCount,
 }: CartHandlerProps) => {
   const tableResolve = useTableResolve(tableResolveUsecase);
   const cart = useCart(cartUsecase);
   const checkout = useCheckout(checkoutUsecase);
+  const operationalStatus = useUsecase(operationalStatusUsecase);
   const router = useRouter();
 
   useEffect(() => {
@@ -79,6 +84,20 @@ export const CartHandler = ({
     if (checkout.state.type !== 'error') return;
     cart.dispatch({ type: 'FETCH' });
   }, [checkout.state.type, cart.dispatch]);
+
+  useEffect(() => {
+    if (checkout.state.type !== 'outsideOperationalHours') return;
+    operationalStatus.dispatch({ type: 'FETCH' });
+  }, [checkout.state.type, operationalStatus.dispatch]);
+
+  const { status } = operationalStatus.state;
+  const isClosed = status !== null && !status.isOpen;
+  const isRejectedWithUnknownStatus =
+    status === null && checkout.state.type === 'outsideOperationalHours';
+  const closedNotice =
+    isClosed || isRejectedWithUnknownStatus
+      ? { nextOpeningLabel: status && getNextOpeningLabel(status) }
+      : null;
 
   const mutating = isMutating(cart.state);
   const pendingPayment = cart.state.cart?.pendingPayment ?? null;
@@ -268,7 +287,9 @@ export const CartHandler = ({
       onRetryButtonPress={() => cart.dispatch({ type: 'FETCH' })}
       itemEdit={itemEdit}
       isCheckoutEnabled={
-        checkout.state.enabled && !hasUnavailableItems(cart.state.cart)
+        checkout.state.enabled &&
+        !isClosed &&
+        !hasUnavailableItems(cart.state.cart)
       }
       checkoutErrorMessage={
         checkout.state.type === 'error' ? checkout.state.errorMessage : null
@@ -278,6 +299,7 @@ export const CartHandler = ({
       detailsSheet={detailsSheet}
       photoCapture={photoCapture}
       lockedNotice={lockedNotice}
+      closedNotice={closedNotice}
       cancelConfirmation={cancelConfirmation}
     />
   );

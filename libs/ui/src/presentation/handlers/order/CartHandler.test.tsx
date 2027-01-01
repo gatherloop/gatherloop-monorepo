@@ -5,14 +5,17 @@ import { CartHandler } from './CartHandler';
 import {
   MockCartQueryRepository,
   MockCartRepository,
+  MockOperationalStatusRepository,
   MockPaymentRepository,
   MockPublicTableRepository,
   MockSessionRepository,
+  closedOperationalStatus,
 } from '../../../data/mock';
 import {
   CartUsecase,
   CheckoutUsecase,
   Payment,
+  OperationalStatusUsecase,
   PaymentCancelUsecase,
   PaymentMethod,
   PendingPayment,
@@ -43,6 +46,7 @@ const renderHandler = ({
   customerName = '',
   customerWhatsappNumber = '',
   preparingCount,
+  operationalStatusRepository = new MockOperationalStatusRepository(),
 }: {
   enabled?: boolean;
   enabledMethods?: PaymentMethod[];
@@ -55,6 +59,7 @@ const renderHandler = ({
   customerName?: string;
   customerWhatsappNumber?: string;
   preparingCount?: number;
+  operationalStatusRepository?: MockOperationalStatusRepository;
 } = {}) => {
   const tableResolveUsecase = new TableResolveUsecase(
     tableRepository,
@@ -71,6 +76,10 @@ const renderHandler = ({
     cashierLocation,
   });
   const paymentCancelUsecase = new PaymentCancelUsecase(paymentRepository);
+  const operationalStatusUsecase = new OperationalStatusUsecase(
+    operationalStatusRepository,
+    { status: null }
+  );
 
   return {
     cartRepository,
@@ -83,6 +92,7 @@ const renderHandler = ({
         cartUsecase={cartUsecase}
         checkoutUsecase={checkoutUsecase}
         paymentCancelUsecase={paymentCancelUsecase}
+        operationalStatusUsecase={operationalStatusUsecase}
         preparingCount={preparingCount}
       />
     ),
@@ -811,6 +821,106 @@ describe('CartHandler', () => {
 
     expect(mockPush).toHaveBeenCalledWith(
       `/orders/${paymentRepository.payment.reference}`
+    );
+  });
+
+  describe('outside operational hours', () => {
+    const closedNotice = 'Kami sedang tutup. Buka lagi besok pukul 10:00.';
+    const createClosedRepository = () => {
+      const operationalStatusRepository = new MockOperationalStatusRepository();
+      operationalStatusRepository.status = closedOperationalStatus;
+      return operationalStatusRepository;
+    };
+    const getPayButton = () =>
+      screen.getByRole('button', { name: payButtonName }) as HTMLButtonElement;
+
+    it('explains when the shop reopens and disables payment, but keeps the cart editable', async () => {
+      const user = userEvent.setup();
+      const cartRepository = new MockCartRepository();
+      await addItemToCart(cartRepository);
+      renderHandler({
+        cartRepository,
+        operationalStatusRepository: createClosedRepository(),
+      });
+      await settle();
+
+      expect(screen.getByText(closedNotice)).toBeTruthy();
+      expect(getPayButton().disabled).toBe(true);
+      expect(screen.queryByText('Checkout belum tersedia')).toBeNull();
+
+      await user.click(screen.getByLabelText('Tambah jumlah'));
+      await settle();
+      expect(screen.getAllByText('Rp 36.000')).toHaveLength(2);
+    });
+
+    it('leaves payment to the server when the status is unknown', async () => {
+      const cartRepository = new MockCartRepository();
+      await addItemToCart(cartRepository);
+      const operationalStatusRepository = createClosedRepository();
+      operationalStatusRepository.setShouldFail(true);
+      renderHandler({ cartRepository, operationalStatusRepository });
+      await settle();
+
+      expect(screen.queryByText(/Kami sedang tutup/)).toBeNull();
+      expect(getPayButton().disabled).toBe(false);
+    });
+
+    it('still lets the guest continue a payment created before closing', async () => {
+      const user = userEvent.setup();
+      const cartRepository = new MockCartRepository();
+      await addItemToCart(cartRepository);
+      cartRepository.cart = {
+        ...cartRepository.cart,
+        pendingPayment: pendingQrisPayment,
+      };
+      renderHandler({
+        cartRepository,
+        operationalStatusRepository: createClosedRepository(),
+      });
+      await settle();
+
+      await user.click(
+        screen.getByRole('button', { name: 'Lanjutkan pembayaran' })
+      );
+
+      expect(mockPush).toHaveBeenCalledWith('/orders/ORDER-1');
+    });
+
+    it.each([
+      ['with the next opening', false, closedNotice],
+      ['even when the status cannot be loaded', true, 'Kami sedang tutup.'],
+    ])(
+      'closes the details sheet and explains a shop that closed meanwhile, %s',
+      async (_name, isStatusFailing, expectedNotice) => {
+        const user = userEvent.setup();
+        const cartRepository = new MockCartRepository();
+        await addItemToCart(cartRepository);
+        const paymentRepository = new MockPaymentRepository();
+        const operationalStatusRepository =
+          new MockOperationalStatusRepository();
+        renderHandler({
+          cartRepository,
+          paymentRepository,
+          operationalStatusRepository,
+          customerName: 'Budi',
+          customerWhatsappNumber: '081234567890',
+        });
+        await settle();
+        await user.click(getPayButton());
+
+        paymentRepository.setIsOutsideOperationalHours(true);
+        operationalStatusRepository.status = closedOperationalStatus;
+        operationalStatusRepository.setShouldFail(isStatusFailing);
+        await user.click(
+          screen.getByRole('button', { name: 'Lanjutkan Pembayaran' })
+        );
+        await settle();
+
+        expect(screen.getByText(expectedNotice)).toBeTruthy();
+        expect(screen.queryByPlaceholderText('Nama Anda')).toBeNull();
+        expect(screen.queryByText('Gagal membuat pembayaran')).toBeNull();
+        expect(mockPush).not.toHaveBeenCalled();
+      }
     );
   });
 

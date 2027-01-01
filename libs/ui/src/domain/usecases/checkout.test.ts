@@ -14,9 +14,12 @@ const createTester = (
   repository: MockPaymentRepository,
   params: CheckoutParams = {}
 ) =>
-  new UsecaseTester<CheckoutUsecase, CheckoutState, CheckoutAction, CheckoutParams>(
-    new CheckoutUsecase(repository, params)
-  );
+  new UsecaseTester<
+    CheckoutUsecase,
+    CheckoutState,
+    CheckoutAction,
+    CheckoutParams
+  >(new CheckoutUsecase(repository, params));
 
 describe('CheckoutUsecase', () => {
   beforeEach(() => {
@@ -87,7 +90,10 @@ describe('CheckoutUsecase', () => {
 
     checkout.dispatch({ type: 'ASK_DETAILS' });
     checkout.dispatch({ type: 'CHANGE_NAME', name: 'Budi' });
-    checkout.dispatch({ type: 'CHANGE_WHATSAPP_NUMBER', whatsappNumber: '   ' });
+    checkout.dispatch({
+      type: 'CHANGE_WHATSAPP_NUMBER',
+      whatsappNumber: '   ',
+    });
     checkout.dispatch({ type: 'SUBMIT_DETAILS' });
 
     expect(checkout.state.type).toBe('askingDetails');
@@ -102,7 +108,10 @@ describe('CheckoutUsecase', () => {
 
     checkout.dispatch({ type: 'ASK_DETAILS' });
     checkout.dispatch({ type: 'CHANGE_NAME', name: 'Budi' });
-    checkout.dispatch({ type: 'CHANGE_WHATSAPP_NUMBER', whatsappNumber: '12345' });
+    checkout.dispatch({
+      type: 'CHANGE_WHATSAPP_NUMBER',
+      whatsappNumber: '12345',
+    });
     checkout.dispatch({ type: 'SUBMIT_DETAILS' });
 
     expect(checkout.state.type).toBe('askingDetails');
@@ -117,7 +126,10 @@ describe('CheckoutUsecase', () => {
 
     checkout.dispatch({ type: 'ASK_DETAILS' });
     checkout.dispatch({ type: 'CHANGE_NAME', name: 'Budi' });
-    checkout.dispatch({ type: 'CHANGE_WHATSAPP_NUMBER', whatsappNumber: '12345' });
+    checkout.dispatch({
+      type: 'CHANGE_WHATSAPP_NUMBER',
+      whatsappNumber: '12345',
+    });
     checkout.dispatch({ type: 'SUBMIT_DETAILS' });
 
     expect(checkout.state.nameErrorMessage).toBeNull();
@@ -241,7 +253,10 @@ describe('CheckoutUsecase', () => {
     const checkout = createTester(repository);
 
     checkout.dispatch({ type: 'ASK_DETAILS' });
-    checkout.dispatch({ type: 'CHANGE_DINING_OPTION', diningOption: 'takeaway' });
+    checkout.dispatch({
+      type: 'CHANGE_DINING_OPTION',
+      diningOption: 'takeaway',
+    });
 
     expect(checkout.state.diningOption).toBe('takeaway');
   });
@@ -250,7 +265,10 @@ describe('CheckoutUsecase', () => {
     const repository = new MockPaymentRepository();
     const checkout = createTester(repository);
 
-    checkout.dispatch({ type: 'CHANGE_DINING_OPTION', diningOption: 'takeaway' });
+    checkout.dispatch({
+      type: 'CHANGE_DINING_OPTION',
+      diningOption: 'takeaway',
+    });
 
     expect(checkout.state.type).toBe('idle');
     expect(checkout.state.diningOption).toBe('dine_in');
@@ -261,7 +279,10 @@ describe('CheckoutUsecase', () => {
     const checkout = createTester(repository);
 
     checkout.dispatch({ type: 'ASK_DETAILS' });
-    checkout.dispatch({ type: 'CHANGE_DINING_OPTION', diningOption: 'takeaway' });
+    checkout.dispatch({
+      type: 'CHANGE_DINING_OPTION',
+      diningOption: 'takeaway',
+    });
     checkout.dispatch({ type: 'CANCEL_DETAILS' });
 
     expect(checkout.state.type).toBe('idle');
@@ -282,7 +303,10 @@ describe('CheckoutUsecase', () => {
     });
 
     checkout.dispatch({ type: 'ASK_DETAILS' });
-    checkout.dispatch({ type: 'CHANGE_DINING_OPTION', diningOption: 'takeaway' });
+    checkout.dispatch({
+      type: 'CHANGE_DINING_OPTION',
+      diningOption: 'takeaway',
+    });
     checkout.dispatch({ type: 'SUBMIT_DETAILS' });
     await flushMicrotasks();
 
@@ -535,5 +559,28 @@ describe('CheckoutUsecase', () => {
       expect(checkout.state.type).toBe('error');
       expect(checkout.state.errorMessage).toBe('Failed to create payment');
     });
+  });
+
+  it('returns to the cart keeping the guest details when the shop has closed, and can ask again', async () => {
+    const repository = new MockPaymentRepository();
+    repository.setIsOutsideOperationalHours(true);
+    const checkout = createTester(repository, {
+      customerName: 'Budi',
+      customerWhatsappNumber: '081234567890',
+    });
+
+    checkout.dispatch({ type: 'ASK_DETAILS' });
+    checkout.dispatch({ type: 'SUBMIT_DETAILS' });
+    await flushMicrotasks();
+
+    expect(checkout.state.type).toBe('outsideOperationalHours');
+    expect(checkout.state.customerName).toBe('Budi');
+    expect(checkout.state.errorMessage).toBeNull();
+
+    repository.setIsOutsideOperationalHours(false);
+    checkout.dispatch({ type: 'ASK_DETAILS' });
+    checkout.dispatch({ type: 'SUBMIT_DETAILS' });
+    await flushMicrotasks();
+    expect(checkout.state.type).toBe('created');
   });
 });

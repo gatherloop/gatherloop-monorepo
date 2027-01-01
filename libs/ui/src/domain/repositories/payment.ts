@@ -21,6 +21,13 @@ export class WhatsappNumberRejectedError extends Error {
   }
 }
 
+export class OutsideOperationalHoursError extends Error {
+  constructor() {
+    super('Checkout is closed outside operational hours');
+    this.name = 'OutsideOperationalHoursError';
+  }
+}
+
 export interface PaymentRepository {
   checkout: (params: {
     customerName: string;

@@ -1,5 +1,6 @@
 import {
   ApiMenuRepository,
+  ApiOperationalStatusRepository,
   ApiPaymentRepository,
   ApiPublicTableRepository,
   CookieSessionRepository,
@@ -27,8 +28,9 @@ export const getServerSideProps: GetServerSideProps<MenuListProps> = async (
   const url = getUrlFromCtx(ctx);
   const client = new QueryClient();
   const sessionRepository = new CookieSessionRepository(sessionId);
+  const operationalStatusRepository = new ApiOperationalStatusRepository();
 
-  const [table, menu, payments] = await Promise.all([
+  const [table, menu, payments, operationalStatus] = await Promise.all([
     new ApiPublicTableRepository()
       .resolveTableByCode(code)
       .catch((error) =>
@@ -41,6 +43,7 @@ export const getServerSideProps: GetServerSideProps<MenuListProps> = async (
       .fetchPayments({ limit: ORDER_HISTORY_LIMIT, skip: 0 })
       .then(({ payments }) => payments)
       .catch(() => []),
+    operationalStatusRepository.fetchOperationalStatus().catch(() => null),
   ]);
 
   return {
@@ -54,6 +57,7 @@ export const getServerSideProps: GetServerSideProps<MenuListProps> = async (
       selectedProductId: new UrlMenuItemQueryRepository().getSelectedProductId(
         url
       ),
+      operationalStatus,
       preparingCount: payments.filter(
         (payment) => payment.fulfillmentStatus === 'preparing'
       ).length,

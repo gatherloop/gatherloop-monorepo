@@ -7,9 +7,11 @@ import {
   MockCartRepository,
   MockMenuItemQueryRepository,
   MockMenuRepository,
+  MockOperationalStatusRepository,
   MockPaymentRepository,
   MockPublicTableRepository,
   MockSessionRepository,
+  closedOperationalStatus,
 } from '../../../data/mock';
 import {
   Tag,
@@ -18,6 +20,7 @@ import {
   MenuItemDetailParams,
   MenuListParams,
   MenuListUsecase,
+  OperationalStatusUsecase,
   PaymentCancelUsecase,
   PendingPayment,
   TableResolveUsecase,
@@ -130,6 +133,7 @@ const renderHandler = ({
   menuItemDetailParams = { productId: null } as MenuItemDetailParams,
   sessionRepository = new MockSessionRepository(),
   preparingCount,
+  operationalStatusRepository = new MockOperationalStatusRepository(),
 }: {
   menuRepository?: MockMenuRepository;
   tableRepository?: MockPublicTableRepository;
@@ -140,6 +144,7 @@ const renderHandler = ({
   menuItemDetailParams?: MenuItemDetailParams;
   sessionRepository?: MockSessionRepository;
   preparingCount?: number;
+  operationalStatusRepository?: MockOperationalStatusRepository;
 } = {}) => {
   const tableResolveUsecase = new TableResolveUsecase(
     tableRepository,
@@ -158,6 +163,10 @@ const renderHandler = ({
     new MockCartQueryRepository()
   );
   const paymentCancelUsecase = new PaymentCancelUsecase(paymentRepository);
+  const operationalStatusUsecase = new OperationalStatusUsecase(
+    operationalStatusRepository,
+    { status: null }
+  );
 
   return {
     menuRepository,
@@ -172,6 +181,7 @@ const renderHandler = ({
         menuItemDetailUsecase={menuItemDetailUsecase}
         cartUsecase={cartUsecase}
         paymentCancelUsecase={paymentCancelUsecase}
+        operationalStatusUsecase={operationalStatusUsecase}
         preparingCount={preparingCount}
       />
     ),
@@ -209,6 +219,43 @@ describe('MenuListHandler', () => {
     await settle();
 
     expect(screen.getByText('QR tidak valid')).toBeTruthy();
+  });
+
+  it('explains when the shop reopens while the menu and cart keep working', async () => {
+    const user = userEvent.setup();
+    const cartRepository = new MockCartRepository();
+    await cartRepository.addItem({ variantId: 1, amount: 1, note: '' });
+    const operationalStatusRepository = new MockOperationalStatusRepository();
+    operationalStatusRepository.status = closedOperationalStatus;
+    renderHandler({ cartRepository, operationalStatusRepository });
+    await settle();
+
+    expect(
+      screen.getByText('Kami sedang tutup. Buka lagi besok pukul 10:00.')
+    ).toBeTruthy();
+    expect(screen.getByText('Es Kopi Susu')).toBeTruthy();
+
+    const addItem = jest.spyOn(cartRepository, 'addItem');
+    await user.click(screen.getByText('Nasi Goreng'));
+    await settle();
+    await user.click(
+      screen.getByRole('button', { name: /^Tambah ke Keranjang/ })
+    );
+    await settle();
+    expect(addItem).toHaveBeenCalled();
+  });
+
+  it('shows no closed notice while open or when the status is unknown', async () => {
+    const operationalStatusRepository = new MockOperationalStatusRepository();
+    const { unmount } = renderHandler({ operationalStatusRepository });
+    await settle();
+    expect(screen.queryByText(/Kami sedang tutup/)).toBeNull();
+    unmount();
+
+    operationalStatusRepository.setShouldFail(true);
+    renderHandler({ operationalStatusRepository });
+    await settle();
+    expect(screen.queryByText(/Kami sedang tutup/)).toBeNull();
   });
 
   it('shows the business name on every screen, including before the table resolves', async () => {
