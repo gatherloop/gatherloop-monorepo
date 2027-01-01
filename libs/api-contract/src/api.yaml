@@ -6044,6 +6044,7 @@ components:
       enum:
         - whatsapp_number_invalid
         - whatsapp_number_not_registered
+        - outside_operational_hours
     SuccessResponse:
       type: object
       required:

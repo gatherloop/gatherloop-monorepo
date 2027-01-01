@@ -5,6 +5,7 @@ import (
 	"apps/api/domain"
 	"context"
 	"encoding/base64"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -43,6 +44,7 @@ type paymentUsecaseMocks struct {
 	kdsNotificationDispatcher domain.KdsNotificationService
 	whatsappNumberVerifier    domain.WhatsappNumberVerificationService
 	paymentVerificationRepo   *mock.MockPaymentVerificationRepoPort
+	operationalHoursRepo      *mock.MockOperationalHoursRepoPort
 }
 
 func newPaymentUsecaseMocks(ctrl *gomock.Controller) paymentUsecaseMocks {
@@ -73,7 +75,14 @@ func newPaymentUsecaseMocks(ctrl *gomock.Controller) paymentUsecaseMocks {
 		kdsNotificationDispatcher: kdsNotificationDispatcher,
 		whatsappNumberVerifier:    whatsappNumberVerifier,
 		paymentVerificationRepo:   paymentVerificationRepo,
+		operationalHoursRepo:      operationalHoursRepoWith(ctrl, domain.OperationalSchedule{WeeklyHours: everyWeekday(openAllDay)}),
 	}
+}
+
+func operationalHoursRepoWith(ctrl *gomock.Controller, schedule domain.OperationalSchedule) *mock.MockOperationalHoursRepoPort {
+	repo := mock.NewMockOperationalHoursRepoPort(ctrl)
+	repo.EXPECT().GetOperationalSchedule(gomock.Any(), gomock.Any()).Return(schedule, nil).AnyTimes()
+	return repo
 }
 
 func (m paymentUsecaseMocks) usecase() domain.PaymentUsecase {
@@ -481,6 +490,68 @@ func TestPaymentUsecase_Checkout(t *testing.T) {
 		assert.Equal(t, existingPayment, payment)
 		assert.Equal(t, existingTransaction, transaction)
 	})
+
+	t.Run("a pending, unexpired payment on the cart is still returned after closing time", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		defer ctrl.Finish()
+
+		m := newPaymentUsecaseMocks(ctrl)
+		m.operationalHoursRepo = operationalHoursRepoWith(ctrl, domain.OperationalSchedule{WeeklyHours: everyWeekday(closedDay)})
+		withPaymentTransactionMock(m.paymentRepo)
+		expectValidWallet(m)
+		expectNameUpsert(m, "session-1", "Budi Santoso")
+		cart := cartWithOneItem(1, 5)
+		m.cartRepo.EXPECT().GetActiveCartBySessionId(gomock.Any(), "session-1").Return(cart, nil)
+
+		transactionId := int64(99)
+		existingPayment := domain.Payment{
+			Id: 7, CartId: 1, SessionId: "session-1", TransactionId: &transactionId,
+			PartnerReferenceNo: "ORD1234567890AB", Status: domain.PaymentStatePending,
+			Amount: 30000, ExpiredAt: time.Now().Add(2 * time.Minute), QrContent: "existing-qr",
+		}
+		m.paymentRepo.EXPECT().GetPendingPaymentByCartId(gomock.Any(), int64(1)).Return(existingPayment, nil)
+
+		existingTransaction := domain.Transaction{Id: transactionId, Name: "Budi", Source: domain.TransactionSourceOrder}
+		m.transactionRepo.EXPECT().GetTransactionById(gomock.Any(), transactionId).Return(existingTransaction, nil)
+
+		m.paymentRepo.EXPECT().UpdatePaymentById(gomock.Any(), gomock.Any(), int64(7)).
+			DoAndReturn(func(_ context.Context, payment domain.Payment, id int64) (domain.Payment, *domain.Error) {
+				return payment, nil
+			})
+
+		payment, transaction, _, err := m.usecase().Checkout(context.Background(), "session-1", "Budi Santoso", "", domain.PaymentMethodQris, "", "")
+
+		assert.Nil(t, err)
+		assert.Equal(t, existingPayment, payment)
+		assert.Equal(t, existingTransaction, transaction)
+	})
+
+	for _, method := range []domain.PaymentMethod{domain.PaymentMethodQris, domain.PaymentMethodCash, domain.PaymentMethodCod} {
+		t.Run(fmt.Sprintf("a %s checkout outside operational hours is rejected, and nothing is reserved or created", method), func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+
+			m := newPaymentUsecaseMocks(ctrl)
+			m.operationalHoursRepo = operationalHoursRepoWith(ctrl, domain.OperationalSchedule{WeeklyHours: everyWeekday(closedDay)})
+			withPaymentTransactionMock(m.paymentRepo)
+			expectValidWallet(m)
+			expectNameUpsert(m, "session-1", "Budi")
+			expiredPayment := domain.Payment{Id: 7, Status: domain.PaymentStatePending, ExpiredAt: time.Now().Add(-time.Minute)}
+			m.cartRepo.EXPECT().GetActiveCartBySessionId(gomock.Any(), "session-1").Return(cartWithOneItem(1, 5), nil)
+			m.paymentRepo.EXPECT().GetPendingPaymentByCartId(gomock.Any(), int64(1)).Return(expiredPayment, nil)
+
+			photo := ""
+			if method == domain.PaymentMethodCod {
+				photo = codPhotoBase64()
+			}
+			_, _, _, err := m.usecase().Checkout(context.Background(), "session-1", "Budi", "", method, "", photo)
+
+			if assert.NotNil(t, err) {
+				assert.Equal(t, domain.BadRequest, err.Type)
+				assert.Equal(t, domain.ErrorReasonOutsideOperationalHours, err.Reason)
+			}
+		})
+	}
 
 	t.Run("a pending payment on the cart is returned whatever method the new request asks for", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
@@ -3067,5 +3138,5 @@ func TestPaymentUsecase_DeleteOrphanedVerificationPhotos(t *testing.T) {
 func (m paymentUsecaseMocks) build(dispatcher domain.KdsNotificationService, whatsappNumberVerificationService domain.WhatsappNumberVerificationService, paymentVerificationRepo domain.PaymentVerificationRepoPort) domain.PaymentUsecase {
 	availabilityService := domain.NewAvailabilityService(nil, nil, m.availabilityRepo)
 	paymentService := domain.NewPaymentService(m.transactionRepo, m.paymentRepo, paymentVerificationRepo, m.gatewayRepo, m.cartRepo, m.walletRepo, m.kdsNotificationRepo, availabilityService, dispatcher, checkoutOrderPaymentWalletId)
-	return domain.NewPaymentUsecase(m.paymentRepo, m.gatewayRepo, m.customerRepo, m.cartRepo, m.transactionRepo, m.variantRepo, m.walletRepo, m.kdsNotificationRepo, paymentVerificationRepo, paymentService, availabilityService, whatsappNumberVerificationService, dispatcher, checkoutQrisExpirySeconds, checkoutCashExpirySeconds, checkoutOrderPaymentWalletId)
+	return domain.NewPaymentUsecase(m.paymentRepo, m.gatewayRepo, m.customerRepo, m.cartRepo, m.transactionRepo, m.variantRepo, m.walletRepo, m.kdsNotificationRepo, paymentVerificationRepo, paymentService, availabilityService, whatsappNumberVerificationService, dispatcher, domain.NewOperationalHoursService(m.operationalHoursRepo), checkoutQrisExpirySeconds, checkoutCashExpirySeconds, checkoutOrderPaymentWalletId)
 }

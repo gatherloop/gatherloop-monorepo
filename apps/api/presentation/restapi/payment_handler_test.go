@@ -38,6 +38,7 @@ type paymentHandlerMocks struct {
 	kdsNotificationRepo       *mock.MockKdsNotificationRepoPort
 	kdsNotificationDispatcher domain.KdsNotificationService
 	paymentVerificationRepo   *mock.MockPaymentVerificationRepoPort
+	operationalHoursRepo      *mock.MockOperationalHoursRepoPort
 }
 
 func newPaymentHandlerMocks(ctrl *gomock.Controller) paymentHandlerMocks {
@@ -59,13 +60,20 @@ func newPaymentHandlerMocks(ctrl *gomock.Controller) paymentHandlerMocks {
 		kdsNotificationRepo:       kdsNotificationRepo,
 		kdsNotificationDispatcher: kdsNotificationDispatcher,
 		paymentVerificationRepo:   paymentVerificationRepo,
+		operationalHoursRepo:      operationalHoursRepoWith(ctrl, scheduleForEveryWeekday(domain.DayHours{OpenTime: "00:00", CloseTime: "24:00"})),
 	}
+}
+
+func operationalHoursRepoWith(ctrl *gomock.Controller, schedule domain.OperationalSchedule) *mock.MockOperationalHoursRepoPort {
+	repo := mock.NewMockOperationalHoursRepoPort(ctrl)
+	repo.EXPECT().GetOperationalSchedule(gomock.Any(), gomock.Any()).Return(schedule, nil).AnyTimes()
+	return repo
 }
 
 func (m paymentHandlerMocks) handler() restapi.PaymentHandler {
 	availabilityService := domain.NewAvailabilityService(nil, nil, m.availabilityRepo)
 	paymentService := domain.NewPaymentService(m.transactionRepo, m.paymentRepo, m.paymentVerificationRepo, m.gatewayRepo, m.cartRepo, m.walletRepo, m.kdsNotificationRepo, availabilityService, m.kdsNotificationDispatcher, paymentHandlerOrderPaymentWalletId)
-	usecase := domain.NewPaymentUsecase(m.paymentRepo, m.gatewayRepo, m.customerRepo, m.cartRepo, m.transactionRepo, m.variantRepo, m.walletRepo, m.kdsNotificationRepo, m.paymentVerificationRepo, paymentService, availabilityService, domain.WhatsappNumberVerificationService{}, m.kdsNotificationDispatcher, 300, 600, paymentHandlerOrderPaymentWalletId)
+	usecase := domain.NewPaymentUsecase(m.paymentRepo, m.gatewayRepo, m.customerRepo, m.cartRepo, m.transactionRepo, m.variantRepo, m.walletRepo, m.kdsNotificationRepo, m.paymentVerificationRepo, paymentService, availabilityService, domain.WhatsappNumberVerificationService{}, m.kdsNotificationDispatcher, domain.NewOperationalHoursService(m.operationalHoursRepo), 300, 600, paymentHandlerOrderPaymentWalletId)
 	return restapi.NewPaymentHandler(usecase)
 }
 
@@ -361,7 +369,29 @@ func TestPaymentHandler_Checkout(t *testing.T) {
 		assert.NoError(t, json.NewDecoder(bytes.NewBufferString(w.Body.String())).Decode(&apiErr))
 		assert.Equal(t, apiContract.BAD_REQUEST, apiErr.Code)
 		require.True(t, apiErr.HasReason())
-		assert.Equal(t, apiContract.INVALID, apiErr.GetReason())
+		assert.Equal(t, apiContract.WHATSAPP_NUMBER_INVALID, apiErr.GetReason())
+	})
+
+	t.Run("a checkout outside operational hours is a 400 with its own reason", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		defer ctrl.Finish()
+
+		m := newPaymentHandlerMocks(ctrl)
+		m.operationalHoursRepo = operationalHoursRepoWith(ctrl, scheduleForEveryWeekday(domain.DayHours{IsClosed: true}))
+		tableId := int64(5)
+		m.paymentRepo.EXPECT().BeginTransaction(gomock.Any(), gomock.Any()).DoAndReturn(runInTransaction)
+		m.walletRepo.EXPECT().GetWalletById(gomock.Any(), gomock.Any()).Return(domain.Wallet{IsPaymentTarget: true}, nil)
+		m.customerRepo.EXPECT().UpsertCustomerBySessionId(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(domain.Customer{}, nil)
+		m.cartRepo.EXPECT().GetActiveCartBySessionId(gomock.Any(), gomock.Any()).Return(domain.Cart{Id: 1, TableId: &tableId, Items: []domain.CartItem{{VariantId: 10, Amount: 1}}}, nil)
+		m.paymentRepo.EXPECT().GetPendingPaymentByCartId(gomock.Any(), int64(1)).Return(domain.Payment{}, &domain.Error{Type: domain.NotFound})
+
+		req := httptest.NewRequest(http.MethodPost, "/carts/current/checkout", checkoutRequestBody("Budi"))
+		req.Header.Set("X-Session-Id", testSessionId)
+		w := httptest.NewRecorder()
+		m.handler().Checkout(w, req)
+
+		assert.Equal(t, http.StatusBadRequest, w.Code)
+		assert.Contains(t, w.Body.String(), `"reason":"outside_operational_hours"`)
 	})
 
 	t.Run("every other 400 body stays byte-identical: no reason key", func(t *testing.T) {

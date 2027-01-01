@@ -31,6 +31,7 @@ const (
 	ErrorReasonNone ErrorReason = iota
 	ErrorReasonWhatsappNumberInvalid
 	ErrorReasonWhatsappNumberNotRegistered
+	ErrorReasonOutsideOperationalHours
 )
 
 type Error struct {

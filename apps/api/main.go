@@ -162,6 +162,7 @@ func main() {
 	)
 	tableService := domain.NewTableService(tableRepoPort)
 	materialService := domain.NewMaterialService(supplierRepoPort)
+	operationalHoursService := domain.NewOperationalHoursService(operationalHoursRepoPort)
 
 	kdsNotificationUsecase := domain.NewKdsNotificationUsecase(kdsNotificationService)
 	guestNotificationUsecase := domain.NewGuestNotificationUsecase(guestNotificationRepoPort, guestNotificationService)
@@ -204,6 +205,7 @@ func main() {
 		availabilityService,
 		whatsappNumberVerificationService,
 		kdsNotificationService,
+		operationalHoursService,
 		env.DokuQrisExpirySeconds,
 		env.CashPaymentExpirySeconds,
 		orderPaymentWalletId,

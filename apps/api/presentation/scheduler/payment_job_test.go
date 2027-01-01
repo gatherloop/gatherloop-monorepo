@@ -26,6 +26,7 @@ func newPaymentUsecase(paymentRepository domain.PaymentRepoPort, paymentVerifica
 		domain.AvailabilityService{},
 		domain.WhatsappNumberVerificationService{},
 		domain.KdsNotificationService{},
+		domain.OperationalHoursService{},
 		300,
 		600,
 		1,
