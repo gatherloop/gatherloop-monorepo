@@ -87,7 +87,13 @@ const TimeFields = ({ name, label, isReadOnly }: DayHoursFieldsProps) => {
       {([isClosed]) =>
         isClosed ? null : (
           <XStack gap="$3">
-            <Field name={`${name}.openTime`} label="Opens" flex={1} gap="$1">
+            <Field
+              name={`${name}.openTime`}
+              label="Opens"
+              accessibilityLabel={`${label} opens`}
+              flex={1}
+              gap="$1"
+            >
               <InputText
                 placeholder="09:00"
                 maxLength={5}
@@ -95,7 +101,13 @@ const TimeFields = ({ name, label, isReadOnly }: DayHoursFieldsProps) => {
                 accessibilityLabel={`${label} opens`}
               />
             </Field>
-            <Field name={`${name}.closeTime`} label="Closes" flex={1} gap="$1">
+            <Field
+              name={`${name}.closeTime`}
+              label="Closes"
+              accessibilityLabel={`${label} closes`}
+              flex={1}
+              gap="$1"
+            >
               <InputText
                 placeholder="22:00"
                 maxLength={5}
@@ -220,6 +232,7 @@ export const OperationalHoursFormView = ({
                         <Field
                           name={`specialDates.${index}.date`}
                           label="Date"
+                          accessibilityLabel={`${label} date`}
                           flex={1}
                           minWidth={150}
                           gap="$1"
@@ -234,6 +247,7 @@ export const OperationalHoursFormView = ({
                         <Field
                           name={`specialDates.${index}.note`}
                           label="Note (optional)"
+                          accessibilityLabel={`${label} note`}
                           flex={2}
                           minWidth={150}
                           gap="$1"
