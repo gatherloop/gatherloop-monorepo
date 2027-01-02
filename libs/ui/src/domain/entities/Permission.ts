@@ -118,6 +118,10 @@ export const permissionModules = [
     permissions: ['availability.view', 'availability.update'],
   },
   {
+    name: 'game',
+    permissions: ['game.view', 'game.create', 'game.update', 'game.delete'],
+  },
+  {
     name: 'game_category',
     permissions: [
       'game_category.view',

@@ -17,8 +17,8 @@ func NewGameCategoryRouter(handler GameCategoryHandler, authMiddleware AuthMiddl
 }
 
 func (gameCategoryRouter GameCategoryRouter) AddRouter(router *mux.Router) {
-	router.HandleFunc("/game-categories", gameCategoryRouter.authMiddleware.RequirePermission(gameCategoryRouter.handler.GetGameCategoryList, domain.PermissionGameCategoryView)).Methods(http.MethodGet)
-	router.HandleFunc("/game-categories/{gameCategoryId}", gameCategoryRouter.authMiddleware.RequirePermission(gameCategoryRouter.handler.GetGameCategoryById, domain.PermissionGameCategoryView)).Methods(http.MethodGet)
+	router.HandleFunc("/game-categories", gameCategoryRouter.authMiddleware.RequirePermission(gameCategoryRouter.handler.GetGameCategoryList, domain.PermissionGameCategoryView, domain.PermissionGameCreate, domain.PermissionGameUpdate)).Methods(http.MethodGet)
+	router.HandleFunc("/game-categories/{gameCategoryId}", gameCategoryRouter.authMiddleware.RequirePermission(gameCategoryRouter.handler.GetGameCategoryById, domain.PermissionGameCategoryView, domain.PermissionGameCreate, domain.PermissionGameUpdate)).Methods(http.MethodGet)
 	router.HandleFunc("/game-categories/{gameCategoryId}", gameCategoryRouter.authMiddleware.RequirePermission(gameCategoryRouter.handler.DeleteGameCategoryById, domain.PermissionGameCategoryDelete)).Methods(http.MethodDelete)
 	router.HandleFunc("/game-categories/{gameCategoryId}", gameCategoryRouter.authMiddleware.RequirePermission(gameCategoryRouter.handler.UpdateGameCategoryById, domain.PermissionGameCategoryUpdate)).Methods(http.MethodPut, http.MethodOptions)
 	router.HandleFunc("/game-categories", gameCategoryRouter.authMiddleware.RequirePermission(gameCategoryRouter.handler.CreateGameCategory, domain.PermissionGameCategoryCreate)).Methods(http.MethodPost, http.MethodOptions)

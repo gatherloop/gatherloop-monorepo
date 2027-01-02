@@ -110,6 +110,16 @@ func TestGameCategoryUsecase_UpdateGameCategoryById(t *testing.T) {
 }
 
 func TestGameCategoryUsecase_DeleteGameCategoryById(t *testing.T) {
+	t.Run("is refused while the category has games", func(t *testing.T) {
+		usecase, repo := newGameCategoryUsecase(t)
+		repo.EXPECT().GetGameCategoryById(gomock.Any(), int64(1)).Return(domain.GameCategory{Id: 1, GameCount: 2}, nil)
+
+		err := usecase.DeleteGameCategoryById(context.Background(), 1)
+
+		assert.Equal(t, domain.BadRequest, err.Type)
+		assert.Contains(t, err.Message, "still has 2 game(s)")
+	})
+
 	t.Run("success", func(t *testing.T) {
 		usecase, repo := newGameCategoryUsecase(t)
 		repo.EXPECT().GetGameCategoryById(gomock.Any(), int64(1)).Return(existingGameCategories[0], nil)

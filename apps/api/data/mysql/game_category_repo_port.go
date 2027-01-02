@@ -12,17 +12,21 @@ func NewGameCategoryRepoPort(db *gorm.DB) domain.GameCategoryRepoPort {
 	return Repository{db: db}
 }
 
+func selectGameCategoriesWithGameCount(db *gorm.DB) *gorm.DB {
+	return db.Table("game_categories").Select("game_categories.*, (SELECT COUNT(*) FROM games WHERE games.category_id = game_categories.id AND games.deleted_at IS NULL) AS game_count")
+}
+
 func (repo Repository) GetGameCategoryList(ctx context.Context) ([]domain.GameCategory, *domain.Error) {
 	db := GetDbFromCtx(ctx, repo.db)
 	var gameCategories []GameCategory
-	result := db.Table("game_categories").Where("deleted_at", nil).Order("name ASC").Find(&gameCategories)
+	result := selectGameCategoriesWithGameCount(db).Where("deleted_at", nil).Order("name ASC").Find(&gameCategories)
 	return ToGameCategoryListDomain(gameCategories), ToErrorCtx(ctx, result.Error, "GetGameCategoryList")
 }
 
 func (repo Repository) GetGameCategoryById(ctx context.Context, id int64) (domain.GameCategory, *domain.Error) {
 	db := GetDbFromCtx(ctx, repo.db)
 	var gameCategory GameCategory
-	result := db.Table("game_categories").Where("id = ?", id).Where("deleted_at", nil).First(&gameCategory)
+	result := selectGameCategoriesWithGameCount(db).Where("id = ?", id).Where("deleted_at", nil).First(&gameCategory)
 	return ToGameCategoryDomain(gameCategory), ToErrorCtx(ctx, result.Error, "GetGameCategoryById")
 }
 

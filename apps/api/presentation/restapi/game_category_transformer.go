@@ -27,6 +27,7 @@ func ToApiGameCategory(gameCategory domain.GameCategory) apiContract.GameCategor
 	return apiContract.GameCategory{
 		Id:        gameCategory.Id,
 		Name:      gameCategory.Name,
+		GameCount: gameCategory.GameCount,
 		DeletedAt: gameCategory.DeletedAt,
 		CreatedAt: gameCategory.CreatedAt,
 	}

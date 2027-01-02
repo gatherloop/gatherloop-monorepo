@@ -15,6 +15,7 @@ func ToGameCategoryDomain(dbGameCategory GameCategory) domain.GameCategory {
 	return domain.GameCategory{
 		Id:        dbGameCategory.Id,
 		Name:      dbGameCategory.Name,
+		GameCount: dbGameCategory.GameCount,
 		CreatedAt: dbGameCategory.CreatedAt,
 		DeletedAt: dbGameCategory.DeletedAt,
 	}

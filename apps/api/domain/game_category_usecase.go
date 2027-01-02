@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"fmt"
 	"strings"
 )
 
@@ -46,8 +47,15 @@ func (usecase GameCategoryUsecase) UpdateGameCategoryById(ctx context.Context, g
 }
 
 func (usecase GameCategoryUsecase) DeleteGameCategoryById(ctx context.Context, id int64) *Error {
-	if _, err := usecase.gameCategoryRepoPort.GetGameCategoryById(ctx, id); err != nil {
+	gameCategory, err := usecase.gameCategoryRepoPort.GetGameCategoryById(ctx, id)
+	if err != nil {
 		return err
+	}
+	if gameCategory.GameCount > 0 {
+		return &Error{
+			Type:    BadRequest,
+			Message: fmt.Sprintf("game category still has %d game(s), move them to another category first", gameCategory.GameCount),
+		}
 	}
 	return usecase.gameCategoryRepoPort.DeleteGameCategoryById(ctx, id)
 }

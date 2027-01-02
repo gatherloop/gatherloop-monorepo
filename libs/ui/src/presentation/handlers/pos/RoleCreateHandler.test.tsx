@@ -56,7 +56,7 @@ describe('RoleCreateHandler', () => {
       ...screen.getAllByRole('switch'),
       ...screen.getAllByRole('checkbox'),
     ];
-    expect(screen.getAllByRole('switch')).toHaveLength(21);
+    expect(screen.getAllByRole('switch')).toHaveLength(22);
     expect(
       controls.every((item) => item.getAttribute('aria-checked') === 'false')
     ).toBe(true);
