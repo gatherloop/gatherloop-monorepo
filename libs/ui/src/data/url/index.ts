@@ -6,6 +6,7 @@ export * from './expenseListQuery';
 export * from './expenseStatisticListQuery';
 export * from './transactionStatisticListQuery';
 export * from './rentalListQuery';
+export * from './gameListQuery';
 export * from './supplierListQuery';
 export * from './stockCheckListQuery';
 export * from './purchaseListQuery';

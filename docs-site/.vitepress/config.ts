@@ -82,6 +82,7 @@ export default defineConfig({
           { text: 'Recipes', link: '/catalog/recipes' },
           { text: 'Tags', link: '/catalog/tags' },
           { text: 'Materials', link: '/catalog/materials' },
+          { text: 'Board Games', link: '/catalog/games' },
         ],
       },
       {

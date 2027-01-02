@@ -1,5 +1,7 @@
 export * from './Auth';
 export * from './Category';
+export * from './Game';
+export * from './GameCategory';
 export * from './Coupon';
 export * from './Ticket';
 export * from './Table';

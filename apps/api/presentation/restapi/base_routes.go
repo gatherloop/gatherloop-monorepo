@@ -7,6 +7,8 @@ type Handlers struct {
 	Profile             ProfileHandler
 	Budget              BudgetHandler
 	Category            CategoryHandler
+	GameCategory        GameCategoryHandler
+	Game                GameHandler
 	Tag                 TagHandler
 	Coupon              CouponHandler
 	Ticket              TicketHandler
@@ -38,6 +40,8 @@ func AddRoutes(router *mux.Router, handlers Handlers, authMiddleware AuthMiddlew
 	NewProfileRouter(handlers.Profile).AddRouter(router)
 	NewBudgetRouter(handlers.Budget, authMiddleware).AddRouter(router)
 	NewCategoryRouter(handlers.Category, authMiddleware).AddRouter(router)
+	NewGameCategoryRouter(handlers.GameCategory, authMiddleware).AddRouter(router)
+	NewGameRouter(handlers.Game, authMiddleware).AddRouter(router)
 	NewTagRouter(handlers.Tag, authMiddleware).AddRouter(router)
 	NewCouponRouter(handlers.Coupon, authMiddleware).AddRouter(router)
 	NewTicketRouter(handlers.Ticket, authMiddleware).AddRouter(router)

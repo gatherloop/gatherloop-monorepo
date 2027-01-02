@@ -110,6 +110,8 @@ func main() {
 	supplierRepoPort := mysql.NewSupplierRepoPort(db)
 	expenseRepoPort := mysql.NewExpenseRepoPort(db)
 	categoryRepoPort := mysql.NewCategoryRepoPort(db)
+	gameCategoryRepoPort := mysql.NewGameCategoryRepoPort(db)
+	gameRepoPort := mysql.NewGameRepoPort(db)
 	tagRepoPort := mysql.NewTagRepoPort(db)
 	couponRepoPort := mysql.NewCouponRepoPort(db)
 	ticketRepoPort := mysql.NewTicketRepoPort(db)
@@ -153,6 +155,8 @@ func main() {
 		paymentRepoPort,
 		variantRepoPort,
 	)
+	gameCategoryService := domain.NewGameCategoryService(gameCategoryRepoPort)
+	gameService := domain.NewGameService(gameCategoryRepoPort)
 	tagService := domain.NewTagService(tagRepoPort)
 	variantService := domain.NewVariantService(tagRepoPort, tagService)
 	transactionService := domain.NewTransactionService(
@@ -186,6 +190,8 @@ func main() {
 	supplierUsecase := domain.NewSupplierUsecase(supplierRepoPort)
 	expenseUsecase := domain.NewExpenseUsecase(expenseRepoPort, budgetRepoPort, walletRepoPort)
 	categoryUsecase := domain.NewCategoryUsecase(categoryRepoPort)
+	gameCategoryUsecase := domain.NewGameCategoryUsecase(gameCategoryRepoPort, gameCategoryService)
+	gameUsecase := domain.NewGameUsecase(gameRepoPort, gameService)
 	tagUsecase := domain.NewTagUsecase(tagRepoPort, tagService)
 	couponUsecase := domain.NewCouponUsecase(couponRepoPort)
 	ticketUsecase := domain.NewTicketUsecase(ticketRepoPort)
@@ -245,6 +251,8 @@ func main() {
 	supplierHandler := restapi.NewSupplierHandler(supplierUsecase)
 	expenseHandler := restapi.NewExpenseHandler(expenseUsecase)
 	categoryHandler := restapi.NewCategoryHandler(categoryUsecase)
+	gameCategoryHandler := restapi.NewGameCategoryHandler(gameCategoryUsecase)
+	gameHandler := restapi.NewGameHandler(gameUsecase)
 	tagHandler := restapi.NewTagHandler(tagUsecase)
 	couponHandler := restapi.NewCouponHandler(couponUsecase)
 	ticketHandler := restapi.NewTicketHandler(ticketUsecase)
@@ -271,6 +279,8 @@ func main() {
 		Profile:             profileHandler,
 		Budget:              budgetHandler,
 		Category:            categoryHandler,
+		GameCategory:        gameCategoryHandler,
+		Game:                gameHandler,
 		Tag:                 tagHandler,
 		Coupon:              couponHandler,
 		Ticket:              ticketHandler,
