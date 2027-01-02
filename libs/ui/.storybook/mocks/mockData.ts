@@ -1,5 +1,6 @@
 import type {
   Category,
+  GameCategory,
   Product,
   Material,
   Variant,
@@ -27,6 +28,19 @@ export const mockCategory: Category = {
   station: 'BAR',
   createdAt: '2024-01-15T08:00:00.000Z',
 };
+
+export const mockGameCategories: GameCategory[] = [
+  {
+    id: 1,
+    name: 'Adu Bohong',
+    createdAt: '2024-01-15T08:00:00.000Z',
+  },
+  {
+    id: 2,
+    name: 'Adu Strategi',
+    createdAt: '2024-01-16T08:00:00.000Z',
+  },
+];
 
 export const mockCategories: Category[] = [
   {

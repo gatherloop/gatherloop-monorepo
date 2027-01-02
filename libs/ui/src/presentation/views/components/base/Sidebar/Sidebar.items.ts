@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Box,
+  Dices,
   DollarSign,
   LayoutDashboard,
   Settings,
@@ -67,6 +68,17 @@ const items: MenuItem[] = [
         title: 'Availability',
         path: '/availability',
         permission: 'availability.view',
+      },
+    ],
+  },
+  {
+    title: 'Board Games',
+    icon: Dices,
+    subItems: [
+      {
+        title: 'Game Categories',
+        path: '/game-categories',
+        permission: 'game_category.view',
       },
     ],
   },

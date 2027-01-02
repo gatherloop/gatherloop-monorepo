@@ -7,6 +7,7 @@ export * from './availability';
 export * from './material';
 export * from './materialListQuery';
 export * from './category';
+export * from './gameCategory';
 export * from './coupon';
 export * from './ticket';
 export * from './table';

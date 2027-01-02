@@ -15,6 +15,9 @@ import {
   CategoryList,
   CategoryCreate,
   CategoryUpdate,
+  GameCategoryList,
+  GameCategoryCreate,
+  GameCategoryUpdate,
   MaterialList,
   MaterialCreate,
   MaterialUpdate,
@@ -92,6 +95,9 @@ export type RootStackParamList = {
   categoryList: undefined;
   categoryCreate: undefined;
   categoryUpdate: { categoryId: number };
+  gameCategoryList: undefined;
+  gameCategoryCreate: undefined;
+  gameCategoryUpdate: { gameCategoryId: number };
   couponList: undefined;
   couponCreate: undefined;
   couponUpdate: { couponId: number };
@@ -246,6 +252,14 @@ export const App = () => {
               path: 'categories/:categoryId',
               parse: {
                 categoryId: (categoryId) => parseInt(categoryId),
+              },
+            },
+            gameCategoryList: 'game-categories',
+            gameCategoryCreate: 'game-categories/create',
+            gameCategoryUpdate: {
+              path: 'game-categories/:gameCategoryId',
+              parse: {
+                gameCategoryId: (gameCategoryId) => parseInt(gameCategoryId),
               },
             },
             couponList: 'coupons',
@@ -471,6 +485,45 @@ export const App = () => {
                     categoryUpdateParams={{
                       category: null,
                       categoryId: props.route.params?.categoryId,
+                    }}
+                  />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="gameCategoryList"
+              children={withAccess(
+                'game_category.view',
+                (
+                  _props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'gameCategoryList'
+                  >
+                ) => (
+                  <GameCategoryList gameCategoryListParams={{ gameCategories: [] }} />
+                )
+              )}
+            />
+            <Stack.Screen
+              name="gameCategoryCreate"
+              children={withAccess('game_category.create', () => (
+                <GameCategoryCreate />
+              ))}
+            />
+            <Stack.Screen
+              name="gameCategoryUpdate"
+              children={withAccess(
+                'game_category.update',
+                (
+                  props: NativeStackScreenProps<
+                    RootStackParamList,
+                    'gameCategoryUpdate'
+                  >
+                ) => (
+                  <GameCategoryUpdate
+                    gameCategoryUpdateParams={{
+                      gameCategory: null,
+                      gameCategoryId: props.route.params?.gameCategoryId,
                     }}
                   />
                 )

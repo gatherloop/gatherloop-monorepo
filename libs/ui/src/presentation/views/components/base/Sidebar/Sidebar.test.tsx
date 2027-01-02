@@ -49,8 +49,8 @@ describe('menu items', () => {
   });
 
   it('shows everything to a super admin and when the user is unknown', () => {
-    expect(getAccessibleItems(createUserInfo([], true))).toHaveLength(6);
-    expect(getAccessibleItems(null)).toHaveLength(6);
+    expect(getAccessibleItems(createUserInfo([], true))).toHaveLength(7);
+    expect(getAccessibleItems(null)).toHaveLength(7);
   });
 
   it('shows Users and Roles only to a super admin', () => {
@@ -68,6 +68,18 @@ describe('menu items', () => {
       'Operational Hours',
     ]);
     expect(getSettings(createUserInfo(['product.view']))).toBeUndefined();
+  });
+
+  it('shows only Board Games to a role that manages game categories', () => {
+    const gameMaster = createUserInfo(['game_category.view']);
+
+    expect(
+      getAccessibleItems(gameMaster).map(({ title, subItems }) => [
+        title,
+        subItems?.map((subItem) => subItem.title),
+      ])
+    ).toEqual([['Board Games', ['Game Categories']]]);
+    expect(getLandingPath(gameMaster)).toBe('/game-categories');
   });
 
   it('lands on the first accessible page', () => {
