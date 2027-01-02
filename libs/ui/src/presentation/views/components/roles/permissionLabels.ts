@@ -17,6 +17,7 @@ export const moduleLabels: Record<ModuleName, string> = {
   supplier: 'Suppliers',
   stock_check: 'Stock Checks',
   availability: 'Availability',
+  game_category: 'Game Categories',
   expense: 'Expenses',
   wallet: 'Wallets',
   calculation: 'Calculations',

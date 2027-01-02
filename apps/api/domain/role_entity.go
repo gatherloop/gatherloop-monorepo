@@ -77,6 +77,11 @@ const (
 	PermissionAvailabilityView   Permission = "availability.view"
 	PermissionAvailabilityUpdate Permission = "availability.update"
 
+	PermissionGameCategoryView   Permission = "game_category.view"
+	PermissionGameCategoryCreate Permission = "game_category.create"
+	PermissionGameCategoryUpdate Permission = "game_category.update"
+	PermissionGameCategoryDelete Permission = "game_category.delete"
+
 	PermissionExpenseView   Permission = "expense.view"
 	PermissionExpenseCreate Permission = "expense.create"
 	PermissionExpenseUpdate Permission = "expense.update"
@@ -250,6 +255,16 @@ var PermissionModules = []PermissionModule{
 		Permissions: []Permission{
 			PermissionAvailabilityView,
 			PermissionAvailabilityUpdate,
+		},
+	},
+	{
+		Name: "game_category",
+		View: PermissionGameCategoryView,
+		Permissions: []Permission{
+			PermissionGameCategoryView,
+			PermissionGameCategoryCreate,
+			PermissionGameCategoryUpdate,
+			PermissionGameCategoryDelete,
 		},
 	},
 	{
