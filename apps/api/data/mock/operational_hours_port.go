@@ -56,18 +56,18 @@ func (mr *MockOperationalHoursRepoPortMockRecorder) BeginTransaction(ctx, callba
 }
 
 // GetOperationalSchedule mocks base method.
-func (m *MockOperationalHoursRepoPort) GetOperationalSchedule(ctx context.Context, fromDate string) (domain.OperationalSchedule, *domain.Error) {
+func (m *MockOperationalHoursRepoPort) GetOperationalSchedule(ctx context.Context) (domain.OperationalSchedule, *domain.Error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetOperationalSchedule", ctx, fromDate)
+	ret := m.ctrl.Call(m, "GetOperationalSchedule", ctx)
 	ret0, _ := ret[0].(domain.OperationalSchedule)
 	ret1, _ := ret[1].(*domain.Error)
 	return ret0, ret1
 }
 
 // GetOperationalSchedule indicates an expected call of GetOperationalSchedule.
-func (mr *MockOperationalHoursRepoPortMockRecorder) GetOperationalSchedule(ctx, fromDate any) *gomock.Call {
+func (mr *MockOperationalHoursRepoPortMockRecorder) GetOperationalSchedule(ctx any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOperationalSchedule", reflect.TypeOf((*MockOperationalHoursRepoPort)(nil).GetOperationalSchedule), ctx, fromDate)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOperationalSchedule", reflect.TypeOf((*MockOperationalHoursRepoPort)(nil).GetOperationalSchedule), ctx)
 }
 
 // ReplaceOperationalSchedule mocks base method.

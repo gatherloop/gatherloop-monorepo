@@ -303,15 +303,24 @@ export const Adapt = Object.assign(AdaptBase, {
   Contents: AdaptContents,
 });
 
-const SelectContext = React.createContext<{ onValueChange?: (value: string) => void }>({});
-const SelectBase = ({ children, onValueChange, id, name }: AnyProps) =>
+const SelectContext = React.createContext<{ value?: string; onValueChange?: (value: string) => void }>({});
+const SelectBase = ({ children, value, onValueChange, id, name }: AnyProps) =>
   React.createElement(
     SelectContext.Provider,
-    { value: { onValueChange } },
+    { value: { value, onValueChange } },
     React.createElement('div', { 'data-component': 'Select', id, name }, children)
   );
-const SelectTrigger = ({ children }: AnyProps) =>
-  React.createElement('div', { 'data-component': 'Select.Trigger' }, children);
+const SelectTrigger = ({ children, disabled, accessibilityLabel }: AnyProps) =>
+  React.createElement(
+    'div',
+    {
+      'data-component': 'Select.Trigger',
+      role: 'combobox',
+      'aria-label': accessibilityLabel,
+      'aria-disabled': Boolean(disabled),
+    },
+    children
+  );
 const SelectValue = ({ children }: AnyProps) =>
   React.createElement('span', null, children);
 const SelectContent = ({ children }: AnyProps) =>
@@ -322,7 +331,7 @@ const SelectItem = ({ children, value }: AnyProps) => {
   const ctx = React.useContext(SelectContext);
   return React.createElement(
     'div',
-    { 'data-component': 'Select.Item', role: 'option', onClick: () => ctx.onValueChange?.(value) },
+    { 'data-component': 'Select.Item', role: 'option', 'aria-selected': ctx.value === value, onClick: () => ctx.onValueChange?.(value) },
     children
   );
 };

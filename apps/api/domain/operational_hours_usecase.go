@@ -14,33 +14,50 @@ func NewOperationalHoursUsecase(operationalHoursRepoPort OperationalHoursRepoPor
 }
 
 func (usecase OperationalHoursUsecase) GetOperationalHours(ctx context.Context) (OperationalSchedule, OperationalStatus, *Error) {
-	now := time.Now()
-	schedule, err := usecase.operationalHoursRepoPort.GetOperationalSchedule(ctx, ToOperationalDate(now))
+	schedule, err := usecase.operationalHoursRepoPort.GetOperationalSchedule(ctx)
 	if err != nil {
 		return OperationalSchedule{}, OperationalStatus{}, err
 	}
-	return schedule, schedule.StatusAt(now), nil
+	localNow, err := schedule.ToLocalTime(time.Now())
+	if err != nil {
+		return OperationalSchedule{}, OperationalStatus{}, err
+	}
+	return schedule.WithoutDatesBefore(ToOperationalDate(localNow)), schedule.StatusAt(localNow), nil
 }
 
 func (usecase OperationalHoursUsecase) UpdateOperationalHours(ctx context.Context, schedule OperationalSchedule) (OperationalSchedule, OperationalStatus, *Error) {
-	now := time.Now()
-	today := ToOperationalDate(now)
-	normalized, err := schedule.Normalize(today)
-	if err != nil {
-		return OperationalSchedule{}, OperationalStatus{}, err
-	}
-
 	var updated OperationalSchedule
-	err = usecase.operationalHoursRepoPort.BeginTransaction(ctx, func(ctxWithTx context.Context) *Error {
+	var status OperationalStatus
+	err := usecase.operationalHoursRepoPort.BeginTransaction(ctx, func(ctxWithTx context.Context) *Error {
+		if schedule.Timezone == "" {
+			current, err := usecase.operationalHoursRepoPort.GetOperationalSchedule(ctxWithTx)
+			if err != nil {
+				return err
+			}
+			schedule.Timezone = current.Timezone
+		}
+
+		localNow, err := schedule.ToLocalTime(time.Now())
+		if err != nil {
+			return err
+		}
+		normalized, err := schedule.Normalize(ToOperationalDate(localNow))
+		if err != nil {
+			return err
+		}
 		if err := usecase.operationalHoursRepoPort.ReplaceOperationalSchedule(ctxWithTx, normalized); err != nil {
 			return err
 		}
-		var err *Error
-		updated, err = usecase.operationalHoursRepoPort.GetOperationalSchedule(ctxWithTx, today)
-		return err
+
+		updated, err = usecase.operationalHoursRepoPort.GetOperationalSchedule(ctxWithTx)
+		if err != nil {
+			return err
+		}
+		status = updated.StatusAt(localNow)
+		return nil
 	})
 	if err != nil {
 		return OperationalSchedule{}, OperationalStatus{}, err
 	}
-	return updated, updated.StatusAt(now), nil
+	return updated, status, nil
 }

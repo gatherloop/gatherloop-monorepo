@@ -52,6 +52,7 @@ func ToApiOperationalHours(schedule domain.OperationalSchedule, status domain.Op
 	}
 
 	return apiContract.OperationalHours{
+		Timezone:     schedule.Timezone,
 		WeeklyHours:  weeklyHours,
 		SpecialDates: specialDates,
 		Status:       ToApiOperationalStatus(status),
@@ -76,5 +77,5 @@ func ToOperationalSchedule(request apiContract.OperationalHoursRequest) domain.O
 		})
 	}
 
-	return domain.OperationalSchedule{WeeklyHours: weeklyHours, SpecialDates: specialDates}
+	return domain.OperationalSchedule{Timezone: request.GetTimezone(), WeeklyHours: weeklyHours, SpecialDates: specialDates}
 }

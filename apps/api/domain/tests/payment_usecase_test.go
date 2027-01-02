@@ -80,8 +80,9 @@ func newPaymentUsecaseMocks(ctrl *gomock.Controller) paymentUsecaseMocks {
 }
 
 func operationalHoursRepoWith(ctrl *gomock.Controller, schedule domain.OperationalSchedule) *mock.MockOperationalHoursRepoPort {
+	schedule.Timezone = jakarta
 	repo := mock.NewMockOperationalHoursRepoPort(ctrl)
-	repo.EXPECT().GetOperationalSchedule(gomock.Any(), gomock.Any()).Return(schedule, nil).AnyTimes()
+	repo.EXPECT().GetOperationalSchedule(gomock.Any()).Return(schedule, nil).AnyTimes()
 	return repo
 }
 

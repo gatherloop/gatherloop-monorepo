@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-func ToOperationalScheduleDomain(dbWeeklyHours []OperationalWeeklyHours, dbSpecialDates []OperationalSpecialDate) domain.OperationalSchedule {
+func ToOperationalScheduleDomain(dbSettings OperationalSettings, dbWeeklyHours []OperationalWeeklyHours, dbSpecialDates []OperationalSpecialDate) domain.OperationalSchedule {
 	weeklyHours := []domain.WeeklyHours{}
 	for _, row := range dbWeeklyHours {
 		weeklyHours = append(weeklyHours, domain.WeeklyHours{
@@ -23,7 +23,7 @@ func ToOperationalScheduleDomain(dbWeeklyHours []OperationalWeeklyHours, dbSpeci
 		})
 	}
 
-	return domain.OperationalSchedule{WeeklyHours: weeklyHours, SpecialDates: specialDates}
+	return domain.OperationalSchedule{Timezone: dbSettings.Timezone, WeeklyHours: weeklyHours, SpecialDates: specialDates}
 }
 
 func ToOperationalWeeklyHoursDB(weeklyHours []domain.WeeklyHours) []OperationalWeeklyHours {

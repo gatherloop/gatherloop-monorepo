@@ -3931,10 +3931,14 @@ components:
     OperationalHours:
       type: object
       required:
+        - timezone
         - weeklyHours
         - specialDates
         - status
       properties:
+        timezone:
+          type: string
+          description: IANA timezone name the hours are in, for example Asia/Jakarta
         weeklyHours:
           type: array
           items:
@@ -3951,6 +3955,9 @@ components:
         - weeklyHours
         - specialDates
       properties:
+        timezone:
+          type: string
+          description: IANA timezone name; the saved timezone is kept when omitted
         weeklyHours:
           type: array
           items:
