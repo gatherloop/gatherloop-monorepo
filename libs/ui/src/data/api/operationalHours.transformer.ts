@@ -26,6 +26,7 @@ export function toOperationalHours(
   operationalHours: ApiOperationalHours
 ): OperationalHours {
   return {
+    timezone: operationalHours.timezone,
     weeklyHours: operationalHours.weeklyHours,
     specialDates: operationalHours.specialDates,
     status: toOperationalStatus(operationalHours.status),
@@ -36,6 +37,7 @@ export function toApiOperationalHours(
   form: OperationalHoursForm
 ): OperationalHoursRequest {
   return {
+    timezone: form.timezone,
     weeklyHours: form.weeklyHours.map(
       ({ weekday, isClosed, openTime, closeTime }) => ({
         weekday,

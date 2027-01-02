@@ -73,7 +73,10 @@ describe('OperationalHoursHandler', () => {
     await renderHandler();
 
     expect(screen.getByText('Currently open')).toBeTruthy();
-    expect(screen.getByText('Server time: 2027-01-01 12:00')).toBeTruthy();
+    expect(screen.getByText('Cafe time: 2027-01-01 12:00')).toBeTruthy();
+    expect(
+      screen.getByRole('option', { name: /Jakarta/, selected: true })
+    ).toBeTruthy();
     expect(
       screen.getByRole('textbox', { name: 'Tuesday opens' })
     ).toHaveProperty('value', '10:00');
@@ -99,6 +102,18 @@ describe('OperationalHoursHandler', () => {
     expect(mockToastShow).toHaveBeenCalledWith(
       'Update Operational Hours Success'
     );
+  });
+
+  it('saves a changed timezone', async () => {
+    const { repository, user } = await renderHandler();
+
+    await user.click(screen.getByRole('option', { name: /Jayapura/ }));
+    await save(user);
+
+    expect(repository.operationalHours.timezone).toBe('Asia/Jayapura');
+    expect(
+      screen.getByRole('option', { name: /Jayapura/, selected: true })
+    ).toBeTruthy();
   });
 
   it('adds and removes special dates, and drops a past one after saving', async () => {
@@ -163,6 +178,11 @@ describe('OperationalHoursHandler', () => {
     expect(
       screen.getByRole('textbox', { name: 'Tuesday opens' })
     ).toHaveProperty('disabled', true);
+    expect(
+      screen
+        .getByRole('combobox', { name: 'Timezone' })
+        .getAttribute('aria-disabled')
+    ).toBe('true');
     expect(screen.getByRole('switch', { name: 'Tuesday open' })).toHaveProperty(
       'disabled',
       true

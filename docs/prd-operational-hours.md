@@ -45,10 +45,12 @@ deployment to change.
   (`docs/prd-daily-transaction-number.md`). `24:00` is a valid closing time, so a day can be open
   throughout.
 - **D4: Every weekday starts open all day.** The release changes nothing until real hours are set.
-- **D5: Times are in the API host's timezone**, like the business day in
-  `docs/prd-daily-transaction-number.md` D6. The public status returns plain date and time text, so
-  the guest's device timezone cannot shift it. The POS page shows the server's time, so a wrong host
-  timezone is visible.
+- **D5: Times are in a timezone saved with the schedule**, as an IANA name in `operational_settings`
+  that starts as `Asia/Jakarta`. The API host's timezone and the device's timezone have no effect.
+  Staff choose WIB, WITA or WIT in the POS; the API accepts any IANA name. An update without a
+  timezone keeps the saved one, so older POS apps keep working. The public status returns plain date
+  and time text, and the POS page shows the cafe's current time, so a wrong choice is visible. The
+  setting is a table row, not an environment variable, so each branch can have its own later.
 - **D6: Only new checkouts are blocked.** A payment created before closing stays payable until it
   expires, and checking out again returns that payment.
 - **D7: Sales made by staff in the POS are not restricted.**
@@ -71,8 +73,8 @@ deployment to change.
 
 - **The migration must run before the API is deployed.** Deploy workflows do not run it, and checkout
   reads the new tables.
-- **A host on UTC would shift the hours by seven.** Check `timedatectl` on each host before setting
-  real hours.
+- **The daily transaction number still uses the API host's timezone**
+  (`docs/prd-daily-transaction-number.md` D6), so on a UTC host its day changes at 07:00 WIB.
 
 ## Out of Scope
 

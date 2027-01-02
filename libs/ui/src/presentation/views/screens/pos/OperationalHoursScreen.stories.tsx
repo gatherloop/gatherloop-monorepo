@@ -16,6 +16,7 @@ export const Default: Story = {
     formKey: 0,
     variant: { type: 'loaded' },
     defaultValues: {
+      timezone: 'Asia/Jakarta',
       weeklyHours: [1, 2, 3, 4, 5, 6, 0].map((weekday) => ({
         weekday,
         isClosed: weekday === 1,

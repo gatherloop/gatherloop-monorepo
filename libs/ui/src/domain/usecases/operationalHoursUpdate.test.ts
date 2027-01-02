@@ -73,6 +73,7 @@ describe('OperationalHoursUpdateUsecase', () => {
       type: 'SUBMIT',
       values: {
         ...tester.state.values,
+        timezone: 'Asia/Jayapura',
         specialDates: [pastDate, { ...pastDate, date: '2027-08-17' }],
       },
     });
@@ -81,6 +82,7 @@ describe('OperationalHoursUpdateUsecase', () => {
 
     expect(tester.state.type).toBe('loaded');
     expect(tester.state.savedCount).toBe(1);
+    expect(tester.state.values.timezone).toBe('Asia/Jayapura');
     expect(tester.state.values.specialDates.map(({ date }) => date)).toEqual([
       '2027-08-17',
     ]);

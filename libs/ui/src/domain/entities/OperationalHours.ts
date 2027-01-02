@@ -19,12 +19,14 @@ export type OperationalStatus = {
 };
 
 export type OperationalHours = {
+  timezone: string;
   weeklyHours: WeeklyHours[];
   specialDates: SpecialDate[];
   status: OperationalStatus;
 };
 
 export type OperationalHoursForm = {
+  timezone: string;
   weeklyHours: WeeklyHours[];
   specialDates: SpecialDate[];
 };
@@ -80,6 +82,7 @@ const dayHoursShape = {
 };
 
 export const operationalHoursFormSchema = z.object({
+  timezone: z.string().min(1, 'Choose a timezone'),
   weeklyHours: z
     .array(
       z
@@ -120,6 +123,7 @@ const mondayFirstPosition = (weekday: number) =>
 export const toOperationalHoursForm = (
   operationalHours: OperationalHours | null
 ): OperationalHoursForm => ({
+  timezone: operationalHours?.timezone ?? '',
   weeklyHours: [...(operationalHours?.weeklyHours ?? [])].sort(
     (a, b) => mondayFirstPosition(a.weekday) - mondayFirstPosition(b.weekday)
   ),

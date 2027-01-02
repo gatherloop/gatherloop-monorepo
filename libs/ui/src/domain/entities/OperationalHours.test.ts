@@ -9,6 +9,7 @@ const openDay = { isClosed: false, openTime: '10:00', closeTime: '22:00' };
 const createForm = (
   override: Partial<OperationalHoursForm> = {}
 ): OperationalHoursForm => ({
+  timezone: 'Asia/Jakarta',
   weeklyHours: [1, 2, 3, 4, 5, 6, 0].map((weekday) => ({
     weekday,
     ...openDay,
@@ -47,6 +48,7 @@ describe('operationalHoursFormSchema', () => {
   });
 
   it.each([
+    ['a missing timezone', createForm({ timezone: '' }), 'timezone'],
     [
       'an unpadded time',
       withMonday({ openTime: '9:00' }),
@@ -94,8 +96,9 @@ describe('operationalHoursFormSchema', () => {
 });
 
 describe('toOperationalHoursForm', () => {
-  it('lists Monday first and Sunday last', () => {
+  it('keeps the timezone and lists Monday first and Sunday last', () => {
     const form = toOperationalHoursForm({
+      timezone: 'Asia/Jayapura',
       weeklyHours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
         weekday,
         ...openDay,
@@ -110,6 +113,7 @@ describe('toOperationalHoursForm', () => {
       },
     });
 
+    expect(form.timezone).toBe('Asia/Jayapura');
     expect(form.weeklyHours.map(({ weekday }) => weekday)).toEqual([
       1, 2, 3, 4, 5, 6, 0,
     ]);

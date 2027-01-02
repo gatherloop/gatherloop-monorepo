@@ -24,6 +24,7 @@ import {
   FormVariant,
   FormView,
   InputText,
+  Select,
 } from '../base';
 
 const operationalHoursFormResolver = zodResolver(operationalHoursFormSchema);
@@ -36,6 +37,12 @@ const weekdayNames = [
   'Thursday',
   'Friday',
   'Saturday',
+];
+
+const timezoneItems = [
+  { label: 'WIB - Jakarta (GMT+7)', value: 'Asia/Jakarta' },
+  { label: 'WITA - Makassar (GMT+8)', value: 'Asia/Makassar' },
+  { label: 'WIT - Jayapura (GMT+9)', value: 'Asia/Jayapura' },
 ];
 
 const newSpecialDate = {
@@ -126,7 +133,7 @@ const CurrentStatus = ({ status }: { status: OperationalStatus }) => (
   <Card bordered padding="$3" gap="$1">
     <H5>{status.isOpen ? 'Currently open' : 'Currently closed'}</H5>
     <Paragraph color="$gray10">
-      {`Server time: ${status.currentDate} ${status.currentTime}`}
+      {`Cafe time: ${status.currentDate} ${status.currentTime}`}
     </Paragraph>
     {status.nextOpening && (
       <Paragraph color="$gray10">
@@ -174,6 +181,17 @@ export const OperationalHoursFormView = ({
         <>
           <FormErrorBanner message={serverError} />
           {status && <CurrentStatus status={status} />}
+
+          <Field name="timezone" label="Timezone" gap="$1">
+            <Select
+              items={timezoneItems}
+              disabled={isReadOnly}
+              accessibilityLabel="Timezone"
+            />
+            <Paragraph color="$gray10">
+              All opening and closing times below are in this timezone.
+            </Paragraph>
+          </Field>
 
           <YStack gap="$1">
             <H5>Weekly hours</H5>

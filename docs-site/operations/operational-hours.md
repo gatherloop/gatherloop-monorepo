@@ -22,7 +22,7 @@ QR codes stay on the tables after the last barista leaves. Without opening hours
 - **Nobody is cut off while paying** — a payment created before closing can still be finished. Only new checkouts are refused.
 - **Checked on the server too** — a guest whose page was open since before closing still can't start a payment. Open pages update within about a minute of you opening or closing.
 - **Staff can always sell** — these hours only affect the order app, not transactions made in the POS.
-- **Shows the server's clock** — the top of the page says whether you are open right now and what time the server thinks it is. If that time is wrong, your hours will be off by the same amount.
+- **Your cafe's own timezone** — choose WIB, WITA or WIT, and every opening and closing time follows it, whatever timezone your device uses. The top of the page shows the cafe's current time and whether you are open right now. If that time is wrong, check the timezone.
 
 Hours start and end on the same day, so a shift from 18:00 to 02:00 can't be entered as one range. Every day starts as open all day, so nothing changes until you save your own hours.
 
@@ -34,5 +34,5 @@ Find the page under **Settings → Operational Hours**. Super admins always have
 - Open, closed and next-opening rules: `apps/api/domain/operational_hours_entity.go`
 - Checkout rule: `apps/api/domain/operational_hours_service.go`, called from `Checkout` in `apps/api/domain/payment_usecase.go`
 - Order app: `libs/ui/src/domain/usecases/operationalStatus.ts` refreshes the status; `ClosedNotice.tsx` in `libs/ui/src/presentation/views/components/operationalHours/` shows it
-- Times use the API host's timezone
+- Times use the timezone saved in `operational_settings`, not the API host's
 - Design doc: `docs/prd-operational-hours.md`

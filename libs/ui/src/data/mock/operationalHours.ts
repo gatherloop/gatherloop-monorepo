@@ -2,6 +2,7 @@ import { OperationalHours, OperationalHoursForm } from '../../domain/entities';
 import { OperationalHoursRepository } from '../../domain/repositories/operationalHours';
 
 const createInitialOperationalHours = (): OperationalHours => ({
+  timezone: 'Asia/Jakarta',
   weeklyHours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
     weekday,
     isClosed: weekday === 1,
@@ -43,12 +44,14 @@ export class MockOperationalHoursRepository
   }
 
   async updateOperationalHours({
+    timezone,
     weeklyHours,
     specialDates,
   }: OperationalHoursForm): Promise<OperationalHours> {
     if (this.shouldFail) throw new Error('Failed to update operational hours');
     const { status } = this.operationalHours;
     this.operationalHours = {
+      timezone,
       weeklyHours,
       specialDates: specialDates.filter(
         ({ date }) => date >= status.currentDate
