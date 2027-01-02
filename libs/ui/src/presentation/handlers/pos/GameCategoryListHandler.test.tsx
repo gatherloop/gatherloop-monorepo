@@ -79,6 +79,17 @@ describe('GameCategoryListHandler', () => {
       ).toBeTruthy();
     });
 
+    it('should show how many games each category has', async () => {
+      render(<GameCategoryListHandler {...createProps()} />);
+
+      await act(async () => {
+        await flushPromises();
+      });
+
+      expect(screen.getByText('1 game')).toBeTruthy();
+      expect(screen.getByText('0 games')).toBeTruthy();
+    });
+
     it('should show error state when fetch fails', async () => {
       const gameCategoryRepo = new MockGameCategoryRepository();
       gameCategoryRepo.setShouldFail(true);

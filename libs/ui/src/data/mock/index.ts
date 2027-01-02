@@ -2,6 +2,8 @@ export * from './auth';
 export * from './budget';
 export * from './calculation';
 export * from './category';
+export * from './game';
+export * from './gameListQuery';
 export * from './gameCategory';
 export * from './coupon';
 export * from './ticket';

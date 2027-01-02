@@ -3,6 +3,7 @@ import { z } from 'zod';
 export type GameCategory = {
   id: number;
   name: string;
+  gameCount: number;
   createdAt: string;
 };
 

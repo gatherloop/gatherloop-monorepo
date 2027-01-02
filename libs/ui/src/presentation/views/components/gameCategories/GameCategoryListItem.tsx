@@ -4,12 +4,14 @@ import { XStackProps } from 'tamagui';
 
 export type GameCategoryListItemProps = {
   name: string;
+  gameCount: number;
   onEditMenuPress?: () => void;
   onDeleteMenuPress?: () => void;
 } & XStackProps;
 
 export const GameCategoryListItem = ({
   name,
+  gameCount,
   onDeleteMenuPress,
   onEditMenuPress,
   ...xStackProps
@@ -17,6 +19,7 @@ export const GameCategoryListItem = ({
   return (
     <ListItem
       title={name}
+      subtitle={`${gameCount} ${gameCount === 1 ? 'game' : 'games'}`}
       menus={[
         { title: 'Edit', icon: Pencil, onPress: onEditMenuPress },
         { title: 'Delete', icon: Trash, onPress: onDeleteMenuPress },

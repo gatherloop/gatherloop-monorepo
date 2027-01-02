@@ -100,7 +100,7 @@ describe('GameCategoryListUsecase', () => {
     const gameCategories = [
       {
         id: 1,
-        name: 'GameCategory Test 1',
+        name: 'GameCategory Test 1', gameCount: 0,
         createdAt: new Date().toISOString(),
       },
     ];

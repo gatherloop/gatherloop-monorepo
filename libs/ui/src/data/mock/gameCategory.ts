@@ -9,11 +9,13 @@ const initialGameCategories: GameCategory[] = [
   {
     id: 1,
     name: 'Mock Game Category 1',
+    gameCount: 1,
     createdAt: '2024-03-20T00:00:00.000Z',
   },
   {
     id: 2,
     name: 'Mock Game Category 2',
+    gameCount: 0,
     createdAt: '2024-03-21T00:00:00.000Z',
   },
 ];
@@ -59,6 +61,7 @@ export class MockGameCategoryRepository implements GameCategoryRepository {
       {
         ...formValues,
         id: this.nextId++,
+        gameCount: 0,
         createdAt: new Date().toISOString(),
       },
     ];

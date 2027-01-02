@@ -71,15 +71,18 @@ describe('menu items', () => {
   });
 
   it('shows only Board Games to a role that manages game categories', () => {
-    const gameMaster = createUserInfo(['game_category.view']);
+    const gameMaster = createUserInfo([
+      'game.view',
+      'game_category.view',
+    ]);
 
     expect(
       getAccessibleItems(gameMaster).map(({ title, subItems }) => [
         title,
         subItems?.map((subItem) => subItem.title),
       ])
-    ).toEqual([['Board Games', ['Game Categories']]]);
-    expect(getLandingPath(gameMaster)).toBe('/game-categories');
+    ).toEqual([['Board Games', ['Games', 'Game Categories']]]);
+    expect(getLandingPath(gameMaster)).toBe('/games');
   });
 
   it('lands on the first accessible page', () => {

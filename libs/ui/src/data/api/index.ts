@@ -10,6 +10,8 @@ export * from './variant';
 export * from './variant.transformer';
 export * from './category';
 export * from './category.transformer';
+export * from './game';
+export * from './game.transformer';
 export * from './gameCategory';
 export * from './gameCategory.transformer';
 export * from './coupon';

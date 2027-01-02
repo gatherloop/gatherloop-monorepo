@@ -8,6 +8,7 @@ export * from './useCouponList';
 export * from './useMaterialList';
 export * from './useOrderStatus';
 export * from './useRentalList';
+export * from './useGameList';
 export * from './useSupplierList';
 export * from './useTableResolve';
 export * from './useTicketList';

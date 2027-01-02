@@ -7,6 +7,7 @@ const meta: Meta<typeof GameCategoryListItem> = {
   component: GameCategoryListItem,
   args: {
     name: 'Adu Strategi',
+    gameCount: 12,
     onEditMenuPress: fn(),
     onDeleteMenuPress: fn(),
   },

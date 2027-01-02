@@ -7,6 +7,7 @@ export function toGameCategory(gameCategory: ApiGameCategory): GameCategory {
     id: gameCategory.id,
     createdAt: gameCategory.createdAt,
     name: gameCategory.name,
+    gameCount: gameCategory.gameCount,
   };
 }
 

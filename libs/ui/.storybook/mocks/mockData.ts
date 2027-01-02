@@ -1,6 +1,8 @@
 import type {
   Category,
+  Game,
   GameCategory,
+  GameForm,
   Product,
   Material,
   Variant,
@@ -33,14 +35,60 @@ export const mockGameCategories: GameCategory[] = [
   {
     id: 1,
     name: 'Adu Bohong',
+    gameCount: 1,
     createdAt: '2024-01-15T08:00:00.000Z',
   },
   {
     id: 2,
     name: 'Adu Strategi',
+    gameCount: 1,
     createdAt: '2024-01-16T08:00:00.000Z',
   },
 ];
+
+export const mockGames: Game[] = [
+  {
+    id: 1,
+    title: 'Coup',
+    description: 'Bluff your way to power',
+    imageUrl: 'https://placehold.jp/120x120.png',
+    category: { id: 1, name: 'Adu Bohong' },
+    minPlayers: 2,
+    maxPlayers: 6,
+    minPlayingMinutes: 10,
+    maxPlayingMinutes: 15,
+    minAge: 10,
+    complexity: 1.4,
+    createdAt: '2024-01-15T08:00:00.000Z',
+  },
+  {
+    id: 2,
+    title: 'Azul Duel',
+    description: '',
+    imageUrl: null,
+    category: { id: 2, name: 'Adu Strategi' },
+    minPlayers: 2,
+    maxPlayers: 2,
+    minPlayingMinutes: 30,
+    maxPlayingMinutes: 45,
+    minAge: 8,
+    complexity: 2.3,
+    createdAt: '2024-01-16T08:00:00.000Z',
+  },
+];
+
+export const mockGameForm: GameForm = {
+  title: 'Coup',
+  description: 'Bluff your way to power',
+  imageUrl: '',
+  categoryId: 1,
+  minPlayers: 2,
+  maxPlayers: 6,
+  minPlayingMinutes: 10,
+  maxPlayingMinutes: 15,
+  minAge: 10,
+  complexity: 1.4,
+};
 
 export const mockCategories: Category[] = [
   {

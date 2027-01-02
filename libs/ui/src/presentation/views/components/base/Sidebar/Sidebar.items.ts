@@ -75,6 +75,7 @@ const items: MenuItem[] = [
     title: 'Board Games',
     icon: Dices,
     subItems: [
+      { title: 'Games', path: '/games', permission: 'game.view' },
       {
         title: 'Game Categories',
         path: '/game-categories',

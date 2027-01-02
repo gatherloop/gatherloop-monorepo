@@ -48,6 +48,7 @@ export const GameCategoryList = ({
             renderItem={({ item }) => (
               <GameCategoryListItem
                 name={item.name}
+                gameCount={item.gameCount}
                 onDeleteMenuPress={
                   onDeleteMenuPress ? () => onDeleteMenuPress(item) : undefined
                 }
