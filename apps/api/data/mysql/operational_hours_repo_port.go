@@ -7,12 +7,19 @@ import (
 	"gorm.io/gorm"
 )
 
+const operationalSettingsId = 1
+
 func NewOperationalHoursRepoPort(db *gorm.DB) domain.OperationalHoursRepoPort {
 	return Repository{db: db}
 }
 
-func (repo Repository) GetOperationalSchedule(ctx context.Context, fromDate string) (domain.OperationalSchedule, *domain.Error) {
+func (repo Repository) GetOperationalSchedule(ctx context.Context) (domain.OperationalSchedule, *domain.Error) {
 	db := GetDbFromCtx(ctx, repo.db)
+
+	var settings OperationalSettings
+	if result := db.Table("operational_settings").Where("id = ?", operationalSettingsId).Take(&settings); result.Error != nil {
+		return domain.OperationalSchedule{}, ToErrorCtx(ctx, result.Error, "GetOperationalSchedule")
+	}
 
 	var weeklyHours []OperationalWeeklyHours
 	if result := db.Table("operational_weekly_hours").Order("weekday ASC").Find(&weeklyHours); result.Error != nil {
@@ -20,11 +27,11 @@ func (repo Repository) GetOperationalSchedule(ctx context.Context, fromDate stri
 	}
 
 	var specialDates []OperationalSpecialDate
-	if result := db.Table("operational_special_dates").Where("date >= ?", fromDate).Order("date ASC").Find(&specialDates); result.Error != nil {
+	if result := db.Table("operational_special_dates").Order("date ASC").Find(&specialDates); result.Error != nil {
 		return domain.OperationalSchedule{}, ToErrorCtx(ctx, result.Error, "GetOperationalSchedule")
 	}
 
-	return ToOperationalScheduleDomain(weeklyHours, specialDates), nil
+	return ToOperationalScheduleDomain(settings, weeklyHours, specialDates), nil
 }
 
 func (repo Repository) ReplaceOperationalSchedule(ctx context.Context, schedule domain.OperationalSchedule) *domain.Error {
@@ -33,6 +40,11 @@ func (repo Repository) ReplaceOperationalSchedule(ctx context.Context, schedule 
 	specialDates, err := ToOperationalSpecialDatesDB(schedule.SpecialDates)
 	if err != nil {
 		return &domain.Error{Type: domain.BadRequest, Message: err.Error()}
+	}
+
+	settings := OperationalSettings{Id: operationalSettingsId, Timezone: schedule.Timezone}
+	if result := db.Table("operational_settings").Save(&settings); result.Error != nil {
+		return ToErrorCtx(ctx, result.Error, "ReplaceOperationalSchedule")
 	}
 
 	if result := db.Table("operational_weekly_hours").Where("1 = 1").Delete(&OperationalWeeklyHours{}); result.Error != nil {

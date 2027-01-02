@@ -9,6 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+const jakarta = "Asia/Jakarta"
+
 var (
 	openTenToTen = domain.DayHours{OpenTime: "10:00", CloseTime: "22:00"}
 	openAllDay   = domain.DayHours{OpenTime: "00:00", CloseTime: "24:00"}
@@ -28,7 +30,7 @@ func scheduleWithClosedWeekdays(closed ...time.Weekday) domain.OperationalSchedu
 	for _, weekday := range closed {
 		weeklyHours[weekday].DayHours = closedDay
 	}
-	return domain.OperationalSchedule{WeeklyHours: weeklyHours}
+	return domain.OperationalSchedule{Timezone: jakarta, WeeklyHours: weeklyHours}
 }
 
 func fridayAt(hour int, minute int) time.Time {
@@ -150,6 +152,37 @@ func TestOperationalSchedule_Normalize_Rejects(t *testing.T) {
 	for name, schedule := range tests {
 		t.Run(name, func(t *testing.T) {
 			_, err := schedule.Normalize("2027-01-01")
+			if assert.NotNil(t, err) {
+				assert.Equal(t, domain.BadRequest, err.Type)
+			}
+		})
+	}
+}
+
+func TestOperationalSchedule_ToLocalTime(t *testing.T) {
+	moment := time.Date(2026, time.December, 31, 23, 0, 0, 0, time.UTC)
+	tests := []struct {
+		timezone string
+		date     string
+		clock    string
+	}{
+		{"Asia/Jakarta", "2027-01-01", "06:00"},
+		{"Asia/Jayapura", "2027-01-01", "08:00"},
+		{"UTC", "2026-12-31", "23:00"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.timezone, func(t *testing.T) {
+			local, err := domain.OperationalSchedule{Timezone: tt.timezone}.ToLocalTime(moment)
+
+			assert.Nil(t, err)
+			assert.Equal(t, tt.date, domain.ToOperationalDate(local))
+			assert.Equal(t, tt.clock, local.Format("15:04"))
+		})
+	}
+
+	for _, timezone := range []string{"", "Local", "Asia/Atlantis"} {
+		t.Run("rejects "+timezone, func(t *testing.T) {
+			_, err := domain.OperationalSchedule{Timezone: timezone}.ToLocalTime(moment)
 			if assert.NotNil(t, err) {
 				assert.Equal(t, domain.BadRequest, err.Type)
 			}

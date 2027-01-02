@@ -37,6 +37,7 @@ type SpecialDate struct {
 }
 
 type OperationalSchedule struct {
+	Timezone     string
 	WeeklyHours  []WeeklyHours
 	SpecialDates []SpecialDate
 }
@@ -77,6 +78,25 @@ func (hours DayHours) normalize() (DayHours, *Error) {
 		return DayHours{}, &Error{Type: BadRequest, Message: "openTime must be before closeTime"}
 	}
 	return hours, nil
+}
+
+func (schedule OperationalSchedule) ToLocalTime(moment time.Time) (time.Time, *Error) {
+	location, loadErr := time.LoadLocation(schedule.Timezone)
+	if loadErr != nil || schedule.Timezone == "" || schedule.Timezone == time.Local.String() {
+		return time.Time{}, &Error{Type: BadRequest, Message: "timezone must be a valid IANA timezone name"}
+	}
+	return moment.In(location), nil
+}
+
+func (schedule OperationalSchedule) WithoutDatesBefore(today string) OperationalSchedule {
+	upcoming := []SpecialDate{}
+	for _, specialDate := range schedule.SpecialDates {
+		if specialDate.Date >= today {
+			upcoming = append(upcoming, specialDate)
+		}
+	}
+	schedule.SpecialDates = upcoming
+	return schedule
 }
 
 func (schedule OperationalSchedule) hoursOn(day time.Time) DayHours {
@@ -131,7 +151,7 @@ func (schedule OperationalSchedule) Normalize(today string) (OperationalSchedule
 	if err != nil {
 		return OperationalSchedule{}, err
 	}
-	return OperationalSchedule{WeeklyHours: weeklyHours, SpecialDates: specialDates}, nil
+	return OperationalSchedule{Timezone: schedule.Timezone, WeeklyHours: weeklyHours, SpecialDates: specialDates}, nil
 }
 
 func normalizeWeeklyHours(requested []WeeklyHours) ([]WeeklyHours, *Error) {

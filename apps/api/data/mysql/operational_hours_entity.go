@@ -2,6 +2,11 @@ package mysql
 
 import "time"
 
+type OperationalSettings struct {
+	Id       int
+	Timezone string
+}
+
 type OperationalWeeklyHours struct {
 	Weekday   int
 	IsClosed  bool

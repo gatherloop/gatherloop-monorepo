@@ -14,11 +14,15 @@ func NewOperationalHoursService(operationalHoursRepoPort OperationalHoursRepoPor
 }
 
 func (service OperationalHoursService) EnsureOpen(ctx context.Context, now time.Time) *Error {
-	schedule, err := service.operationalHoursRepoPort.GetOperationalSchedule(ctx, ToOperationalDate(now))
+	schedule, err := service.operationalHoursRepoPort.GetOperationalSchedule(ctx)
 	if err != nil {
 		return err
 	}
-	if !schedule.StatusAt(now).IsOpen {
+	localNow, err := schedule.ToLocalTime(now)
+	if err != nil {
+		return err
+	}
+	if !schedule.StatusAt(localNow).IsOpen {
 		return &Error{
 			Type:    BadRequest,
 			Message: "checkout is closed outside operational hours",
