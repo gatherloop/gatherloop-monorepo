@@ -50,6 +50,64 @@ export const productForm = {
   submitButton: (page: Page) => page.getByRole('button', { name: 'Submit' }),
 };
 
+export const gameCategoryList = {
+  categoryItem: (page: Page, name: string) =>
+    page.locator('h4').filter({ hasText: name }).first(),
+  menuButton: (page: Page, name: string) =>
+    page
+      .locator('h4')
+      .filter({ hasText: name })
+      .locator('../../../..')
+      .getByRole('button')
+      .last(),
+  menuOption: (page: Page, label: 'Edit' | 'Delete') =>
+    page.locator('[data-state="open"] li').filter({ hasText: label }).last(),
+  gameCount: (page: Page, name: string, label: string) =>
+    page
+      .locator('h4')
+      .filter({ hasText: name })
+      .locator('..')
+      .getByText(label, { exact: true }),
+};
+
+export const gameCategoryForm = {
+  nameInput: (page: Page) => page.getByLabel('Name', { exact: true }),
+  submitButton: (page: Page) => page.getByRole('button', { name: 'Submit' }),
+};
+
+export const gameList = {
+  searchInput: (page: Page) => page.getByPlaceholder('Search Games by Title'),
+  gameItem: (page: Page, title: string) =>
+    page.locator('h4').filter({ hasText: title }).first(),
+  gameDetail: (page: Page, title: string, value: string) =>
+    page
+      .locator('h4')
+      .filter({ hasText: title })
+      .locator('../../../..')
+      .getByText(value, { exact: true }),
+  menuButton: (page: Page, title: string) =>
+    page
+      .locator('h4')
+      .filter({ hasText: title })
+      .locator('../../../..')
+      .getByRole('button')
+      .last(),
+  menuOption: (page: Page, label: 'Edit' | 'Delete') =>
+    page.locator('[data-state="open"] li').filter({ hasText: label }).last(),
+};
+
+export const gameForm = {
+  titleInput: (page: Page) => page.getByLabel('Title', { exact: true }),
+  categorySelect: (page: Page) => page.getByLabel('Category', { exact: true }),
+  minPlayersInput: (page: Page) => page.getByLabel('Min Players'),
+  maxPlayersInput: (page: Page) => page.getByLabel('Max Players'),
+  minPlayingTimeInput: (page: Page) => page.getByLabel('Min Playing Time'),
+  maxPlayingTimeInput: (page: Page) => page.getByLabel('Max Playing Time'),
+  minAgeInput: (page: Page) => page.getByLabel('Min Age'),
+  complexityInput: (page: Page) => page.getByLabel('Complexity'),
+  submitButton: (page: Page) => page.getByRole('button', { name: 'Submit' }),
+};
+
 export const roleForm = {
   nameInput: (page: Page) => page.getByLabel('Name', { exact: true }),
   moduleSwitch: (page: Page, module: string) =>
